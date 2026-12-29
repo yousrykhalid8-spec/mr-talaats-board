@@ -360,7 +360,7 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const lessonId = (body && body.lessonId) || '';
   const lessonIds = Array.isArray(body && body.lessonIds) ? body.lessonIds.slice(0, 4) : [];
-  const wantCount = Math.max(3, Math.min(50, parseInt((body && body.count) || '5', 10) || 5));
+  const wantCount = Math.max(3, Math.min(100, parseInt((body && body.count) || '5', 10) || 5));
   const userImage = (body && typeof body.image === 'string' && body.image.indexOf('data:') === 0) ? body.image : '';
   const mode = (body && body.mode) === 'summary' ? 'summary'
     : ((body && body.mode) === 'quiz' ? 'quiz'
