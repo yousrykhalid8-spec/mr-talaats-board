@@ -416,7 +416,7 @@
 
     var cards = [
       ['عدد الأسئلة', ar(state.qs.length), ''],
-      ['النتيجة', ar(pct) + '%', pct >= 60 ? 'good' : 'bad'],
+      ['النتيجة %', ar(pct), pct >= 60 ? 'good' : 'bad'],
       ['صحيحة', ar(right), 'good'],
       ['بخطأ', ar(state.qs.length - right - unanswered), 'bad'],
       ['غير محلولة', ar(unanswered), 'mid']
