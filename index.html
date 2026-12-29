@@ -2989,6 +2989,14 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
         // STUDENT EXAM RUNNER (Live Timer + Instant Grading)
         // =========================================================
         window.openExamRunner = function(examId) {
+            const url = 'exam.html?exam=' + encodeURIComponent(examId);
+            let w = null;
+            try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+            if (w) { try { w.opener = null; } catch (e) {} return; }
+            window.location.href = url;
+        };
+
+        window.openExamRunner = function(examId) {
             const ex = exams.find(item => item.id === examId);
             if (!ex) return;
             activeExam = ex;
@@ -3273,6 +3281,12 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                         <option value="3">اختيار 4</option>
                     </select>
                 </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <label class="text-[11px] font-bold text-slate-400">صورة للسؤال (اختياري)</label>
+                    <input type="file" accept="image/*" class="eq-img text-[11px] text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-800 file:px-2 file:py-1 file:text-slate-200">
+                    <img class="eq-img-prev hidden w-14 h-14 object-cover rounded-lg border border-slate-700" alt="">
+                </div>
+
             `;
             wrap.appendChild(div);
         }
@@ -3280,19 +3294,23 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
 
         document.getElementById('examCreatorForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const qRows = Array.from(document.querySelectorAll('#examQuestionsBuilder .exam-q-row'));
-            const questions = qRows.map(row => ({
-                text: row.querySelector('.eq-text').value.trim(),
-                options: Array.from(row.querySelectorAll('.eq-opt')).map(i => i.value.trim()),
-                correct: parseInt(row.querySelector('.eq-correct').value, 10) || 0
-            })).filter(q => q.text);
+            const rows = Array.from(document.querySelectorAll('#examQuestionsBuilder .exam-q-row'));
 
-            if (!questions.length) {
-                showToast('أضف سؤالاً واحداً على الأقل', 'error');
-                return;
-            }
+            const buildQuestions = () => Promise.all(rows.map(async (row) => {
+                const q = {
+                    text: row.querySelector('.eq-text').value.trim(),
+                    options: Array.from(row.querySelectorAll('.eq-opt')).map(i => i.value.trim()),
+                    correct: parseInt(row.querySelector('.eq-correct').value, 10) || 0
+                };
+                const f = row.querySelector('.eq-img');
+                if (f && f.files && f.files[0]) {
+                    try { const up = await FB.upload(f.files[0]); if (up && up.url) q.image = up.url; }
+                    catch (err) { console.error(err); }
+                }
+                return q;
+            })).then(list => list.filter(q => q.text));
 
-            const finalizeExam = (attachmentUrl = '') => {
+            const finalizeExam = (questions, attachmentUrl) => {
                 exams.unshift({
                     id: 'ex_' + Date.now(),
                     folderId: document.getElementById('examFolderSelect').value,
@@ -3300,7 +3318,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                     duration: parseInt(document.getElementById('examDurationInput').value, 10) || 15,
                     passScore: parseInt(document.getElementById('examPassScoreInput').value, 10) || 50,
                     notes: document.getElementById('examNotesInput').value.trim(),
-                    attachmentUrl,
+                    attachmentUrl: attachmentUrl || '',
                     questions
                 });
                 saveData();
@@ -3312,12 +3330,25 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                 showToast('تم إنشاء الامتحان ونشره للطلاب 📝');
             };
 
-            const fileInput = document.getElementById('examFileInput');
-            if (fileInput.files && fileInput.files[0]) {
-                showToast('بنرفع المرفق...', 'info');
-                FB.upload(fileInput.files[0]).then(up => finalizeExam(up.url))
-                    .catch(err => { console.error(err); showToast('فشل رفع المرفق', 'error'); });
-            } else finalizeExam('');
+            showToast('بنجهّز الامتحان...', 'info');
+            buildQuestions().then((questions) => {
+                if (!questions.length) { showToast('أضف سؤالاً واحداً على الأقل', 'error'); return; }
+                const fileInput = document.getElementById('examFileInput');
+                if (fileInput.files && fileInput.files[0]) {
+                    FB.upload(fileInput.files[0]).then(up => finalizeExam(questions, up.url))
+                        .catch(err => { console.error(err); showToast('فشل رفع المرفق', 'error'); });
+                } else finalizeExam(questions, '');
+            });
+        });
+
+        document.getElementById('examQuestionsBuilder').addEventListener('change', (e) => {
+            if (!e.target.classList || !e.target.classList.contains('eq-img')) return;
+            const f = e.target.files && e.target.files[0];
+            const img = e.target.parentElement.querySelector('.eq-img-prev');
+            if (!img) return;
+            if (!f) { img.classList.add('hidden'); img.removeAttribute('src'); return; }
+            img.src = URL.createObjectURL(f);
+            img.classList.remove('hidden');
         });
 
         window.deleteExam = function(id) {
