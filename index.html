@@ -4741,7 +4741,8 @@ html:not(.dark) #ntcBar { color: #04170F; }
     got.forEach(function (q) { seen[qKey(q.q)] = 1; });
     var rounds = 0, ROUND = 50;
     try {
-      while (got.length < target && rounds < 6) {
+      var dry = 0;
+      while (got.length < target && rounds < 10) {
         var need = Math.min(ROUND, target - got.length);
         rounds++;
         if (got.length > base.length) prog.textContent = 'جهزت ' + (got.length - base.length) + ' من ' + want + '...';
@@ -4752,7 +4753,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
           question: topic || 'أسئلة على السبورة',
           image: (rounds === 1 && img) ? img : undefined,
           sourceLabel: src || '',
-          avoid: recentQs.slice(-40)
+          avoid: recentQs.slice(-40).concat(got.map(function (q) { return qKey(q.q); })).slice(-60)
         });
         var batch = (data && data.questions) || [];
         var fresh = 0;
@@ -4763,7 +4764,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
           got.push(q);
           fresh++;
         });
-        if (!fresh || batch.length < need) break;
+        if (!fresh) { dry++; if (dry >= 2) break; } else dry = 0;
       }
       prog.remove();
       var added = got.length - base.length;
