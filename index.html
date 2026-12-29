@@ -4024,13 +4024,25 @@ window.MTBoard = {
     return 'الشهر الماضي';
   }
 
-  function ids() {
+  var lessonCache = null;
+  async function ids() {
     try {
       var B = window.MTBoard;
-      if (!B) return [];
-      if (B.activeFolderId) { var f = B.folderIds(); if (f && f.length) return f; }
-      if (B.aiLessonId) return [B.aiLessonId];
-      return (B.lessons || []).filter(function (l) { return (l.images || []).length; }).slice(0, 2).map(function (l) { return l.id; });
+      if (B) {
+        if (B.activeFolderId) { var f = B.folderIds(); if (f && f.length) return f; }
+        if (B.aiLessonId) return [B.aiLessonId];
+        if (B.lessons && B.lessons.length) {
+          var own = B.lessons.filter(function (l) { return (l.images || []).length; });
+          if (own.length) return own.slice(0, 2).map(function (l) { return l.id; });
+        }
+      }
+      if (!lessonCache) {
+        var r = await fetch('https://mr-talaat-default-rtdb.firebaseio.com/lessons.json');
+        var d = await r.json() || {};
+        var list = Array.isArray(d) ? d.filter(Boolean) : Object.values(d).filter(Boolean);
+        lessonCache = list.filter(function (l) { return l && (l.images || []).length; });
+      }
+      return lessonCache.slice(0, 2).map(function (l) { return l.id; });
     } catch (e) { return []; }
   }
 
@@ -4079,7 +4091,7 @@ window.MTBoard = {
     $('faChips').innerHTML = '';
     var thinking = bubble('bot', 'بيفكر...');
     thinking.classList.add('fa-typing');
-    var use = ids();
+    var use = await ids();
     if (!use.length) {
       thinking.textContent = 'لسه مفيش حصص فيها صور على السبورة — أول ما المستر يرفع حصة اسألني عنها.';
       thinking.classList.remove('fa-typing');
