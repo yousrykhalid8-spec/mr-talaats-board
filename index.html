@@ -3278,8 +3278,8 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                 };
                 const f = row.querySelector('.eq-img');
                 if (f && f.files && f.files[0]) {
-                    try { const up = await FB.upload(f.files[0]); if (up && up.url) q.image = up.url; }
-                    catch (err) { console.error(err); }
+                    try { const up = await FB.upload(f.files[0]); if (up && up.url) q.image = up.url; else q.imgFail = true; }
+                    catch (err) { console.error(err); q.imgFail = true; }
                 }
                 return q;
             })).then(list => list.filter(q => q.text));
@@ -3307,6 +3307,12 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             showToast('بنجهّز الامتحان...', 'info');
             buildQuestions().then((questions) => {
                 if (!questions.length) { showToast('أضف سؤالاً واحداً على الأقل', 'error'); return; }
+                const moji = questions.find(q => /[\u0638\u0637]{2,}/.test((q.text || '') + ' ' + (q.options || []).join(' ')));
+                if (moji && !confirm('نص السؤال فيه حروف مقلوبة (زي «ظظ») — ده بيحصل لما النص يتلصق من ملف بترميز غلط.\nتحفظ زي ما هو؟')) return;
+                if (questions.some(q => q.imgFail)) {
+                    showToast('صورة السؤال مش اترفعت — الامتحان ماتحفظش. جرب تاني أو صغّر الصورة.', 'error');
+                    return;
+                }
                 const fileInput = document.getElementById('examFileInput');
                 if (fileInput.files && fileInput.files[0]) {
                     FB.upload(fileInput.files[0]).then(up => finalizeExam(questions, up.url))
