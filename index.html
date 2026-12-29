@@ -4025,6 +4025,11 @@ window.MTBoard = {
   }
 
   var lessonCache = null;
+  function imgCount(l) {
+    var im = l && l.images;
+    if (!im) return 0;
+    return Array.isArray(im) ? im.length : Object.keys(im).length;
+  }
   async function ids() {
     try {
       var B = window.MTBoard;
@@ -4032,7 +4037,7 @@ window.MTBoard = {
         if (B.activeFolderId) { var f = B.folderIds(); if (f && f.length) return f; }
         if (B.aiLessonId) return [B.aiLessonId];
         if (B.lessons && B.lessons.length) {
-          var own = B.lessons.filter(function (l) { return (l.images || []).length; });
+          var own = B.lessons.filter(function (l) { return imgCount(l) > 0; });
           if (own.length) return own.slice(0, 2).map(function (l) { return l.id; });
         }
       }
@@ -4040,7 +4045,7 @@ window.MTBoard = {
         var r = await fetch('https://mr-talaat-default-rtdb.firebaseio.com/lessons.json');
         var d = await r.json() || {};
         var list = Array.isArray(d) ? d.filter(Boolean) : Object.values(d).filter(Boolean);
-        lessonCache = list.filter(function (l) { return l && (l.images || []).length; });
+        lessonCache = list.filter(function (l) { return l && imgCount(l) > 0; });
       }
       return lessonCache.slice(0, 2).map(function (l) { return l.id; });
     } catch (e) { return []; }
