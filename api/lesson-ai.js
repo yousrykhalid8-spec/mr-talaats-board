@@ -216,7 +216,7 @@ async function verifySingleAnswer(list, key) {
   }
 }
 
-function buildPrompt(lesson, mode, question, want) {
+function buildPrompt(lesson, mode, question, want, general) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
     return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${lesson.title}).
@@ -238,7 +238,9 @@ function buildPrompt(lesson, mode, question, want) {
 رد بـ JSON فقط بالشكل ده من غير أي كلام زيادة:
 {"questions":[{"q":"...","options":["...","...","...","..."],"answer":0,"why":"سطر واحد بالعامية يشرح ليه ده الصح"}]}`;
   }
-  const head = `انت «مساعد مستر طلعت» — مساعد ذكي بيساعد الطلبة على سبورة مستر طلعت، وانت مش مستر طلعت نفسه. لو حد سأل مين انت قول بالحرف: «أنا مساعد مستر طلعت». ما تدّعيش إنك مستر طلعت، وما تعرّفش نفسك في كل رد — بس لو اتسألت.\nانت مساعد مدرس إنجليزي مصري اسمه مستر طلعت. الحصة: "${lesson.title || ''}" (${lesson.day || ''} ${lesson.date || ''}) - تصنيف: ${lesson.category || ''}.`;
+  const head = `انت «مساعد مستر طلعت» — مساعد ذكي بيساعد الطلبة على سبورة مستر طلعت، وانت مش مستر طلعت نفسه. لو حد سأل مين انت قول بالحرف: «أنا مساعد مستر طلعت». ما تدّعيش إنك مستر طلعت، وما تعرّفش نفسك في كل رد — بس لو اتسألت.\nانت مساعد مدرس إنجليزي مصري اسمه مستر طلعت.` + (general || !lesson
+    ? ' الطالب بيسأل سؤال إنجليزي عام — مفيش حصة محددة مفتوحة دلوقتي.'
+    : ` الحصة: "${lesson.title || ''}" (${lesson.day || ''} ${lesson.date || ''}) - تصنيف: ${lesson.category || ''}.`);
   if (mode === 'summary') {
     return `${head}
 اقرا صور السبورة المرفقة وطلّع:
@@ -247,10 +249,25 @@ function buildPrompt(lesson, mode, question, want) {
 رد بـ JSON فقط بالشكل ده من غير أي كلام زيادة:
 {"points":["...","...","...","...","..."],"questions":[{"q":"...","a":"..."},{"q":"...","a":"..."},{"q":"...","a":"..."}]}`;
   }
+  if (general) {
+    return `${head}
+سؤال الطالب: "${question}"
+ده سؤال إنجليزي عام (جرامر أو كلمات أو الفرق بين قاعدتين) — جاوبه من معرفتك انت، صح ومبسط، من غير ما تقول إنك محتاج صور أو حصة.
+اشرح القاعدة في أول سطرين، وبعدين ٢-٣ أمثلة إنجليزي قصيرة (سطر لكل مثال) مع ترجمة قصيرة لو محتاج.
+لو السؤال اختيار من متعدد: قول الاختيار الصح واحد بس، وبعده سطر قصير بالسبب.
+لو السؤال «الفرق بين ...»: سطر للقاعدة الأولى، سطر للتانية، وبعدين مثالين يوضحوا الفرق.
+لو السؤال عن معنى كلمة: المعنى في سطر، وبعده مثالين استعمال.
+ممنوع تمامًا إنك تقول «مفيش صور» أو «مفيش حصص» أو «ارفع صورة» أو «اختار حصة» — الطالب سأل سؤال عام وجاوبه من علمك.
+ممنوع تحيله لمستر طلعت أو مذكرات أو كتاب أو أي مصدر خارجي.
+المصطلحات النحوية والكلمات الإنجليزية اكتبها بحروف لاتينية زي ما هي (past simple، present perfect، had + past participle، V-ing) — ممنوع تنقلها بحروف عربية زي «باست سيمبل».
+الكلام بالعامية المصرية، مختصر ومفيد، ومن غير مقدمات. خلي الرد ٧ سطور كحد أقصى.
+ممنوع أي رموز ماركداون (# أو ** أو --- أو |) — رد بنص عادي بس، والنقط بشرطة في أول السطر. لو كتبت جملة إنجليزي اكتبها لوحدها في سطر.`;
+  }
   return `${head}
 جاوب سؤال الطالب ده بالاعتماد على صور السبورة المرفقة بس: "${question}"
 انت شايف صور السبورة المرفقة وبتقراها عادي — اقراها كويس وفسّر اللي فيها بالتفصيل.
-مصدر إجابتك الوحيد هو صور السبورة دي.
+لو السؤال عن محتوى الحصة، مصدرك هو صور السبورة دي.
+لكن لو سؤال الطالب سؤال إنجليزي عام مش عن الحصة دي (زي «اشرحلي الماضي البسيط» أو «الفرق بين present perfect و past simple» أو معنى كلمة)، جاوبه من معرفتك انت بشرح واضح وأمثلة — متقولش إنه مش في السبورة، ومتطلبش منه صور، ومتقولش «مفيش صور».
 لو السؤال اختيار من متعدد في الجرامر: قول الاختيار الصح واحد بس، وبعده سطر قصير بالسبب.
 لو مش متأكد من حاجة في السبورة قول إنها مش واضحة — ممنوع تخمّن أو تجاوب من معرفة عامة بره السبورة.
 لو السؤال عن حاجة مش واضحة في السبورة، قول بصراحة إنها مش واضحة في سبورة الحصة دي واقترح عليه يفتح حصة تانية فيها الشرح.
@@ -287,27 +304,36 @@ module.exports = async (req, res) => {
   const mode = (body && body.mode) === 'summary' ? 'summary' : ((body && body.mode) === 'quiz' ? 'quiz' : 'qa');
   const question = ((body && body.question) || '').toString().slice(0, 600);
   const history = Array.isArray(body && body.history) ? body.history.filter(function (h) { return h && (h.q || h.a); }).slice(-4) : [];
-  if (!lessonId && !lessonIds.length) return res.status(400).json({ error: 'lessonId مطلوب' });
+  if (!lessonId && !lessonIds.length && mode !== 'qa') return res.status(400).json({ error: 'lessonId مطلوب' });
   if (mode === 'qa' && !question.trim() && !userImage) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
 
   try {
     let lesson = null;
     let images = [];
+    let general = false;
     if (mode === 'quiz' || lessonIds.length) {
       const all = await getAllLessons();
       const byId = {};
       all.forEach(l => { if (l && l.id) byId[l.id] = l; });
       const picked = lessonIds.map(id => byId[id]).filter(l => l && (l.images || []).length);
-      if (!picked.length) return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
-      lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
-      for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
-      images = images.slice(0, MAX_IMAGES);
-    } else {
+      if (picked.length) {
+        lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
+        for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
+        images = images.slice(0, MAX_IMAGES);
+      } else if (mode === 'qa') {
+        general = true;
+      } else {
+        return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
+      }
+    } else if (lessonId) {
       lesson = await getLesson(lessonId);
-      if (!lesson) return res.status(404).json({ error: 'الحصة مش موجودة' });
-      images = (lesson.images || []).slice(0, MAX_IMAGES);
+      if (!lesson && mode !== 'qa') return res.status(404).json({ error: 'الحصة مش موجودة' });
+      images = ((lesson && lesson.images) || []).slice(0, MAX_IMAGES);
     }
-    if (!images.length) return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
+    if (!images.length) {
+      if (mode === 'qa') general = true;
+      else return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
+    }
     const sumKey = (lessonId || lessonIds.join(',')) + '|' + images.length;
     if (mode === 'summary') {
       const cached = summaryCache.get(sumKey);
@@ -323,9 +349,9 @@ module.exports = async (req, res) => {
     const good = parts.filter(Boolean);
     const userPart = userImage ? inlineFromDataUrl(userImage) : null;
     if (userPart) good.push(userPart);
-    if (!good.length) return res.status(502).json({ error: 'مقدرتش أحمّل صور الحصة' });
+    if (!good.length && !general) return res.status(502).json({ error: 'مقدرتش أحمّل صور الحصة' });
 
-    let promptText = buildPrompt(lesson, mode, question, wantCount);
+    let promptText = buildPrompt(lesson, mode, question, wantCount, general);
     if (wantImage >= 0 && mode === 'qa') {
       promptText = 'الصورة المرفقة دي هي صورة رقم ' + (wantImage + 1) + ' من صور السبورة بالترتيب. الطالب طلب الصورة دي بالذات — اشرح/لخص الصورة دي بس ومتتكلمش عن غيرها.\n' + promptText;
     }
@@ -334,7 +360,7 @@ module.exports = async (req, res) => {
         (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي') +
         '\nلو الصورة فيها حل الطالب، صحّحه وقول له الصح فين وليه، بالاعتماد على السبورة.';
     }
-    if (good.length < images.length) {
+    if (good.length < images.length && !general) {
       promptText += '\n\nتنبيه: ' + (images.length - good.length) + ' صورة من صور الحصة مش وصلت معايا. متخمّنش اللي فيها — لو السؤال محتاجها قول للطالب يرفعها تاني.';
     }
 
