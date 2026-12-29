@@ -2427,6 +2427,10 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
 
         function aiMentionsImage(txt) { return /صورة|صوره|image|photo|pic/i.test(String(txt || '')); }
 
+        function aiWantsAllImages(txt) {
+            return /كل الصور|صورة صورة|صوره صوره|الحصة|السبورة|كل حاجة|كل حاجه|صور الحصة|الامتحان|امتحان/i.test(String(txt || ''));
+        }
+
         function aiWantsQuiz(q) {
             const t = String(q || '').trim();
             if (!t) return false;
@@ -2528,7 +2532,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             }
             const _imgs = aiLessonImages();
             let _imgIdx = -1;
-            if (!img && _imgs.length > 1 && aiMentionsImage(q)) {
+            if (!img && _imgs.length > 1 && aiMentionsImage(q) && !aiWantsAllImages(q)) {
                 const _k = aiImageIndexFromText(q);
                 if (!_k) { aiAppend('bot', 'قصدك صورة رقم كام؟ الحصة فيها ' + _imgs.length + ' صور — اكتب مثلاً «صورة 2».'); aiBusy = false; return; }
                 if (_k > _imgs.length) { aiAppend('bot', 'الحصة دي فيها ' + _imgs.length + ' صور بس — اكتب رقم من 1 لـ' + _imgs.length + '.'); aiBusy = false; return; }
