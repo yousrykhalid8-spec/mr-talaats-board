@@ -573,6 +573,16 @@ html:not(.dark) #galleryImagesGrid > div > div:last-child button:last-child { co
 html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); border-color: rgba(166,123,255,.45); }
 .ai-top-dot { width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg,#00BB6E,#A67BFF); box-shadow: 0 0 6px rgba(99,242,174,.8); }
 
+/* AI chat thread */
+.ai-chat { margin-top: 10px; max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px; }
+.ai-msg { font-size: 12.5px; line-height: 1.75; padding: 9px 11px; border-radius: 14px; max-width: 88%; }
+.ai-msg-bot { align-self: flex-start; color: #EAF6EF; background: rgba(5,8,7,.60); border: 1px solid rgba(99,242,174,.22); }
+.ai-msg-me { align-self: flex-end; color: #04170E; background: linear-gradient(135deg,#00BB6E,#63F2AE); font-weight: 700; }
+.ai-msg-err { color: #FCA5A5; border-color: rgba(239,68,68,.35); background: rgba(69,10,10,.35); }
+.ai-typing { opacity: .75; font-size: 11.5px; }
+html:not(.dark) .ai-msg-bot { color: #0B1A13; background: #fff; border-color: rgba(0,150,90,.22); }
+html:not(.dark) .ai-msg-me { color: #04170E; }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -750,15 +760,15 @@ html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); bord
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
                             <span class="ai-badge">AI</span>
-                            <p class="text-xs font-extrabold ai-title">مساعد السبورة</p>
+                            <p class="text-xs font-extrabold ai-title">مساعد مستر طلعت</p>
                         </div>
                         <button id="aiSummaryBtn" type="button" class="ai-ghost">ملخص الحصة: 5 نقط + 3 أسئلة</button>
                     </div>
-                    <div class="mt-3 flex items-center gap-2">
-                        <input id="aiQuestionInput" type="text" placeholder="اسأل عن أي حاجة في سبورة الحصة..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
-                        <button id="aiAskBtn" type="button" class="ai-send">اسأل</button>
+                    <div id="aiChat" class="ai-chat"></div>
+                    <div class="mt-2.5 flex items-center gap-2">
+                        <input id="aiQuestionInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                        <button id="aiAskBtn" type="button" class="ai-send">ابعت</button>
                     </div>
-                    <div id="aiAnswer" class="ai-answer mt-2.5">أنا مساعد مستر طلعت — اسألني عن أي حاجة في سبورة الحصة دي.</div>
                     <div id="aiSummaryBox" class="hidden mt-2.5 space-y-2"></div>
                 </div>
                 <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1957,12 +1967,22 @@ html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); bord
         let aiLessonId = null;
         let aiBusy = false;
 
-        function aiSetAnswer(html, kind) {
-            const box = document.getElementById('aiAnswer');
+        function aiAppend(who, html) {
+            const box = document.getElementById('aiChat');
+            if (!box) return null;
+            const d = document.createElement('div');
+            d.className = 'ai-msg ' + (who === 'me' ? 'ai-msg-me' : 'ai-msg-bot');
+            d.innerHTML = html;
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+            return d;
+        }
+
+        function aiResetChat() {
+            const box = document.getElementById('aiChat');
             if (!box) return;
-            box.className = 'mt-2.5 ' + (kind === 'err' ? 'ai-answer ai-answer-err' : 'ai-answer');
-            box.innerHTML = html;
-            box.classList.remove('hidden');
+            box.innerHTML = '';
+            aiAppend('bot', 'أنا مساعد مستر طلعت — اسألني عن أي حاجة في سبورة الحصة دي.');
         }
 
         async function aiPost(payload) {
@@ -1982,13 +2002,19 @@ html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); bord
             const q = (input.value || '').trim();
             if (!q) return;
             aiBusy = true;
-            aiSetAnswer('بفكر في سؤالك...', 'ok');
+            aiAppend('me', q);
+            input.value = '';
+            const bubble = aiAppend('bot', '<span class="ai-typing">بفكر...</span>');
             try {
                 const data = await aiPost({ lessonId: aiLessonId, question: q });
-                aiSetAnswer((data.answer || '').split(String.fromCharCode(10)).join('<br>'), 'ok');
+                bubble.className = 'ai-msg ai-msg-bot';
+                bubble.innerHTML = (data.answer || '').split(String.fromCharCode(10)).join('<br>');
             } catch (e) {
-                aiSetAnswer(e.message, 'err');
+                bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
+                bubble.textContent = e.message;
             }
+            const box = document.getElementById('aiChat');
+            if (box) box.scrollTop = box.scrollHeight;
             aiBusy = false;
         }
 
@@ -2023,7 +2049,7 @@ html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); bord
             const imgs = lesson.images || [];
             aiLessonId = lessonId;
             const _aiQ = document.getElementById('aiQuestionInput'); if (_aiQ) _aiQ.value = '';
-            const _aiA = document.getElementById('aiAnswer'); if (_aiA) { _aiA.className = 'ai-answer mt-2.5'; _aiA.textContent = 'أنا مساعد مستر طلعت — اسألني عن أي حاجة في سبورة الحصة دي.'; }
+            aiResetChat();
             const _aiS = document.getElementById('aiSummaryBox'); if (_aiS) { _aiS.className = 'hidden mt-2.5 space-y-2'; _aiS.innerHTML = ''; }
             document.getElementById('galleryCategoryBadge').textContent = lesson.category;
             document.getElementById('galleryCountBadge').textContent = `${imgs.length} ${imgs.length === 1 ? t('imgSingle') : t('imgPlural')}`;
