@@ -198,6 +198,12 @@
     </style>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Baloo+Bhaijaan+2:wght@700;800&family=Alexandria:wght@700;800&display=swap" rel="stylesheet">
 <style id="paperTheme">
+/* خط مستر طلعت — يحل محل الخط الافتراضي لما يتحط الملف في /fonts/talaat.woff2 أو .ttf */
+@font-face {
+  font-family: 'TalaatFont';
+  src: url('/fonts/talaat.woff2') format('woff2'), url('/fonts/talaat.ttf') format('truetype'), url('/fonts/talaat.otf') format('opentype');
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
 :root{
   /* we4code real CSS tokens (read from we4code.com stylesheets) */
   --w4-violet-500: #8B46FF;   /* electric-violet-500 */
@@ -206,7 +212,7 @@
 }
 /* ===== «ورق كراسة» theme — palette from we4code.com ===== */
 html { background: #050807; }
-body { background: transparent !important; font-family: 'Almarai','Cairo',sans-serif !important; color: #EAF6EF; overflow-x: hidden; }
+body { background: transparent !important; font-family: 'TalaatFont','Almarai','Cairo',sans-serif !important; color: #EAF6EF; overflow-x: hidden; }
 
 /* graph paper */
 body::before {
@@ -296,9 +302,9 @@ html:not(.dark) #tab-settings .accordion-item .w-10 { background: rgba(139,70,25
 #footerAuthorLink:hover { color: #8B46FF !important; }
 
 /* fonts + headings */
-:root { --font-heading: 'Baloo Bhaijaan 2', 'Almarai', 'Cairo', sans-serif; }
+:root { --font-heading: 'TalaatFont', 'Baloo Bhaijaan 2', 'Almarai', 'Cairo', sans-serif; }
 h1, h2, h3, h4, #galleryTitle, #heroHeading, #brandLogoBtn h1 { font-family: var(--font-heading) !important; letter-spacing: 0 !important; }
-.font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
+.font-extrabold { font-family: 'TalaatFont','Almarai','Cairo',sans-serif !important; }
 #heroHeading {
   background: linear-gradient(95deg, #63F2AE 0%, #A67BFF 60%, #8B46FF 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent !important;
