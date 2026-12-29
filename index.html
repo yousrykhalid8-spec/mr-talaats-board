@@ -698,6 +698,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
 </svg>
@@ -4275,42 +4276,50 @@ html:not(.dark) #ntcBar { color: #04170F; }
   background: linear-gradient(135deg, #FFC53D, #FFE08A); color: #1A1400; font-size: 24px; font-weight: 800; cursor: pointer;
   box-shadow: 0 12px 26px -8px rgba(255,197,61,.7), 0 2px 6px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
 #faBtn:active { transform: scale(.96); }
-#faWrap { position: fixed; inset: 0; z-index: 65; background: rgba(3,6,12,.55); backdrop-filter: blur(2px); display: flex; align-items: flex-end; }
-#faPanel { width: 100%; height: 78vh; max-height: 78vh; background: #0B1526; border-top: 1px solid rgba(255,197,61,.4);
+#faWrap { position: fixed; inset: 0; z-index: 65; background: rgba(3,6,12,.55); backdrop-filter: blur(2px); display: flex; align-items: flex-end; justify-content: center; }
+#faPanel.fs { height: 100vh; max-height: 100vh; border-radius: 0; }
+#faFs { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 10px; border: 1px solid #33456A; background: #1B2A45; color: #EAF0FA; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+#faFs svg.ic { width: 16px; height: 16px; }
+@media (min-width: 900px) {
+  #faWrap { align-items: flex-end; justify-content: flex-start; padding: 20px; }
+  #faPanel { width: 580px; height: 86vh; max-height: 940px; border-radius: 22px; border: 1px solid rgba(255,197,61,.4); }
+  #faPanel.fs { width: min(1120px, 96vw); height: 94vh; max-height: 94vh; border-radius: 18px; }
+}
+#faPanel { width: 100%; height: 92vh; max-height: 92vh; background: #0B1526; border-top: 1px solid rgba(255,197,61,.4);
   border-top-left-radius: 22px; border-top-right-radius: 22px; display: flex; flex-direction: column; overflow: hidden;
   box-shadow: 0 -20px 50px -20px rgba(0,0,0,.9); }
 #faHead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgba(255,197,61,.16); flex: 0 0 auto; position: relative; z-index: 2; background: #0B1526; }
 .fa-av { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#FFC53D,#FFE08A); color: #1A1400;
   display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex: 0 0 auto; }
 .fa-ht { display: flex; flex-direction: column; line-height: 1.4; }
-.fa-ht b { font-size: 13px; color: #EAF0FA; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; }
-.fa-ht span { font-size: 10.5px; color: #93A6C2; }
-#faClose { margin-inline-start: auto; width: 32px; height: 32px; border-radius: 10px; border: 1px solid #33456A; background: #1B2A45;
+.fa-ht b { font-size: 15px; color: #EAF0FA; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; }
+.fa-ht span { font-size: 11.5px; color: #93A6C2; }
+#faClose { margin-inline-start: 0; width: 32px; height: 32px; border-radius: 10px; border: 1px solid #33456A; background: #1B2A45;
   color: #EAF0FA; font-size: 14px; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
 #faMsgs { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   padding: 16px 12px 14px; scroll-padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
-.fa-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 12.5px; line-height: 1.85; scroll-margin-top: 16px; }
+.fa-msg { max-width: 92%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.9; scroll-margin-top: 16px; }
 .fa-me { align-self: flex-start; background: rgba(255,197,61,.16); border: 1px solid rgba(255,197,61,.35); color: #FFF3D6; }
 .fa-bot { align-self: flex-end; background: #12203A; border: 1px solid #22314E; color: #DCE6F5; }
 .fa-bot.fa-typing { color: #93A6C2; font-style: italic; }
 .fa-count-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .fa-quiz { align-self: stretch; max-width: 100%; background: #0F1D33; border: 1px solid rgba(255,197,61,.28); border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 9px; scroll-margin-top: 16px; }
 .fa-quiz-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.fa-quiz-h b { font-size: 12.5px; color: #FFD98A; }
+.fa-quiz-h b { font-size: 14px; color: #FFD98A; }
 .fa-quiz-h span { font-size: 10.5px; color: #93A6C2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
 .fa-quiz-body { display: flex; flex-direction: column; gap: 10px; }
 .fa-q { padding-top: 9px; border-top: 1px dashed rgba(255,255,255,.08); }
 .fa-quiz-body .fa-q:first-child { padding-top: 0; border-top: 0; }
-.fa-q-t { font-size: 12.5px; color: #EAF0FA; line-height: 1.7; }
+.fa-q-t { font-size: 14px; color: #EAF0FA; line-height: 1.75; }
 .fa-q-t i { color: #FFC53D; font-style: normal; font-weight: 800; }
 .fa-q-o { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 6px 0 4px; }
-.fa-q-opt { font-size: 11.5px; color: #B9C7DC; display: flex; align-items: center; gap: 4px; }
+.fa-q-opt { font-size: 12.5px; color: #B9C7DC; display: flex; align-items: center; gap: 4px; }
 .fa-q-opt em { color: #7E90AC; font-style: normal; }
 .fa-q-opt.ok { color: #6EE7A8; font-weight: 800; }
 .fa-q-opt.ok em { color: #6EE7A8; }
 .fa-q-opt.ok svg.ic { width: 13px; height: 13px; }
-.fa-q-a { font-size: 11.5px; color: #FFD98A; }
-.fa-q-w { font-size: 11px; color: #93A6C2; margin-top: 2px; }
+.fa-q-a { font-size: 13px; color: #FFD98A; }
+.fa-q-w { font-size: 12px; color: #93A6C2; margin-top: 2px; }
 .fa-quiz-actions { display: flex; gap: 6px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); }
 .fa-quiz-sub { font-size: 10.5px; color: #93A6C2; line-height: 1.6; }
 .fa-q-src { font-size: 10px; color: #7E90AC; margin-top: 2px; }
@@ -4318,7 +4327,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
 .fa-chip-solid:disabled { opacity: .7; }
 #faChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
 .fa-chip { border: 1px solid rgba(255,197,61,.4); background: rgba(255,197,61,.10); color: #FFD98A; border-radius: 999px;
-  padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
 #faTabs { display: flex; gap: 8px; padding: 8px 10px 10px; border-top: 1px solid rgba(255,197,61,.16); }
 #faTabs button { flex: 1; border: 0; background: transparent; color: #93A6C2; font-size: 11.5px; font-weight: 800; padding: 8px; border-radius: 10px; cursor: pointer; font-family: inherit; }
 #faTabs button.on { color: #FFC53D; background: rgba(255,197,61,.12); }
@@ -4338,8 +4347,8 @@ html:not(.dark) #ntcBar { color: #04170F; }
 #faPanel .composer { flex-wrap: nowrap; gap: 7px; padding: 7px; background: #0A1524 !important; border-color: rgba(255,197,61,.28) !important; }
 #faPanel .composer input { background: #061020 !important; color: #EAF0FA !important; border-color: rgba(255,197,61,.35) !important; }
 #faPanel .composer input::placeholder { color: #93A6C2 !important; }
-#faPanel .composer input { flex: 1 1 auto; min-width: 0; padding: 9px 10px; font-size: 12.5px; }
-#faPanel .composer .ai-send { min-width: 56px; padding: 9px 12px; font-size: 12px; }
+#faPanel .composer input { flex: 1 1 auto; min-width: 0; padding: 11px 12px; font-size: 14px; }
+#faPanel .composer .ai-send { min-width: 60px; padding: 11px 14px; font-size: 13px; }
 #faPanel .rec-bar { margin: 0 12px 10px; flex: 0 0 auto; }
 #faPanel .ai-msg-img { max-width: 140px; }
 </style>
@@ -4350,6 +4359,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
     <div id="faHead">
       <div class="fa-av">MT</div>
       <div class="fa-ht"><b>مساعد مستر طلعت</b><span id="faSub">اسألني أي سؤال إنجليزي</span></div>
+      <button id="faFs" type="button" aria-label="تكبير" title="تكبير / تصغير"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg></button>
       <button id="faClose" type="button" aria-label="اقفل"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div id="faMsgs"></div>
@@ -4520,7 +4530,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
   function quizWant(t) {
     var s = String(t || '');
     var n = wantedNumber(s);
-    var cap = function (x) { return Math.max(3, Math.min(50, x)); };
+    var cap = function (x) { return Math.max(3, Math.min(MAX_Q, x)); };
     if (QUIZ_RE.test(s)) return n ? cap(n) : -1;
     if (ASK_WORD.test(s) && (n || MAKE_RE.test(s))) return n ? cap(n) : -1;
     if (n && !SHORT_RE.test(s) && (MAKE_RE.test(s) || awaitingCount())) return cap(n);
@@ -4573,7 +4583,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
   }
 
   /* ===== توليد الأسئلة + امتحان حقيقي في السبورة ===== */
-  var MAX_Q = 300;
+  var MAX_Q = 1000;
 
   function lessonTitles(list) {
     try {
@@ -4739,14 +4749,16 @@ html:not(.dark) #ntcBar { color: #04170F; }
     var got = base.slice();
     var seen = {};
     got.forEach(function (q) { seen[qKey(q.q)] = 1; });
-    var rounds = 0, ROUND = 50;
+    var rounds = 0, ROUND = 100;
     try {
       var dry = 0;
       while (got.length < target && rounds < 10) {
         var need = Math.min(ROUND, target - got.length);
         rounds++;
         if (got.length > base.length) prog.textContent = 'جهزت ' + (got.length - base.length) + ' من ' + want + '...';
-        var data = await window.MTBoard.ask({
+        var data = null;
+        try {
+        data = await window.MTBoard.ask({
           lessonIds: use,
           mode: 'quiz',
           count: need,
@@ -4755,6 +4767,10 @@ html:not(.dark) #ntcBar { color: #04170F; }
           sourceLabel: src || '',
           avoid: recentQs.slice(-40).concat(got.map(function (q) { return qKey(q.q); })).slice(-60)
         });
+        } catch (err) {
+          if (got.length) break;
+          throw err;
+        }
         var batch = (data && data.questions) || [];
         var fresh = 0;
         batch.forEach(function (q) {
@@ -4922,6 +4938,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
   }
 
   $('faBtn').addEventListener('click', openPanel);
+  $('faFs').addEventListener('click', function () { $('faPanel').classList.toggle('fs'); });
   $('faClose').addEventListener('click', function () { $('faWrap').style.display = 'none'; });
   $('faWrap').addEventListener('click', function (e) { if (e.target === $('faWrap')) $('faWrap').style.display = 'none'; });
   $('faSend').addEventListener('click', function () { ask($('faInput').value); });
