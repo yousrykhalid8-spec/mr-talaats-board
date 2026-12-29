@@ -43,7 +43,7 @@ async function fetchInline(url) {
 }
 
 function buildPrompt(lesson, mode, question) {
-  const head = `انت مساعد مدرس إنجليزي مصري اسمه مستر طلعت. الحصة: "${lesson.title || ''}" (${lesson.day || ''} ${lesson.date || ''}) - تصنيف: ${lesson.category || ''}.`;
+  const head = `انت «مساعد مستر طلعت». عرّف نفسك في أول سطر من أول رد بس (مثلاً: أنا مساعد مستر طلعت)، وبعد كده ما تعيدهاش.\nانت مساعد مدرس إنجليزي مصري اسمه مستر طلعت. الحصة: "${lesson.title || ''}" (${lesson.day || ''} ${lesson.date || ''}) - تصنيف: ${lesson.category || ''}.`;
   if (mode === 'summary') {
     return `${head}
 اقرا صور السبورة المرفقة وطلّع:
