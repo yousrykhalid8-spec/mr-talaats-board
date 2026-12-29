@@ -199,11 +199,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Baloo+Bhaijaan+2:wght@700;800&family=Alexandria:wght@700;800&display=swap" rel="stylesheet">
 <style id="paperTheme">
 /* خط مستر طلعت — يحل محل الخط الافتراضي لما يتحط الملف في /fonts/talaat.woff2 أو .ttf */
-@font-face {
-  font-family: 'TalaatFont';
-  src: url('/fonts/talaat.woff2') format('woff2'), url('/fonts/talaat.ttf') format('truetype'), url('/fonts/talaat.otf') format('opentype');
-  font-weight: 100 900; font-style: normal; font-display: swap;
-}
+/* خطوط الموقع — Alexandria للعناوين (أقرب شكل لخط Rabie) و IBM Plex Sans Arabic للنص (أقرب لـ Thmanyah Sans) */
+@font-face{font-family:'TalaatFont';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/h-arabic-1.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'TalaatFont';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/h-latin-2.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/t-arabic-1.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/t-latin-2.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/t-arabic-3.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/t-latin-4.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 :root{
   /* we4code real CSS tokens (read from we4code.com stylesheets) */
   --w4-violet-500: #8B46FF;   /* electric-violet-500 */
@@ -212,7 +214,7 @@
 }
 /* ===== «ورق كراسة» theme — palette from we4code.com ===== */
 html { background: #050807; }
-body { background: transparent !important; font-family: 'TalaatFont','Almarai','Cairo',sans-serif !important; color: #EAF6EF; overflow-x: hidden; }
+body { background: transparent !important; font-family: 'TalaatText','IBM Plex Sans Arabic','Almarai','Cairo',sans-serif !important; color: #EAF6EF; overflow-x: hidden; }
 
 /* graph paper */
 body::before {
@@ -302,7 +304,7 @@ html:not(.dark) #tab-settings .accordion-item .w-10 { background: rgba(139,70,25
 #footerAuthorLink:hover { color: #8B46FF !important; }
 
 /* fonts + headings */
-:root { --font-heading: 'TalaatFont', 'Baloo Bhaijaan 2', 'Almarai', 'Cairo', sans-serif; }
+:root { --font-heading: 'TalaatFont', 'Alexandria', 'Cairo', 'Almarai', sans-serif; }
 h1, h2, h3, h4, #galleryTitle, #heroHeading, #brandLogoBtn h1 { font-family: var(--font-heading) !important; letter-spacing: 0 !important; }
 .font-extrabold { font-family: 'TalaatFont','Almarai','Cairo',sans-serif !important; }
 #heroHeading {
