@@ -196,8 +196,117 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style id="paperTheme">
+/* ===== «ورق كراسة» theme — palette from we4code.com ===== */
+html { background: #050807; }
+body { background: transparent !important; font-family: 'Almarai','Cairo',sans-serif !important; color: #EAF6EF; }
+
+/* graph paper */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background-color: #050807;
+  background-image:
+    linear-gradient(rgba(99,242,174,.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,242,174,.085) 1px, transparent 1px),
+    linear-gradient(rgba(99,242,174,.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,242,174,.14) 1px, transparent 1px);
+  background-size: 26px 26px, 26px 26px, 130px 130px, 130px 130px;
+}
+html:not(.dark) body::before {
+  background-color: #FAF7EE;
+  background-image:
+    linear-gradient(rgba(0,110,70,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,110,70,.10) 1px, transparent 1px),
+    linear-gradient(rgba(139,70,255,.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139,70,255,.16) 1px, transparent 1px);
+}
+
+/* moving purple lines */
+#paperLines { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+#paperLines i {
+  position: absolute; display: block; width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #8B46FF 35%, #C9A9FF 50%, #8B46FF 65%, transparent);
+  opacity: .38; filter: blur(.3px);
+  animation: plRise linear infinite;
+}
+#paperLines i.diag {
+  background: linear-gradient(180deg, transparent, rgba(139,70,255,.85), transparent);
+  transform-origin: top center;
+}
+@keyframes plRise {
+  0%   { transform: translateY(120vh); }
+  100% { transform: translateY(-140vh); }
+}
+@keyframes plFall {
+  0%   { transform: translateY(-140vh); }
+  100% { transform: translateY(120vh); }
+}
+@media (prefers-reduced-motion: reduce) { #paperLines i { animation: none; opacity: .12; } }
+
+/* fonts + headings */
+h1, h2, h3, h4, .font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
+#heroHeading {
+  background: linear-gradient(95deg, #63F2AE 0%, #C9A9FF 60%, #8B46FF 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+
+/* surfaces */
+header { background: rgba(5,8,7,.86) !important; border-bottom: 1px solid rgba(99,242,174,.18) !important; backdrop-filter: blur(12px); }
+html:not(.dark) header { background: rgba(250,247,238,.9) !important; border-bottom-color: rgba(0,110,70,.18) !important; }
+.glass { background: rgba(9,16,13,.86) !important; border-color: rgba(99,242,174,.2) !important; }
+html:not(.dark) .glass { background: rgba(255,253,246,.92) !important; border-color: rgba(0,110,70,.18) !important; }
+[class*="bg-slate-950"] { background-color: rgba(5,10,8,.94) !important; }
+[class*="bg-slate-900"] { background-color: rgba(10,18,14,.88) !important; }
+[class*="bg-slate-800"] { background-color: rgba(16,27,21,.92) !important; }
+[class*="border-slate-7"], [class*="border-slate-8"] { border-color: rgba(99,242,174,.16) !important; }
+[class*="divide-slate"] { border-color: rgba(99,242,174,.14) !important; }
+
+/* green accents (was cyan/emerald) */
+[class*="text-cyan-3"], [class*="text-cyan-4"], [class*="text-cyan-5"] { color: #63F2AE !important; }
+[class*="text-emerald-3"], [class*="text-emerald-4"] { color: #7CF3B8 !important; }
+[class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-emerald-5"], [class*="bg-emerald-6"] { background-color: #00BB6E !important; color: #04170E !important; }
+[class*="border-cyan-"], [class*="border-emerald-"] { border-color: rgba(99,242,174,.42) !important; }
+[class*="ring-cyan-"], [class*="ring-emerald-"] { --tw-ring-color: rgba(99,242,174,.45) !important; }
+[class*="bg-cyan-500/1"], [class*="bg-emerald-500/1"] { background-color: rgba(99,242,174,.16) !important; }
+
+/* purple secondary (was blue/violet) */
+[class*="text-blue-"], [class*="text-violet-"] { color: #C9A9FF !important; }
+[class*="bg-blue-6"], [class*="bg-violet-6"] { background-color: #8B46FF !important; color: #fff !important; }
+[class*="border-blue-"], [class*="border-violet-"] { border-color: rgba(139,70,255,.45) !important; }
+
+/* gradient buttons */
+[class*="from-cyan-5"], [class*="from-emerald-5"] { --tw-gradient-from: #00BB6E var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(0,187,110,0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+[class*="to-cyan-5"], [class*="to-emerald-5"], [class*="to-blue-5"], [class*="to-blue-6"] { --tw-gradient-to: #63F2AE var(--tw-gradient-to-position) !important; }
+[class*="from-blue-"], [class*="from-violet-"] { --tw-gradient-from: #8B46FF var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(139,70,255,0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+
+/* folder cards */
+.folder-tab-card { filter: none; }
+.folder-tab-card:hover { transform: translateY(-6px); filter: brightness(1.08); }
+.folder-tab-lip { border: 1px solid rgba(99,242,174,.25); }
+
+/* search + inputs */
+input, textarea, select { border-radius: 14px; }
+input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(99,242,174,.18) !important; }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(5,10,8,.6); }
+::-webkit-scrollbar-thumb { background: rgba(99,242,174,.35); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(139,70,255,.6); }
+
+/* light mode readability */
+html:not(.dark) body { color: #12201A; }
+html:not(.dark) [class*="text-white"], html:not(.dark) [class*="text-slate-1"], html:not(.dark) [class*="text-slate-2"] { color: #12201A !important; }
+html:not(.dark) [class*="text-slate-3"], html:not(.dark) [class*="text-slate-4"] { color: #3F5548 !important; }
+html:not(.dark) [class*="bg-slate-950"], html:not(.dark) [class*="bg-slate-900"], html:not(.dark) [class*="bg-slate-800"] { background-color: #FFFDF7 !important; }
+html:not(.dark) [class*="border-slate-7"], html:not(.dark) [class*="border-slate-8"] { border-color: rgba(0,110,70,.2) !important; }
+
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
+<div id="paperLines" aria-hidden="true"></div>
 
     <!-- Ambient Glow Orbs -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
@@ -2727,6 +2836,24 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   if (splash) splash.remove();
   render();
   if (currentUser) { /* keep session; panel opens on demand */ }
+})();
+
+/* paper lines */
+(function makePaperLines(){
+  const box = document.getElementById('paperLines');
+  if (!box) return;
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('i');
+    el.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+    el.style.width = (1 + Math.random() * 2).toFixed(1) + 'px';
+    el.style.height = (18 + Math.random() * 50).toFixed(0) + 'vh';
+    const dur = 7 + Math.random() * 11;
+    el.style.animationDuration = dur.toFixed(1) + 's';
+    el.style.animationDelay = (-Math.random() * dur).toFixed(1) + 's';
+    if (i % 5 === 0) el.style.animationName = 'plFall';
+    if (i % 7 === 0) { el.classList.add('diag'); el.style.transform = 'rotate(12deg)'; }
+    box.appendChild(el);
+  }
 })();
 
     </script>
