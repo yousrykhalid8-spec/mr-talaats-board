@@ -4846,7 +4846,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
 
   async function runQuiz(n, img, text, opts) {
     opts = opts || {};
-    var use = (opts.ids && opts.ids.length) ? opts.ids : await ids();
+    var use = (img && !opts.append) ? [] : ((opts.ids && opts.ids.length) ? opts.ids : await ids());
     var topic = (opts.topic != null) ? opts.topic : topicOf(text);
     var src = (opts.src != null) ? opts.src : (topic || lessonTitles(use));
     var base = [], genId = null, title = null;
@@ -4968,7 +4968,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
     var thinking = bubble('bot', 'بيفكر...');
     thinking.classList.add('fa-typing');
     try {
-      var use = (idsArg && idsArg.length) ? idsArg : await ids();
+      var use = img ? [] : ((idsArg && idsArg.length) ? idsArg : await ids());
       var payload = { lessonIds: use, question: text, image: img || undefined, history: historyList() };
       var it = intentOf(text);
       if (it) payload.intent = it;
@@ -4988,6 +4988,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
     var img = pending;
     if (!text && !img) return;
     if (!text) text = 'اشرح لي الصورة دي';
+    if (img && !text) text = 'اشرح لي الصورة اللي بعتها';
     if (!cur) newConvo();
     if (!cur.title) { cur.title = text.slice(0, 40); save(); }
     cur.msgs.push({ r: 'me', t: text });
