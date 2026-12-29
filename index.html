@@ -200,7 +200,7 @@
 <style id="paperTheme">
 /* ===== «ورق كراسة» theme — palette from we4code.com ===== */
 html { background: #050807; }
-body { background: transparent !important; font-family: 'Almarai','Cairo',sans-serif !important; color: #EAF6EF; }
+body { background: transparent !important; font-family: 'Almarai','Cairo',sans-serif !important; color: #EAF6EF; overflow-x: hidden; }
 
 /* graph paper */
 body::before {
@@ -231,18 +231,9 @@ html:not(.dark) body::before {
   opacity: .38; filter: blur(.3px);
   animation: plRise linear infinite;
 }
-#paperLines i.diag {
-  background: linear-gradient(180deg, transparent, rgba(139,70,255,.85), transparent);
-  transform-origin: top center;
-}
-@keyframes plRise {
-  0%   { transform: translateY(120vh); }
-  100% { transform: translateY(-140vh); }
-}
-@keyframes plFall {
-  0%   { transform: translateY(-140vh); }
-  100% { transform: translateY(120vh); }
-}
+#paperLines i.diag { background: linear-gradient(180deg, transparent, rgba(139,70,255,.85), transparent); }
+@keyframes plRise { 0% { transform: translateY(120vh); } 100% { transform: translateY(-140vh); } }
+@keyframes plFall { 0% { transform: translateY(-140vh); } 100% { transform: translateY(120vh); } }
 @media (prefers-reduced-motion: reduce) { #paperLines i { animation: none; opacity: .12; } }
 
 /* fonts + headings */
@@ -255,42 +246,47 @@ h1, h2, h3, h4, .font-extrabold { font-family: 'Almarai','Cairo',sans-serif !imp
 /* surfaces */
 header { background: rgba(5,8,7,.86) !important; border-bottom: 1px solid rgba(99,242,174,.18) !important; backdrop-filter: blur(12px); }
 html:not(.dark) header { background: rgba(250,247,238,.9) !important; border-bottom-color: rgba(0,110,70,.18) !important; }
-.glass { background: rgba(9,16,13,.86) !important; border-color: rgba(99,242,174,.2) !important; }
-html:not(.dark) .glass { background: rgba(255,253,246,.92) !important; border-color: rgba(0,110,70,.18) !important; }
-[class*="bg-slate-950"] { background-color: rgba(5,10,8,.94) !important; }
-[class*="bg-slate-900"] { background-color: rgba(10,18,14,.88) !important; }
-[class*="bg-slate-800"] { background-color: rgba(16,27,21,.92) !important; }
-[class*="border-slate-7"], [class*="border-slate-8"] { border-color: rgba(99,242,174,.16) !important; }
-[class*="divide-slate"] { border-color: rgba(99,242,174,.14) !important; }
+.glass { background: rgba(9,16,13,.88) !important; border-color: rgba(99,242,174,.2) !important; }
+html:not(.dark) .glass { background: rgba(255,253,246,.94) !important; border-color: rgba(0,110,70,.18) !important; }
 
-/* green accents (was cyan/emerald) */
-[class*="text-cyan-3"], [class*="text-cyan-4"], [class*="text-cyan-5"] { color: #63F2AE !important; }
-[class*="text-emerald-3"], [class*="text-emerald-4"] { color: #7CF3B8 !important; }
-[class*="bg-cyan-5"], [class*="bg-cyan-6"], [class*="bg-emerald-5"], [class*="bg-emerald-6"] { background-color: #00BB6E !important; color: #04170E !important; }
-[class*="border-cyan-"], [class*="border-emerald-"] { border-color: rgba(99,242,174,.42) !important; }
-[class*="ring-cyan-"], [class*="ring-emerald-"] { --tw-ring-color: rgba(99,242,174,.45) !important; }
-[class*="bg-cyan-500/1"], [class*="bg-emerald-500/1"] { background-color: rgba(99,242,174,.16) !important; }
+/* green accents (exact classes only, so translucent variants stay as designed) */
+.bg-cyan-500, .bg-cyan-600, .bg-emerald-500, .bg-emerald-600 { background-color: #00BB6E !important; color: #04170E !important; }
+.text-cyan-300, .text-cyan-400, .text-cyan-500, .text-emerald-300, .text-emerald-400 { color: #63F2AE !important; }
+.border-cyan-500, .border-emerald-500 { border-color: rgba(99,242,174,.45) !important; }
+.hover\:bg-cyan-600:hover, .hover\:bg-emerald-500:hover { background-color: #00d67f !important; }
+.from-cyan-500, .from-emerald-500 {
+  --tw-gradient-from: #00BB6E var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(0,187,110,0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+.to-blue-500, .to-blue-600, .to-cyan-500, .to-emerald-500 { --tw-gradient-to: #63F2AE var(--tw-gradient-to-position) !important; }
+.from-blue-600, .from-violet-600 {
+  --tw-gradient-from: #8B46FF var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgba(139,70,255,0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+.bg-blue-600, .bg-violet-600 { background-color: #8B46FF !important; }
+.text-blue-400, .text-violet-400 { color: #C9A9FF !important; }
 
-/* purple secondary (was blue/violet) */
-[class*="text-blue-"], [class*="text-violet-"] { color: #C9A9FF !important; }
-[class*="bg-blue-6"], [class*="bg-violet-6"] { background-color: #8B46FF !important; color: #fff !important; }
-[class*="border-blue-"], [class*="border-violet-"] { border-color: rgba(139,70,255,.45) !important; }
+/* balanced layout: no dead space beside cards */
+#foldersSection { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; }
+#lessonsSection { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; }
+@media (max-width: 640px) {
+  #foldersSection, #lessonsSection { grid-template-columns: 1fr !important; }
+}
 
-/* gradient buttons */
-[class*="from-cyan-5"], [class*="from-emerald-5"] { --tw-gradient-from: #00BB6E var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(0,187,110,0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
-[class*="to-cyan-5"], [class*="to-emerald-5"], [class*="to-blue-5"], [class*="to-blue-6"] { --tw-gradient-to: #63F2AE var(--tw-gradient-to-position) !important; }
-[class*="from-blue-"], [class*="from-violet-"] { --tw-gradient-from: #8B46FF var(--tw-gradient-from-position) !important; --tw-gradient-to: rgba(139,70,255,0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+/* modals centered and full-width on phones */
+#lessonGalleryModal { align-items: center !important; justify-content: center !important; }
+#lessonGalleryModal > div { max-width: min(64rem, 100%) !important; margin-inline: auto !important; }
+#adminPanelModal > div { max-width: min(56rem, 100%) !important; margin-inline: auto !important; }
 
-/* folder cards */
-.folder-tab-card { filter: none; }
-.folder-tab-card:hover { transform: translateY(-6px); filter: brightness(1.08); }
-.folder-tab-lip { border: 1px solid rgba(99,242,174,.25); }
+/* gallery: two columns on phones, three on wider screens */
+#galleryImagesGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+@media (min-width: 640px) { #galleryImagesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 
-/* search + inputs */
+/* inputs + scrollbar */
 input, textarea, select { border-radius: 14px; }
 input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(99,242,174,.18) !important; }
-
-/* scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: rgba(5,10,8,.6); }
 ::-webkit-scrollbar-thumb { background: rgba(99,242,174,.35); border-radius: 8px; }
@@ -298,14 +294,8 @@ input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(99,242,17
 
 /* light mode readability */
 html:not(.dark) body { color: #12201A; }
-html:not(.dark) [class*="text-white"], html:not(.dark) [class*="text-slate-1"], html:not(.dark) [class*="text-slate-2"] { color: #12201A !important; }
-html:not(.dark) [class*="text-slate-3"], html:not(.dark) [class*="text-slate-4"] { color: #3F5548 !important; }
-html:not(.dark) [class*="bg-slate-950"], html:not(.dark) [class*="bg-slate-900"], html:not(.dark) [class*="bg-slate-800"] { background-color: #FFFDF7 !important; }
-html:not(.dark) [class*="border-slate-7"], html:not(.dark) [class*="border-slate-8"] { border-color: rgba(0,110,70,.2) !important; }
-
-/* gallery: two columns on phones, three on wider screens */
-#galleryImagesGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-@media (min-width: 640px) { #galleryImagesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+html:not(.dark) .text-white, html:not(.dark) .text-slate-100, html:not(.dark) .text-slate-200 { color: #12201A !important; }
+html:not(.dark) .text-slate-300, html:not(.dark) .text-slate-400 { color: #3F5548 !important; }
 
 </style>
 </head>
