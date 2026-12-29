@@ -149,10 +149,17 @@
     flex: 1; border: 1px solid rgba(52,211,153,.5); border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 800;
     font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); cursor: pointer;
   }
-  .welcome { margin: 0 0 12px; background: linear-gradient(135deg, rgba(255,197,61,.14), rgba(109,139,255,.10)); border: 1px solid rgba(255,197,61,.35); border-radius: 16px; padding: 12px 14px; }
-  .welcome h3 { margin: 0 0 6px; font-size: 13.5px; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: var(--yellow); }
-  .welcome p { margin: 0; font-size: 12.5px; line-height: 1.85; color: #DCE6F5; }
-  .welcome .x { float: left; border: 0; background: transparent; color: #9FB0CB; font-size: 16px; font-weight: 800; cursor: pointer; padding: 0 4px; }
+  #startWrap { position: fixed; inset: 0; z-index: 70; background: rgba(4,8,16,.80); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  #startWrap.hidden { display: none; }
+  #startBox { width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; background: #0F1B31; border: 1px solid rgba(255,197,61,.38); border-radius: 20px; padding: 20px 18px; box-shadow: 0 26px 70px -22px rgba(0,0,0,.85); }
+  #startBox h2 { margin: 0 0 10px; font-size: 17px; text-align: center; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: var(--yellow); }
+  #startBox .lead { margin: 0 0 12px; font-size: 12.5px; font-weight: 800; text-align: center; color: #FFD98A; }
+  #startBox ol { margin: 0 0 12px; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.95; color: #DCE6F5; }
+  #startBox .bye { margin: 0 0 16px; font-size: 12.5px; text-align: center; color: #9FB0CB; }
+  #startBox .row { display: flex; gap: 10px; }
+  #startBox .row button { flex: 1; border-radius: 13px; padding: 13px; font-size: 13.5px; font-weight: 800; cursor: pointer; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; }
+  #startGo { background: linear-gradient(135deg, var(--yellow), #FFE08A); color: #1A1400; border: 0; }
+  #startBack { background: #1B2A45; color: #EAF0FA; border: 1px solid #33456A; }
   #confirmWrap { position: fixed; inset: 0; z-index: 60; background: rgba(4,8,16,.72); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 18px; }
   #confirmWrap.hidden { display: none; }
   #confirmBox { width: 100%; max-width: 360px; background: #0F1B31; border: 1px solid #2A3B5C; border-radius: 18px; padding: 18px; text-align: center; box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); }
@@ -191,15 +198,27 @@
   <div id="loading">بجهّز الامتحان من صور السبورة...</div>
   <div id="err" class="hidden"></div>
   <section id="sheet" class="hidden">
-    <div class="welcome" id="welcome">
-      <button class="x" id="welcomeClose" type="button" aria-label="اقفل">×</button>
-      <h3>أهلاً بيك 👋</h3>
-      <p id="welcomeText">خد وقتك. اختار إجابة واحدة في كل سؤال، وزر «السؤال التالي» ينقلك لللي بعده. التصحيح والنتيجة في الآخر خالص بعد ما تسلّم.</p>
-    </div>
     <div id="result" class="hidden"></div>
     <div class="qcard" id="qcard"></div>
   </section>
 </main>
+
+<div id="startWrap" class="hidden">
+  <div id="startBox">
+    <h2>تأكيد بدء الامتحان!</h2>
+    <p class="lead">اقرا السطور دي قبل ما تبدأ</p>
+    <ol id="startLines">
+      <li>الامتحان فيه أسئلة اختيار من متعدد، وإجابة واحدة صح في كل سؤال.</li>
+      <li>اختار إجابتك، وتقدر ترجع لأي سؤال وتغيّرها قبل التسليم.</li>
+      <li>التصحيح والنتيجة بيظهروا بعد ما تدوس «تسليم» بس — مفيش تصحيح في النص.</li>
+    </ol>
+    <p class="bye">بالتوفيق يا صديقي 🤍</p>
+    <div class="row">
+      <button id="startGo" type="button">بدأ الامتحان</button>
+      <button id="startBack" type="button">الرجوع</button>
+    </div>
+  </div>
+</div>
 
 <div id="confirmWrap" class="hidden">
   <div id="confirmBox">
@@ -236,11 +255,16 @@
   $('examTitle').textContent = title;
   $('examMeta').textContent = count + ' أسئلة اختيار من متعدد — من صور السبورة';
 
-  var started = Date.now();
+  var started = null;   // مش بيبدأ غير لما يدوس «بدأ الامتحان»
   var remaining = null;   // للامتحان اليدوي: عدّ تنازلي من مدة الامتحان
   setInterval(function () {
-    var s = Math.floor((Date.now() - started) / 1000);
-    if (remaining !== null) s = Math.max(0, remaining - s);
+    var s = 0;
+    if (started !== null) {
+      s = Math.floor((Date.now() - started) / 1000);
+      if (remaining !== null) s = Math.max(0, remaining - s);
+    } else if (remaining !== null) {
+      s = remaining;
+    }
     var h = String(Math.floor(s / 3600)).padStart(2, '0');
     var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
     var ss = String(s % 60).padStart(2, '0');
@@ -408,15 +432,29 @@
   function render() {
     $('loading').classList.add('hidden');
     $('sheet').classList.remove('hidden');
-    var wt = $('welcomeText');
-    if (wt) {
-      wt.textContent = 'الامتحان فيه ' + ar(state.qs.length) + ' سؤال. خد وقتك، اختار إجابة واحدة في كل سؤال، وزر «السؤال التالي» ينقلك لللي بعده. مفيش تصحيح قبل التسليم — النتيجة والشرح في الآخر.';
+    var lines = $('startLines');
+    if (lines) {
+      var mins = (remaining !== null) ? Math.round(remaining / 60) : 0;
+      lines.children[0].textContent = mins
+        ? ('الامتحان فيه ' + ar(state.qs.length) + ' سؤال، ووقته ' + ar(mins) + ' دقيقة — الساعة بتبدأ لما تدوس «بدأ الامتحان».')
+        : ('الامتحان فيه ' + ar(state.qs.length) + ' سؤال، ومفيش وقت محدد — خد وقتك.');
+      lines.children[1].textContent = 'اختار إجابة واحدة في كل سؤال، وتقدر ترجع لأي سؤال وتغيّرها قبل التسليم.';
+      lines.children[2].textContent = 'التصحيح والنتيجة بيظهروا بعد ما تدوس «تسليم» بس — مفيش تصحيح في النص.';
     }
     buildGrid();
     drawQuestion();
+    $('startWrap').classList.remove('hidden');
   }
 
-  $('welcomeClose').addEventListener('click', function () { $('welcome').classList.add('hidden'); });
+  $('startGo').addEventListener('click', function () {
+    started = Date.now();
+    $('startWrap').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('startBack').addEventListener('click', function () {
+    if (document.referrer && history.length > 1) history.back();
+    else location.href = '/';
+  });
 
   function buildGrid() {
     var grid = $('numGrid');
