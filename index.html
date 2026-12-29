@@ -4442,44 +4442,68 @@ window.MTBoard = {
     });
   }
 
-  async function runQuiz(n, img, text) {
+  var recentQs = [];
+  var lastQuiz = null;
+
+  function qKey(t) { return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+  async function runQuiz(n, img, text, opts) {
+    opts = opts || {};
     var use = await ids();
-    var topic = topicOf(text);
-    var src = topic || lessonTitles(use);
+    var topic = (opts.topic != null) ? opts.topic : topicOf(text);
+    var src = (opts.src != null) ? opts.src : (topic || lessonTitles(use));
+    var base = [], genId = null, title = null;
+    if (opts.append && lastQuiz) {
+      topic = lastQuiz.topic; src = lastQuiz.src; genId = lastQuiz.genId; title = lastQuiz.title;
+      try {
+        var raw = localStorage.getItem('mt_gen_' + genId);
+        if (raw) base = (JSON.parse(raw).questions || []);
+      } catch (e) {}
+    }
     if (!use.length && !img && !topic) {
       botNote('محتاج حاجة أعمل منها الأسئلة: اكتب النقطة (مثال «اعملي ٥٠ سؤال على after + having») أو ابعت صورة السبورة من زرار الصورة.');
       return;
     }
     var want = Math.max(3, Math.min(MAX_Q, n));
-    var prog = bubble('bot', 'بجهّز ' + want + ' سؤال...');
+    var target = (opts.append ? base.length + want : want);
+    var prog = bubble('bot', opts.append ? ('بزوّد ' + want + ' سؤال...') : ('بجهّز ' + want + ' سؤال...'));
     prog.classList.add('fa-typing');
-    var got = [], seen = {}, rounds = 0, ROUND = 50;
+    var got = base.slice();
+    var seen = {};
+    got.forEach(function (q) { seen[qKey(q.q)] = 1; });
+    var rounds = 0, ROUND = 50;
     try {
-      while (got.length < want && rounds < 6) {
-        var need = Math.min(ROUND, want - got.length);
+      while (got.length < target && rounds < 6) {
+        var need = Math.min(ROUND, target - got.length);
         rounds++;
-        if (got.length) prog.textContent = 'جهزت ' + got.length + ' من ' + want + '...';
+        if (got.length > base.length) prog.textContent = 'جهزت ' + (got.length - base.length) + ' من ' + want + '...';
         var data = await window.MTBoard.ask({
           lessonIds: use,
           mode: 'quiz',
           count: need,
           question: topic || 'أسئلة على السبورة',
           image: (rounds === 1 && img) ? img : undefined,
-          sourceLabel: src || ''
+          sourceLabel: src || '',
+          avoid: recentQs.slice(-40)
         });
         var batch = (data && data.questions) || [];
         var fresh = 0;
         batch.forEach(function (q) {
-          var k = String(q.q || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          var k = qKey(q.q);
           if (!k || seen[k]) return;
-          seen[k] = 1; got.push(q); fresh++;
+          seen[k] = 1;
+          got.push(q);
+          fresh++;
         });
         if (!fresh || batch.length < need) break;
       }
       prog.remove();
-      if (!got.length) throw new Error('مقدرتش أطلع أسئلة، جرب تاني.');
-      var title = 'امتحان على ' + (topic || src || 'السبورة');
-      var genId = 'g' + Date.now();
+      var added = got.length - base.length;
+      if (!added) throw new Error('مقدرتش أطلع أسئلة جديدة، جرب تاني.');
+      got.forEach(function (q) { if (recentQs.indexOf(qKey(q.q)) === -1) recentQs.push(qKey(q.q)); });
+      if (recentQs.length > 300) recentQs = recentQs.slice(-300);
+      if (!title) title = 'امتحان على ' + (topic || src || 'السبورة');
+      if (!genId) genId = 'g' + Date.now();
       var exam = examFrom(got, title, src || 'السبورة');
       try { localStorage.setItem('mt_gen_' + genId, JSON.stringify(exam)); } catch (e) {}
       var canWrite = !!(window.MTBoard && window.MTBoard.canWrite && window.MTBoard.canWrite());
@@ -4490,17 +4514,18 @@ window.MTBoard = {
         saved: false,
         canBank: false
       };
-      if (canWrite) {
+      if (canWrite && !opts.append) {
         var savedId = await saveExam(got, title, src || 'السبورة');
         if (savedId) { meta.url = 'exam.html?exam=' + savedId; meta.saved = true; }
         else meta.canBank = true;
       }
+      lastQuiz = { topic: topic, src: src, genId: genId, title: title, want: want };
       renderQuiz(got, meta);
       if (cur) {
         cur.msgs.push({ r: 'bot', t: quizPlain(got), quiz: got, qtitle: title, qsource: meta.source, qurl: meta.url, qsaved: meta.saved });
         save();
       }
-      if (got.length < n) botNote('طلعت ' + got.length + ' سؤال — مش ' + n + '، لأن مفيش تنويع جديد من غير تكرار. لو عايز أكتر قولي «كمّل» أو ابعت صور زيادة من السبورة.');
+      if (got.length < n && !opts.append) botNote('طلعت ' + got.length + ' سؤال — مش ' + n + '، لأن مفيش تنويع جديد من غير تكرار. قولي «كمّل» وأنا أزوّد أسئلة جديدة على نفس النقطة.');
       scrollEnd();
     } catch (e) {
       prog.classList.remove('fa-typing');
@@ -4576,6 +4601,7 @@ window.MTBoard = {
     $('faChips').innerHTML = '';
     scrollEnd();
 
+    if (/(كمّل|كمل|زوّد|زود|باقي|المزيد|كمان أسئلة|كمان اسئلة)/.test(text) && lastQuiz) { runQuiz(lastQuiz.want, null, text, { append: true }); return; }
     var qn = quizWant(text);
     if (qn === -1) { askCount(); return; }
     if (qn > 0) { runQuiz(qn, img, text); return; }
