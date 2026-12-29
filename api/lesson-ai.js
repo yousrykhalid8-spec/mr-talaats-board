@@ -59,7 +59,7 @@ function inlineFromDataUrl(u) {
 function buildPrompt(lesson, mode, question) {
   if (mode === 'quiz') {
     return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${lesson.title}).
-اعمل 5 أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer) من محتوى الصور بس.
+اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer) من محتوى الصور بس.
 قواعد:
 - صيغة السؤال زي الوزارة بالإنجليزي وبأسلوب رسمي، جملة فيها فراغ ...... أو "Choose the correct answer".
 - كل سؤال 4 اختيارات a/b/c/d، واحد صح بس، والباقي أخطاء حقيقية شائعة الطالب بيعملها.
@@ -103,6 +103,7 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const lessonId = (body && body.lessonId) || '';
   const lessonIds = Array.isArray(body && body.lessonIds) ? body.lessonIds.slice(0, 4) : [];
+  const wantCount = Math.max(3, Math.min(20, parseInt((body && body.count) || '5', 10) || 5));
   const userImage = (body && typeof body.image === 'string' && body.image.indexOf('data:') === 0) ? body.image : '';
   const mode = (body && body.mode) === 'summary' ? 'summary' : ((body && body.mode) === 'quiz' ? 'quiz' : 'qa');
   const question = ((body && body.question) || '').toString().slice(0, 600);
@@ -148,7 +149,7 @@ module.exports = async (req, res) => {
 
     const payload = {
       contents: [{ role: 'user', parts: good.concat([{ text: promptText }]) }],
-      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: 1200 }
+      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: mode === 'quiz' ? 4096 : 1200 }
     };
     const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
       method: 'POST',
@@ -165,7 +166,7 @@ module.exports = async (req, res) => {
       let qz = null;
       if (mq) { try { qz = JSON.parse(mq[0]); } catch (e) { qz = null; } }
       if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
-      const questions = qz.questions.slice(0, 5).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
+      const questions = qz.questions.slice(0, wantCount).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
         q: String(x.q).slice(0, 300),
         options: x.options.slice(0, 4).map(o => String(o).slice(0, 160)),
         answer: Math.max(0, Math.min(3, Number(x.answer) || 0)),
