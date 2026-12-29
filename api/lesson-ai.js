@@ -1,0 +1,121 @@
+/**
+ * /api/lesson-ai  —  يسأل صور الحصة ويلخّصها (Gemini vision)
+ * POST { lessonId, question }        -> { answer }
+ * POST { lessonId, mode: 'summary' } -> { points: [..5], questions: [..3] }
+ * المفتاح: process.env.GEMINI_API_KEY (بيتحط في فيرسل، مش في الصفحة)
+ */
+const DB_URL = 'https://mr-talaat-default-rtdb.firebaseio.com';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MAX_IMAGES = 6;
+
+const rate = new Map();               // ip -> {count, ts}  (best effort, per instance)
+const summaryCache = new Map();       // lessonId -> summary object
+
+function limited(ip) {
+  const now = Date.now();
+  const rec = rate.get(ip) || { count: 0, ts: now };
+  if (now - rec.ts > 60 * 60 * 1000) { rec.count = 0; rec.ts = now; }
+  rec.count += 1;
+  rate.set(ip, rec);
+  return rec.count > 40;               // 40 requests / hour / IP
+}
+
+async function getLesson(lessonId) {
+  const r = await fetch(`${DB_URL}/lessons.json?shallow=false`);
+  if (!r.ok) throw new Error('db ' + r.status);
+  const data = await r.json() || {};
+  const list = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+  return list.find(l => l && l.id === lessonId) || null;
+}
+
+function thumb(url) {
+  if (!url || url.indexOf('res.cloudinary.com') === -1) return url;
+  return url.replace('/upload/', '/upload/w_1100,q_65,f_jpg/');
+}
+
+async function fetchInline(url) {
+  const r = await fetch(thumb(url));
+  if (!r.ok) return null;
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > 3.5 * 1024 * 1024) return null;
+  const mime = r.headers.get('content-type') || 'image/jpeg';
+  return { inline_data: { mime_type: mime.split(';')[0], data: buf.toString('base64') } };
+}
+
+function buildPrompt(lesson, mode, question) {
+  const head = `انت مساعد مدرس إنجليزي مصري اسمه مستر طلعت. الحصة: "${lesson.title || ''}" (${lesson.day || ''} ${lesson.date || ''}) - تصنيف: ${lesson.category || ''}.`;
+  if (mode === 'summary') {
+    return `${head}
+اقرا صور السبورة المرفقة وطلّع:
+1) خمس نقاط قصيرة جداً بتلخص اللي في الحصة (كل نقطة سطر واحد، بالعامية المصرية البسيطة مع المصطلح الإنجليزي زي ما هو).
+2) ثلاث أسئلة سريعة على نفس المحتوى (سؤال قصير + إجابة قصيرة).
+رد بـ JSON فقط بالشكل ده من غير أي كلام زيادة:
+{"points":["...","...","...","...","..."],"questions":[{"q":"...","a":"..."},{"q":"...","a":"..."},{"q":"...","a":"..."}]}`;
+  }
+  return `${head}
+جاوب سؤال الطالب ده بالاعتماد على صور السبورة المرفقة بس: "${question}"
+لو الحاجة مش موجودة في الصور، قول بصراحة إنها مش واضحة في سبورة الحصة دي واقترح يبص فين.
+الكلام بالعامية المصرية، مختصر ومفيد، ومن غير مقدمات.`;
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return res.status(503).json({ error: 'المساعد مش متظبط على السيرفر (مفتاح ناقص)' });
+
+  const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (limited(ip)) return res.status(429).json({ error: 'استنى شوية وجرب تاني' });
+
+  let body = req.body;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+  const lessonId = (body && body.lessonId) || '';
+  const mode = (body && body.mode) === 'summary' ? 'summary' : 'qa';
+  const question = ((body && body.question) || '').toString().slice(0, 600);
+  if (!lessonId) return res.status(400).json({ error: 'lessonId مطلوب' });
+  if (mode === 'qa' && !question.trim()) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
+
+  try {
+    if (mode === 'summary' && summaryCache.has(lessonId)) return res.status(200).json(summaryCache.get(lessonId));
+
+    const lesson = await getLesson(lessonId);
+    if (!lesson) return res.status(404).json({ error: 'الحصة مش موجودة' });
+    const images = (lesson.images || []).slice(0, MAX_IMAGES);
+    if (!images.length) return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
+
+    const parts = await Promise.all(images.map(fetchInline));
+    const good = parts.filter(Boolean);
+    if (!good.length) return res.status(502).json({ error: 'مقدرتش أحمّل صور الحصة' });
+
+    const payload = {
+      contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, mode, question) }]) }],
+      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: 1200 }
+    };
+    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const gj = await g.json();
+    if (!g.ok) return res.status(502).json({ error: 'الموديل رفض الطلب', detail: (gj && gj.error && gj.error.message || '').slice(0, 200) });
+    const text = ((gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts) || [])
+      .map(p => p.text || '').join('').trim();
+
+    if (mode === 'summary') {
+      const m = text.match(/\{[\s\S]*\}/);
+      let out = null;
+      if (m) { try { out = JSON.parse(m[0]); } catch (e) { out = null; } }
+      if (!out || !Array.isArray(out.points)) return res.status(502).json({ error: 'الملخص مش واضح، جرب تاني' });
+      const result = { points: out.points.slice(0, 5), questions: (out.questions || []).slice(0, 3) };
+      summaryCache.set(lessonId, result);
+      return res.status(200).json(result);
+    }
+    return res.status(200).json({ answer: text || 'مقدرتش أطلع إجابة، جرب تسأل بطريقة تانية.' });
+  } catch (e) {
+    return res.status(500).json({ error: 'حصلت مشكلة في المساعد', detail: String(e.message || e).slice(0, 200) });
+  }
+};
