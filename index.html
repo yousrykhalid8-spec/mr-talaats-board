@@ -4098,13 +4098,8 @@ window.MTBoard = {
     var thinking = bubble('bot', 'بيفكر...');
     thinking.classList.add('fa-typing');
     var use = await ids();
-    if (!use.length) {
-      thinking.textContent = 'لسه مفيش حصص فيها صور على السبورة — أول ما المستر يرفع حصة اسألني عنها.';
-      thinking.classList.remove('fa-typing');
-      return;
-    }
     try {
-      if (window.MTBoard && window.MTBoard.wantsQuiz(text)) {
+      if (use.length && window.MTBoard && window.MTBoard.wantsQuiz(text)) {
         thinking.classList.remove('fa-typing');
         thinking.textContent = 'عايز كام سؤال؟';
         var row = el('div', '');
@@ -4122,7 +4117,7 @@ window.MTBoard = {
         save();
         return;
       }
-      var data = await window.MTBoard.ask({ lessonIds: use, question: text, history: historyList() });
+      var data = await window.MTBoard.ask({ lessonIds: use, lessonId: use.length ? undefined : '', question: text, history: historyList() });
       thinking.classList.remove('fa-typing');
       thinking.innerHTML = window.MTBoard.fmt(data.answer || 'مفيش إجابة، جرب تسأل بطريقة تانية.');
       cur.msgs.push({ r: 'bot', t: data.answer || '' });
