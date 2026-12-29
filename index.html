@@ -3283,7 +3283,10 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                         <option value="3">اختيار 4</option>
                     </select>
                 </div>
-                <input type="text" placeholder="شرح الإجابة الصح (اختياري) — سطر واحد بالعربي" class="eq-why w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" placeholder="التصنيف (اختياري) — مثال: after + V-ing" class="eq-cat px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
+                    <input type="text" placeholder="شرح الإجابة الصح (اختياري)" class="eq-why px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
+                </div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <label class="text-[11px] font-bold text-slate-400">صورة للسؤال (اختياري)</label>
                     <input type="file" accept="image/*" class="eq-img text-[11px] text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-800 file:px-2 file:py-1 file:text-slate-200">
@@ -3307,6 +3310,8 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                 };
                 const _whyEl = row.querySelector('.eq-why');
                 if (_whyEl && _whyEl.value.trim()) q.why = _whyEl.value.trim();
+                const _catEl = row.querySelector('.eq-cat');
+                if (_catEl && _catEl.value.trim()) q.cat = _catEl.value.trim();
                 const f = row.querySelector('.eq-img');
                 if (f && f.files && f.files[0]) {
                     try { const up = await FB.upload(f.files[0]); if (up && up.url) q.image = up.url; else q.imgFail = true; }
