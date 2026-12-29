@@ -3008,51 +3008,6 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             window.location.href = url;
         };
 
-        window.openExamRunner = function(examId) {
-            const ex = exams.find(item => item.id === examId);
-            if (!ex) return;
-            activeExam = ex;
-            examAnswers = {};
-            examRemainingSec = Math.max(60, (ex.duration || 10) * 60);
-
-            document.getElementById('runnerExamTitle').textContent = ex.title;
-            document.getElementById('runnerExamMeta').textContent = `${(ex.questions || []).length} سؤال • درجة النجاح ${ex.passScore || 50}%`;
-            document.getElementById('examRunnerFooter').classList.remove('hidden');
-
-            const body = document.getElementById('examRunnerBody');
-            body.innerHTML = (ex.notes ? `<div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-200">${ex.notes}</div>` : '') +
-                (ex.attachmentUrl ? `<img src="${ex.attachmentUrl}" class="w-full max-h-60 object-contain rounded-2xl bg-black border border-slate-800">` : '') +
-                (ex.questions || []).map((q, qi) => `
-                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
-                        <p class="font-bold text-sm text-white">${qi + 1}. ${q.text}</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            ${(q.options || []).map((opt, oi) => `
-                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/60 cursor-pointer text-xs sm:text-sm text-slate-200 transition">
-                                    <input type="radio" name="exam_q_${qi}" value="${oi}" onchange="examAnswers[${qi}] = ${oi}; updateExamProgress();" class="accent-cyan-500">
-                                    <span>${opt}</span>
-                                </label>
-                            `).join('')}
-                        </div>
-                    </div>
-                `).join('');
-
-            updateExamProgress();
-            updateTimerText();
-            clearInterval(examTimerInterval);
-            examTimerInterval = setInterval(() => {
-                examRemainingSec--;
-                updateTimerText();
-                if (examRemainingSec <= 0) {
-                    clearInterval(examTimerInterval);
-                    gradeExam();
-                }
-            }, 1000);
-
-            document.getElementById('examRunnerModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            lucide.createIcons();
-        };
-
         function updateTimerText() {
             const m = String(Math.floor(Math.max(0, examRemainingSec) / 60)).padStart(2, '0');
             const s = String(Math.max(0, examRemainingSec) % 60).padStart(2, '0');
