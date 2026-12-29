@@ -303,6 +303,10 @@ html:not(.dark) [class*="text-slate-3"], html:not(.dark) [class*="text-slate-4"]
 html:not(.dark) [class*="bg-slate-950"], html:not(.dark) [class*="bg-slate-900"], html:not(.dark) [class*="bg-slate-800"] { background-color: #FFFDF7 !important; }
 html:not(.dark) [class*="border-slate-7"], html:not(.dark) [class*="border-slate-8"] { border-color: rgba(0,110,70,.2) !important; }
 
+/* gallery: two columns on phones, three on wider screens */
+#galleryImagesGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+@media (min-width: 640px) { #galleryImagesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -476,6 +480,7 @@ html:not(.dark) [class*="border-slate-7"], html:not(.dark) [class*="border-slate
                 <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- All images rendered here -->
                 </div>
+                <div id="galleryDocsBox" class="mt-5"></div>
             </div>
         </div>
     </div>
@@ -1692,12 +1697,21 @@ html:not(.dark) [class*="border-slate-7"], html:not(.dark) [class*="border-slate
                             <button onclick="openLightboxForLesson('${lesson.id}', ${idx})" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
                                 <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> تكبير ومذاكرة
                             </button>
-                            <a href="${url}" download="${lesson.title}-${idx + 1}.png" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                            <button type="button" onclick="downloadFile('${url}', '${lesson.title}-${idx + 1}.jpg')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i> تنزيل
-                            </a>
+                            </button>
                         </div>
                     </div>
                 `).join('');
+            }
+            const docsBox = document.getElementById('galleryDocsBox');
+            if (docsBox) {
+                const docs = lesson.files || [];
+                docsBox.innerHTML = docs.length ? ('<p class="text-xs font-extrabold text-emerald-400 mb-2">ملفات مرفقة (' + docs.length + ')</p>' +
+                    docs.map((f, i) => '<button type="button" onclick="downloadFile('' + f.url + '', '' + (f.name || ('file-' + (i + 1))) + '')" class="w-full mb-2 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">' +
+                        '<span class="truncate font-bold">📄 ' + (f.name || 'ملف') + '</span>' +
+                        '<span class="text-emerald-400 font-bold shrink-0 flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> تنزيل</span>' +
+                    '</button>').join('')) : '';
             }
             document.getElementById('lessonGalleryModal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -2855,6 +2869,28 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
     box.appendChild(el);
   }
 })();
+
+/* downloads: Cloudinary fl_attachment so the file saves instead of opening */
+window.downloadFile = function (url, name) {
+  try {
+    let target = url || '';
+    if (target.indexOf('res.cloudinary.com') !== -1 && target.indexOf('/upload/') !== -1 && target.indexOf('fl_attachment') === -1) {
+      target = target.replace('/upload/', '/upload/fl_attachment/');
+    }
+    const a = document.createElement('a');
+    a.href = target;
+    a.download = name || 'file';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('تم تنزيل الملف');
+  } catch (e) {
+    console.error(e);
+    showToast('مش قدرت أنزّل الملف', 'error');
+  }
+};
 
     </script>
 </body>
