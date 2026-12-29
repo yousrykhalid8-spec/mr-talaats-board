@@ -1957,8 +1957,7 @@ html:not(.dark) #aiQuestionInput { background: #fff !important; color: #0B1A13 !
             aiSetAnswer('بفكر في سؤالك...', 'ok');
             try {
                 const data = await aiPost({ lessonId: aiLessonId, question: q });
-                aiSetAnswer((data.answer || '').replace(/
-/g, '<br>'), 'ok');
+                aiSetAnswer((data.answer || '').split(String.fromCharCode(10)).join('<br>'), 'ok');
             } catch (e) {
                 aiSetAnswer(e.message, 'err');
             }
