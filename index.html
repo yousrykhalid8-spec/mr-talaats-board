@@ -592,6 +592,24 @@ html:not(.dark) .composer input { background: #fff !important; color: #0B1A13 !i
 html:not(.dark) .composer input::placeholder { color: #5D7C6E !important; opacity: 1 !important; }
 .composer .ai-send { flex: 0 0 auto; min-width: 66px; padding: 9px 16px; font-size: 12.5px; }
 .composer .ai-tool { flex: 0 0 auto; }
+
+/* لوحة التحكم: خانات مقروءة في الوضعين */
+#adminPanelModal input, #adminPanelModal select, #adminPanelModal textarea {
+  background: #0A1512 !important; color: #F2FFF8 !important;
+  border: 1px solid rgba(99,242,174,.42) !important; border-radius: 12px !important;
+}
+#adminPanelModal input::placeholder, #adminPanelModal textarea::placeholder { color: #A9C6B8 !important; opacity: 1 !important; }
+#adminPanelModal select option { background: #0A1512; color: #F2FFF8; }
+#adminPanelModal label, #adminPanelModal .text-slate-300, #adminPanelModal .text-slate-400 { color: #C8DCD2 !important; }
+#adminPanelModal p:not([class*="text-"]) { color: #C8DCD2 !important; }
+#adminPanelModal input[type="checkbox"] { accent-color: #10b981; width: 15px; height: 15px; }
+html:not(.dark) #adminPanelModal input, html:not(.dark) #adminPanelModal select, html:not(.dark) #adminPanelModal textarea {
+  background: #fff !important; color: #0B1A13 !important; border-color: rgba(0,150,90,.38) !important;
+}
+html:not(.dark) #adminPanelModal input::placeholder, html:not(.dark) #adminPanelModal textarea::placeholder { color: #5D7C6E !important; opacity: 1 !important; }
+html:not(.dark) #adminPanelModal select option { background: #fff; color: #0B1A13; }
+html:not(.dark) #adminPanelModal label, html:not(.dark) #adminPanelModal .text-slate-300, html:not(.dark) #adminPanelModal .text-slate-400 { color: #24463A !important; }
+html:not(.dark) #adminPanelModal p:not([class*="text-"]) { color: #24463A !important; }
 .ai-msg { font-size: 12.5px; line-height: 1.75; padding: 9px 11px; border-radius: 14px; max-width: 88%; }
 .ai-msg-bot { align-self: flex-start; color: #EAF6EF; background: rgba(5,8,7,.60); border: 1px solid rgba(99,242,174,.22); }
 .ai-msg-me { align-self: flex-end; color: #04170E; background: linear-gradient(135deg,#00BB6E,#63F2AE); font-weight: 700; }
