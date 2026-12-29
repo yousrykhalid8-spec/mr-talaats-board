@@ -807,5 +807,127 @@
 
 })();
 </script>
+
+<style>
+#exAiBtn { position: fixed; left: 12px; bottom: 14px; z-index: 45; width: 52px; height: 52px; border-radius: 50%; border: 0;
+  background: linear-gradient(135deg,#FFC53D,#FFE08A); color: #1A1400; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 12px 26px -8px rgba(255,197,61,.7), 0 2px 6px rgba(0,0,0,.4); }
+#exAiBtn svg.ic { width: 24px; height: 24px; }
+#exAiWrap { position: fixed; inset: 0; z-index: 70; background: rgba(3,6,12,.6); display: none; align-items: flex-end; justify-content: center; }
+#exAiPanel { width: 100%; height: 78vh; background: #0B1526; border-top: 1px solid rgba(255,197,61,.4);
+  border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden; }
+@media (min-width: 900px) { #exAiWrap { padding: 18px; justify-content: flex-start; }
+  #exAiPanel { width: 520px; height: 82vh; border-radius: 18px; border: 1px solid rgba(255,197,61,.4); } }
+#exAiHead { display: flex; align-items: center; gap: 9px; padding: 11px 13px; border-bottom: 1px solid rgba(255,197,61,.16); flex: 0 0 auto; }
+#exAiHead b { font-size: 14px; color: #EAF0FA; }
+#exAiHead span { font-size: 11px; color: #93A6C2; }
+#exAiClose { margin-inline-start: auto; width: 32px; height: 32px; border-radius: 10px; border: 1px solid #33456A; background: #1B2A45; color: #EAF0FA; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#exAiMsgs { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 8px; }
+.exAiMsg { max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.85; }
+.exAiMe { align-self: flex-start; background: rgba(255,197,61,.16); border: 1px solid rgba(255,197,61,.35); color: #FFF3D6; }
+.exAiBot { align-self: flex-end; background: #12203A; border: 1px solid #22314E; color: #DCE6F5; }
+#exAiChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; flex: 0 0 auto; }
+.exAiChip { border: 1px solid rgba(255,197,61,.4); background: rgba(255,197,61,.10); color: #FFD98A; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit; }
+#exAiRow { display: flex; gap: 7px; padding: 8px 12px 12px; border-top: 1px solid rgba(255,197,61,.16); flex: 0 0 auto; }
+#exAiInput { flex: 1 1 auto; min-width: 0; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255,197,61,.35); background: #061020; color: #EAF0FA; font-size: 14px; font-family: inherit; outline: none; }
+#exAiSend { border: 0; border-radius: 12px; padding: 11px 15px; font-weight: 800; font-size: 13px; font-family: inherit; cursor: pointer;
+  background: linear-gradient(135deg,#FFC53D,#FFE08A); color: #1A1400; }
+</style>
+
+<button id="exAiBtn" type="button" aria-label="مساعد مستر طلعت" title="مساعد مستر طلعت"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg></button>
+<div id="exAiWrap">
+  <div id="exAiPanel">
+    <div id="exAiHead">
+      <b>مساعد مستر طلعت</b><span>اسألني عن أي سؤال في الامتحان</span>
+      <button id="exAiClose" type="button" aria-label="اقفل"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="exAiMsgs"></div>
+    <div id="exAiChips"></div>
+    <div id="exAiRow">
+      <input id="exAiInput" type="text" placeholder="اكتب سؤالك...">
+      <button id="exAiSend" type="button">ابعت</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var wrap = document.getElementById('exAiWrap');
+  var msgs = document.getElementById('exAiMsgs');
+  var input = document.getElementById('exAiInput');
+  var chipsBox = document.getElementById('exAiChips');
+  var started = false;
+
+  function add(role, text) {
+    var b = document.createElement('div');
+    b.className = 'exAiMsg ' + (role === 'me' ? 'exAiMe' : 'exAiBot');
+    b.textContent = text;
+    msgs.appendChild(b);
+    msgs.scrollTop = msgs.scrollHeight;
+    return b;
+  }
+  function esc(t) {
+    return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function currentQuestion() {
+    var card = document.getElementById('qcard');
+    var t = card ? card.innerText : '';
+    return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+  }
+  function chips(items) {
+    chipsBox.innerHTML = '';
+    items.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'exAiChip';
+      b.textContent = t;
+      b.addEventListener('click', function () { ask(t); });
+      chipsBox.appendChild(b);
+    });
+  }
+  function intentOf(t) {
+    if (/(لخص|ملخص|تلخيص)/.test(t)) return 'summary';
+    if (/(صحّح|صحح|راجع)/.test(t)) return 'check';
+    if (/(اشرح|فسر|وضح|يعني)/.test(t)) return 'explain';
+    return '';
+  }
+  async function ask(text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    add('me', text);
+    input.value = '';
+    chipsBox.innerHTML = '';
+    var think = add('bot', 'بفكر...');
+    think.style.fontStyle = 'italic';
+    var q = text + '\n\n(السؤال اللي قدامي في الامتحان: ' + currentQuestion() + ')';
+    try {
+      var r = await fetch('/api/lesson-ai', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ mode: 'qa', question: q, lessonIds: [], intent: intentOf(text) || undefined })
+      });
+      var d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.error || 'حصلت مشكلة، جرب تاني');
+      think.style.fontStyle = '';
+      think.innerHTML = esc(d.answer || '').replace(/\n/g, '<br>');
+    } catch (e) {
+      think.style.fontStyle = '';
+      think.textContent = e.message || 'حصلت مشكلة، جرب تاني';
+    }
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  document.getElementById('exAiBtn').addEventListener('click', function () {
+    wrap.style.display = 'flex';
+    if (!started) {
+      started = true;
+      add('bot', 'أنا مساعد مستر طلعت. اسألني عن السؤال اللي قدامك وأنا أشرحه أو ألخصه.');
+      chips(['اشرحلي السؤال ده', 'لخصلي القاعدة', 'صحّح إجابتي']);
+    }
+  });
+  document.getElementById('exAiClose').addEventListener('click', function () { wrap.style.display = 'none'; });
+  wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.style.display = 'none'; });
+  document.getElementById('exAiSend').addEventListener('click', function () { ask(input.value); });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ask(input.value); } });
+})();
+</script>
 </body>
 </html>
