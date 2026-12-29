@@ -1842,6 +1842,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
         function folderChatReset() {
             const box = document.getElementById('folderChat');
             if (box) box.innerHTML = '';
+            folderHistory = [];
             folderPendingImage = null;
             folderShowAttach();
             const qb = document.getElementById('folderQuizBox');
@@ -1882,12 +1883,13 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             const bubble = folderAppend('bot', '<span class="ai-typing">بفكر...</span>');
             btn.disabled = true;
             try {
-                const payload = { lessonIds: ids, question: q };
+                const payload = { lessonIds: ids, question: q, history: folderHistory.slice(-4) };
                 if (_fIdx >= 0) payload.imageIndex = _fIdx;
                 if (img) payload.image = img;
                 const data = await aiPost(payload);
                 bubble.className = 'ai-msg ai-msg-bot';
                 bubble.innerHTML = aiFormat(data.answer || '');
+                if (data.answer) { folderHistory.push({ q: q, a: data.answer }); if (folderHistory.length > 3) folderHistory.shift(); }
             } catch (e) {
                 bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
                 bubble.textContent = e.message;
@@ -2259,6 +2261,8 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             : 'https://mr-talaats-board.vercel.app/api/lesson-ai';
         let aiLessonId = null;
         let aiBusy = false;
+        let aiHistory = [];        // آخر تبادلين — عشان المساعد يفتكر السؤال اللي قبله
+        let folderHistory = [];
 
         let aiPendingImage = null;
 
@@ -2377,6 +2381,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
 
         function aiFormat(txt) {
             let t = String(txt || '');
+            t = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             t = t.replace(/^\s*#{1,6}\s*/gm, '');
             t = t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
             t = t.replace(/^\s*-{3,}\s*$/gm, '');
@@ -2500,6 +2505,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
         }
 
         function aiResetChat() {
+            aiHistory = [];
             const box = document.getElementById('aiChat');
             if (!box) return;
             box.innerHTML = '';
@@ -2548,12 +2554,13 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             }
             const bubble = aiAppend('bot', '<span class="ai-typing">بفكر...</span>');
             try {
-                const payload = { lessonId: aiLessonId, question: q };
+                const payload = { lessonId: aiLessonId, question: q, history: aiHistory.slice(-4) };
                 if (_imgIdx >= 0) payload.imageIndex = _imgIdx;
                 if (img) payload.image = img;
                 const data = await aiPost(payload);
                 bubble.className = 'ai-msg ai-msg-bot';
                 bubble.innerHTML = aiFormat(data.answer || '');
+                if (data.answer) { aiHistory.push({ q: q, a: data.answer }); if (aiHistory.length > 3) aiHistory.shift(); }
             } catch (e) {
                 bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
                 bubble.textContent = e.message;
