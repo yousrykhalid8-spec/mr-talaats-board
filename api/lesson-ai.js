@@ -450,7 +450,7 @@ module.exports = async (req, res) => {
     if (mode === 'quiz') {
       // الأسئلة الكتير بتتقسم دفعات (١٠ في الدفعة) وبتتولد مع بعض — عشان ٥٠ سؤال ميعملوش timeout
       const batches = Math.max(1, Math.min(5, Math.ceil(wantCount / 10)));
-      const per = Math.ceil(wantCount / batches);
+      const per = Math.min(20, Math.ceil((wantCount * (wantCount > 10 ? 1.3 : 1)) / batches));
       const srcLabel = (sourceLabel || (lesson && lesson.title) || (good.length ? 'صورة مرفوعة' : ('نقطة: ' + String(question || '').slice(0, 60)))).slice(0, 80);
       const runs = await Promise.all(Array.from({ length: batches }, (_, i) => genText({
         contents: hist.concat([{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, per, general, i + 1, batches, good.length > 0, srcLabel, avoid) }]) }]),
