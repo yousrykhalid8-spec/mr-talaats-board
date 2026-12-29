@@ -583,6 +583,15 @@ html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); bord
 
 /* AI chat thread */
 .ai-chat { margin-top: 10px; max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 2px; }
+.composer { position: sticky; bottom: 0; z-index: 3; margin-top: 14px; padding: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: #0A1512; border: 1px solid rgba(99,242,174,.34); border-radius: 14px; box-shadow: 0 -8px 20px rgba(0,0,0,.45); }
+html:not(.dark) .composer { background: #F2FBF6; border-color: rgba(0,150,90,.30); box-shadow: 0 -6px 16px rgba(0,0,0,.08); }
+.composer input { flex: 1 1 120px; min-width: 0; background: #06100D !important; border: 1px solid rgba(99,242,174,.45) !important; color: #F2FFF8 !important; font-weight: 700; }
+.composer input::placeholder { color: #A9C6B8 !important; opacity: 1 !important; }
+html:not(.dark) .composer input { background: #fff !important; color: #0B1A13 !important; border-color: rgba(0,150,90,.40) !important; }
+html:not(.dark) .composer input::placeholder { color: #5D7C6E !important; opacity: 1 !important; }
+.composer .ai-send { flex: 0 0 auto; min-width: 66px; padding: 9px 16px; font-size: 12.5px; }
+.composer .ai-tool { flex: 0 0 auto; }
 .ai-msg { font-size: 12.5px; line-height: 1.75; padding: 9px 11px; border-radius: 14px; max-width: 88%; }
 .ai-msg-bot { align-self: flex-start; color: #EAF6EF; background: rgba(5,8,7,.60); border: 1px solid rgba(99,242,174,.22); }
 .ai-msg-me { align-self: flex-end; color: #04170E; background: linear-gradient(135deg,#00BB6E,#63F2AE); font-weight: 700; }
@@ -789,10 +798,10 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             </div>
             <div id="folderChat" class="ai-chat"></div>
             <div id="folderAttachPreview" class="hidden mt-2.5"></div>
-            <div class="mt-2.5 flex items-center gap-2">
+            <div class="composer">
                 <button id="folderPhotoBtn" type="button" class="ai-tool" title="ابعت صورة" aria-label="ابعت صورة">📷</button>
                 <button id="folderVoiceBtn" type="button" class="ai-tool" title="اتكلم" aria-label="اتكلم">🎤</button>
-                <input id="folderQuestionInput" type="text" placeholder="اسأل عن أي حاجة في حصص الفولدر..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                <input id="folderQuestionInput" type="text" placeholder="اكتب سؤالك أو اطلب امتحان..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
                 <button id="folderAskBtn" type="button" class="ai-send">ابعت</button>
             </div>
             <input id="folderPhotoInput" type="file" accept="image/*" class="hidden">
@@ -817,7 +826,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
     <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200/60 dark:border-slate-800/60 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
         <p class="font-semibold">
             <span id="footerPrefix">جميع العناصر محفوظة © 2026</span>
-            <a id="footerAuthorLink" href="https://www.facebook.com/share/1FCF6m7kso/" target="_blank" rel="noopener noreferrer" class="font-extrabold mx-1 transition hover:opacity-80" style="color:#A67BFF;text-decoration:none" dir="ltr">Yousrykhalid</a>
+            <a id="footerAuthorLink" href="https://www.facebook.com/share/1FCF6m7kso/" target="_blank" rel="noopener noreferrer" class="font-extrabold mx-1 transition hover:opacity-80" style="color:#A67BFF;text-decoration:none" dir="ltr">Mr. Talaat's board</a>
         </p>
     </footer>
 
@@ -864,7 +873,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                     <div id="aiChat" class="ai-chat"></div>
                     <div id="aiSummaryBox" class="hidden mt-2.5 space-y-2"></div>
                     <div id="aiAttachPreview" class="hidden mt-2.5"></div>
-                    <div class="mt-2.5 flex items-center gap-2">
+                    <div class="composer">
                         <button id="aiPhotoBtn" type="button" class="ai-tool" title="ابعت صورة" aria-label="ابعت صورة">📷</button>
                         <button id="aiVoiceBtn" type="button" class="ai-tool" title="اتكلم" aria-label="اتكلم">🎤</button>
                         <input id="aiQuestionInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
@@ -1853,6 +1862,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             const input = document.getElementById('folderQuestionInput');
             const btn = document.getElementById('folderAskBtn');
             if (!input || btn.disabled) return;
+            folderChatFolder = activeFolderId;   // ممنوع الشات يترجع يتصفّر في نص المحادثة
             let q = (input.value || '').trim();
             const img = folderPendingImage;
             if (!q && !img) return;
@@ -2106,7 +2116,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             if (activeFolderId && folderChatFolder !== activeFolderId) {
                 folderChatFolder = activeFolderId;
                 folderChatReset();
-                folderAppend('bot', 'أنا مساعد مستر طلعت — اسألني عن أي حصة في الفولدر ده، أو ابعت صورة إجابتك وأصححهالك.');
+                folderAppend('bot', 'أنا مساعد مستر طلعت — اسألني عن أي حصة في الفولدر ده، أو اكتب «اعمل امتحان» وأنا أعمله، أو ابعت صورة إجابتك وأصححهالك.');
             }
             if (activeFolderId) {
                 const f = folders.find(item => item.id === activeFolderId);
@@ -2447,8 +2457,8 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
         function aiWantsQuiz(q) {
             const t = String(q || '').trim();
             if (!t) return false;
-            if (t.split(/\s+/).length > 12) return false;
-            return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحن|اختبر|اختبار|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل)/i.test(t);
+            if (t.split(/\s+/).length > 14) return false;
+            return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحانات|امتحن|امتحنّي|امتحنى|اختبر|اختبار|كويز|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل|اعمل امتحان|اعمل لي امتحان|اعمللى امتحان)/i.test(t);
         }
 
         function examPageUrl(ids, title, count) {
