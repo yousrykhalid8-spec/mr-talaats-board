@@ -259,12 +259,12 @@ const SHORTEN_PROMPT = `الشرح اللي تحت ده انت لسه كاتبه
 `;
 
 const INTENT_RULES = {
-  summary: '\nمهم: الطالب طلب تلخيص (لخصلي/ملخص) مش شرح. رد بتلخيص قصير جدًا: ٣-٥ نقط بس، سطر واحد لكل نقطة، من غير أمثلة ومن غير مقدمة ومن غير شرح مطوّل. ممنوع تعدي ٦ سطور.',
-  explain: '\nمهم: الطالب طلب شرح (اشرحلي) — اشرح الشرح الكامل: القاعدة أو المعنى في سطرين، وبعدين ٢-٣ أمثلة إنجليزي قصيرة مع ترجمة قصيرة، ولو فيه غلط شائع اذكره في سطر. من غير مقدمة ومن غير حشو.',
+  summary: '\nمهم: الطالب طلب تلخيص (لخصلي/ملخص) مش شرح. رد بالعربي وبالشكل ده بالحرف ومن غير أي زيادة:\nسطر القاعدة: القاعدة في سطر واحد قصير بالعربي.\nمثال: جملة إنجليزي واحدة قصيرة.\nالترجمة: ترجمة المثال بالعربي.\n(ولو فيه أكتر من قاعدة في المحتوى، كرر التلات سطور دي لكل قاعدة، وبس.) ممنوع تشرح كتير، وممنوع تحط أكتر من مثال واحد للقاعدة، وممنوع أي مقدمة أو خاتمة.',
+  explain: '\nمهم: الطالب طلب شرح (اشرحلي) — اشرح بالتفصيل ومنظم: القاعدة بالعربي في أول سطرين، وبعدين ٤-٦ أمثلة إنجليزي كل واحد في سطر لوحده وتحته ترجمته بالعربي، وبعدين سطر «الغلط الشائع» لو فيه، وبعدين سطر «خلاصة» قصير. متكتبش أي مقدمة، وابدأ على طول بالقاعدة.',
   check: '\nمهم: الطالب عايز تصحيح إجابته. ابدأ بكلمة واحدة: صح أو غلط، وبعدين الإجابة الصح، وبعدين سطر واحد بس يقول ليه.'
 };
 
-function buildPrompt(lesson, mode, question, want, general, variant, batches, hasImages, sourceLabel) {
+function buildPrompt(lesson, mode, question, want, general, variant, batches, hasImages, sourceLabel, avoid) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
     const ltitle = sourceLabel || (lesson && lesson.title) || 'صور السبورة';
@@ -274,8 +274,11 @@ function buildPrompt(lesson, mode, question, want, general, variant, batches, ha
     const partNote = (batches && batches > 1)
       ? `\nدي دفعة رقم ${variant} من ${batches}: قسّم محتوى الصور ${batches} أجزاء وركّز في الدفعة دي على الجزء رقم ${variant} بس (الدفعات التانية بتاخد الأجزاء التانية)، ومتكررش نفس الجمل ولا نفس الأمثلة ولا نفس الكلمة الأساسية اللي في الدفعات التانية.`
       : '';
+    const avoidNote = (avoid && avoid.length)
+      ? ('\nممنوع تمامًا تكرر أي سؤال من الأسئلة اللي اتعملت قبل كده في نفس المحادثة (دي قايمة الأسئلة القديمة — اعمل أسئلة جديدة مختلفة عنها في الجملة والكلمة الأساسية):\n' + avoid.map(x => '- ' + x).join('\n'))
+      : '';
     return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${ltitle}).
-اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer). ${srcLine}${partNote}
+اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer). ${srcLine}${partNote}${avoidNote}
 قواعد:
 - صيغة السؤال زي الوزارة بالإنجليزي وبأسلوب رسمي، جملة فيها فراغ ...... أو "Choose the correct answer".
 - كل سؤال 4 اختيارات a/b/c/d، واحد صح بس، والباقي أخطاء حقيقية شائعة الطالب بيعملها.
@@ -364,6 +367,7 @@ module.exports = async (req, res) => {
     : ((body && body.mode) === 'shorten' ? 'shorten' : 'qa'));
   const intent = (body && ['summary', 'explain', 'check'].indexOf(body.intent) !== -1) ? body.intent : '';
   const sourceLabel = String((body && body.sourceLabel) || '').slice(0, 80);
+  const avoid = Array.isArray(body && body.avoid) ? body.avoid.slice(-40).map(x => String(x || '').slice(0, 160)).filter(Boolean) : [];
   const question = ((body && body.question) || '').toString().slice(0, 600);
   const history = Array.isArray(body && body.history) ? body.history.filter(function (h) { return h && (h.q || h.a); }).slice(-4) : [];
   if (!lessonId && !lessonIds.length && mode !== 'qa' && mode !== 'shorten') return res.status(400).json({ error: 'lessonId مطلوب' });
@@ -449,14 +453,14 @@ module.exports = async (req, res) => {
       const per = Math.ceil(wantCount / batches);
       const srcLabel = (sourceLabel || (lesson && lesson.title) || (good.length ? 'صورة مرفوعة' : ('نقطة: ' + String(question || '').slice(0, 60)))).slice(0, 80);
       const runs = await Promise.all(Array.from({ length: batches }, (_, i) => genText({
-        contents: hist.concat([{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, per, general, i + 1, batches, good.length > 0, srcLabel) }]) }]),
+        contents: hist.concat([{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, per, general, i + 1, batches, good.length > 0, srcLabel, avoid) }]) }]),
         generationConfig: { temperature: 0.55 + i * 0.05, maxOutputTokens: 4096 }
       }, key)));
       let raw = [];
       runs.forEach(r => { raw = raw.concat(parseQuestions(r.text)); });
       if (!raw.length) {
         const again = await genText({
-          contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, Math.min(wantCount, 10), general, 1, 1, good.length > 0, srcLabel) }]) }],
+          contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, Math.min(wantCount, 10), general, 1, 1, good.length > 0, srcLabel, avoid) }]) }],
           generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
         }, key);
         raw = parseQuestions(again.text);
