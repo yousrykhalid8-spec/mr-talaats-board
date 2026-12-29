@@ -340,6 +340,16 @@
     go(0);
   });
 
+  $('startGo').addEventListener('click', function () {
+    started = Date.now();
+    $('startWrap').classList.add('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('startBack').addEventListener('click', function () {
+    if (document.referrer && history.length > 1) history.back();
+    else location.href = '/';
+  });
+
   $('confirmGo').addEventListener('click', function () {
     $('confirmWrap').classList.add('hidden');
     gradeNow();
@@ -442,15 +452,6 @@
     $('startWrap').classList.remove('hidden');
   }
 
-  $('startGo').addEventListener('click', function () {
-    started = Date.now();
-    $('startWrap').classList.add('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  $('startBack').addEventListener('click', function () {
-    if (document.referrer && history.length > 1) history.back();
-    else location.href = '/';
-  });
 
   function buildGrid() {
     var grid = $('numGrid');
