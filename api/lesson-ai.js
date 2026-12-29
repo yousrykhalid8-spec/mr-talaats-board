@@ -284,6 +284,7 @@ module.exports = async (req, res) => {
   const userImage = (body && typeof body.image === 'string' && body.image.indexOf('data:') === 0) ? body.image : '';
   const mode = (body && body.mode) === 'summary' ? 'summary' : ((body && body.mode) === 'quiz' ? 'quiz' : 'qa');
   const question = ((body && body.question) || '').toString().slice(0, 600);
+  const history = Array.isArray(body && body.history) ? body.history.filter(function (h) { return h && (h.q || h.a); }).slice(-4) : [];
   if (!lessonId && !lessonIds.length) return res.status(400).json({ error: 'lessonId مطلوب' });
   if (mode === 'qa' && !question.trim() && !userImage) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
 
@@ -335,8 +336,13 @@ module.exports = async (req, res) => {
       promptText += '\n\nتنبيه: ' + (images.length - good.length) + ' صورة من صور الحصة مش وصلت معايا. متخمّنش اللي فيها — لو السؤال محتاجها قول للطالب يرفعها تاني.';
     }
 
+    const hist = [];
+    history.forEach(function (h) {
+      if (h.q) hist.push({ role: 'user', parts: [{ text: String(h.q).slice(0, 400) }] });
+      if (h.a) hist.push({ role: 'model', parts: [{ text: String(h.a).slice(0, 700) }] });
+    });
     const payload = {
-      contents: [{ role: 'user', parts: good.concat([{ text: promptText }]) }],
+      contents: hist.concat([{ role: 'user', parts: good.concat([{ text: promptText }]) }]),
       generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: mode === 'quiz' ? 4096 : 1800 }
     };
     let g = null;
