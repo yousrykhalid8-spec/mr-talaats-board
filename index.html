@@ -3687,6 +3687,7 @@ function applyBoard(d) {
   d = d || {};
   folders = toArr(d.folders);
   lessons = toArr(d.lessons);
+  window.MTBoardLessons = lessons;
   exams = toArr(d.exams);
   __accounts = d.accounts || {};
   categories = (d.meta && Array.isArray(d.meta.categories) && d.meta.categories.length) ? d.meta.categories : DEFAULT_CATEGORIES.slice();
@@ -3939,7 +3940,7 @@ window.downloadLessonImages = async function (lessonId) {
 
 
 window.MTBoard = {
-  get lessons() { return typeof lessons !== 'undefined' ? lessons : []; },
+  get lessons() { return window.MTBoardLessons || []; },
   get activeFolderId() { return typeof activeFolderId !== 'undefined' ? activeFolderId : null; },
   get aiLessonId() { return typeof aiLessonId !== 'undefined' ? aiLessonId : null; },
   folderIds: function () { try { return typeof folderLessonIds === 'function' ? folderLessonIds() : []; } catch (e) { return []; } },
