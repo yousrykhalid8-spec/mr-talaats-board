@@ -761,6 +761,15 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
                 </div>
                 <button id="folderQuizBtn" type="button" class="ai-ghost">اعمل لي امتحان من حصص الفولدر</button>
             </div>
+            <div id="folderChat" class="ai-chat"></div>
+            <div id="folderAttachPreview" class="hidden mt-2.5"></div>
+            <div class="mt-2.5 flex items-center gap-2">
+                <button id="folderPhotoBtn" type="button" class="ai-tool" title="ابعت صورة" aria-label="ابعت صورة">📷</button>
+                <button id="folderVoiceBtn" type="button" class="ai-tool" title="اتكلم" aria-label="اتكلم">🎤</button>
+                <input id="folderQuestionInput" type="text" placeholder="اسأل عن أي حاجة في حصص الفولدر..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                <button id="folderAskBtn" type="button" class="ai-send">ابعت</button>
+            </div>
+            <input id="folderPhotoInput" type="file" accept="image/*" class="hidden">
             <div id="folderQuizBox" class="hidden mt-2.5"></div>
         </section>
 
@@ -1773,6 +1782,94 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
                 .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
         }
 
+        // --- Folder chat (AI) ---
+        let folderPendingImage = null;
+        let folderChatFolder = null;
+
+        function folderAppend(who, html) {
+            const box = document.getElementById('folderChat');
+            if (!box) return null;
+            const d = document.createElement('div');
+            d.className = 'ai-msg ' + (who === 'me' ? 'ai-msg-me' : 'ai-msg-bot');
+            d.innerHTML = html;
+            box.appendChild(d);
+            box.scrollTop = box.scrollHeight;
+            return d;
+        }
+
+        function folderShowAttach() {
+            const p = document.getElementById('folderAttachPreview');
+            if (!p) return;
+            if (!folderPendingImage) { p.classList.add('hidden'); p.innerHTML = ''; return; }
+            p.classList.remove('hidden');
+            p.innerHTML = '<div class="ai-attach"><img src="' + folderPendingImage + '" alt="صورة"><span>هتبعت مع سؤالك</span><button type="button" id="folderAttachClear" class="ai-attach-x">✕</button></div>';
+            document.getElementById('folderAttachClear').addEventListener('click', function () { folderPendingImage = null; folderShowAttach(); });
+        }
+
+        function folderLessonIds() {
+            return lessons.filter(function (l) { return l.folderId === activeFolderId && (l.images || []).length; }).map(function (l) { return l.id; }).slice(0, 4);
+        }
+
+        function folderChatReset() {
+            const box = document.getElementById('folderChat');
+            if (box) box.innerHTML = '';
+            folderPendingImage = null;
+            folderShowAttach();
+            const qb = document.getElementById('folderQuizBox');
+            if (qb) { qb.classList.add('hidden'); qb.innerHTML = ''; }
+        }
+
+        async function folderAsk() {
+            const input = document.getElementById('folderQuestionInput');
+            const btn = document.getElementById('folderAskBtn');
+            if (!input || btn.disabled) return;
+            let q = (input.value || '').trim();
+            const img = folderPendingImage;
+            if (!q && !img) return;
+            if (!q && img) q = 'اشرح لي الصورة دي';
+            input.value = '';
+            folderPendingImage = null;
+            folderShowAttach();
+            folderAppend('me', (img ? '<img class="ai-msg-img" src="' + img + '" alt="صورة"><br>' : '') + q);
+            if (aiWantsQuiz(q)) { folderQuizStart(); return; }
+            const ids = folderLessonIds();
+            if (!ids.length) { folderAppend('bot', 'الفولدر ده لسه مفيهوش حصص فيها صور.'); return; }
+            const bubble = folderAppend('bot', '<span class="ai-typing">بفكر...</span>');
+            btn.disabled = true;
+            try {
+                const payload = { lessonIds: ids, question: q };
+                if (img) payload.image = img;
+                const data = await aiPost(payload);
+                bubble.className = 'ai-msg ai-msg-bot';
+                bubble.innerHTML = aiFormat(data.answer || '');
+            } catch (e) {
+                bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
+                bubble.textContent = e.message;
+            }
+            btn.disabled = false;
+            const box = document.getElementById('folderChat');
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
+        function folderStartVoice() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const btn = document.getElementById('folderVoiceBtn');
+            if (!SR) { folderAppend('bot', 'الفويس مش مدعوم في المتصفح ده — اكتب سؤالك أو ابعت صورة.'); return; }
+            const rec = new SR();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            btn.classList.add('rec');
+            rec.onresult = function (ev) {
+                const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+                btn.classList.remove('rec');
+                if (txt.trim()) { document.getElementById('folderQuestionInput').value = txt.trim(); folderAsk(); }
+            };
+            rec.onerror = function () { btn.classList.remove('rec'); folderAppend('bot', 'مسمعتش حاجة — جرب تاني أو اكتب سؤالك.'); };
+            rec.onend = function () { btn.classList.remove('rec'); };
+            try { rec.start(); } catch (e) { btn.classList.remove('rec'); }
+        }
+
         // --- Folder quiz (AI) ---
         let folderQuizState = null;
 
@@ -1837,6 +1934,7 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             const btn = document.getElementById('folderQuizBtn');
             const box = document.getElementById('folderQuizBox');
             if (!btn || !box) return;
+            if (document.getElementById('folderChat')) document.getElementById('folderChat').scrollTop = 0;
             const ids = lessons.filter(function (l) { return l.folderId === activeFolderId && (l.images || []).length; }).map(function (l) { return l.id; }).slice(0, 4);
             box.classList.remove('hidden');
             if (!ids.length) { box.innerHTML = '<p class="ai-muted">الفولدر ده لسه مفيهوش حصص فيها صور.</p>'; return; }
@@ -1953,6 +2051,11 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
 
             const _fa = document.getElementById('folderAi');
             if (_fa) _fa.classList.toggle('hidden', !activeFolderId);
+            if (activeFolderId && folderChatFolder !== activeFolderId) {
+                folderChatFolder = activeFolderId;
+                folderChatReset();
+                folderAppend('bot', 'أنا مساعد مستر طلعت — اسألني عن أي حصة في الفولدر ده، أو ابعت صورة إجابتك وأصححهالك.');
+            }
             if (activeFolderId) {
                 const f = folders.find(item => item.id === activeFolderId);
                 breadcrumbBar.classList.remove('hidden');
@@ -2363,6 +2466,16 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
         };
 
         document.getElementById('folderQuizBtn').addEventListener('click', folderQuizStart);
+        document.getElementById('folderAskBtn').addEventListener('click', folderAsk);
+        document.getElementById('folderQuestionInput').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); folderAsk(); } });
+        document.getElementById('folderVoiceBtn').addEventListener('click', folderStartVoice);
+        document.getElementById('folderPhotoBtn').addEventListener('click', function () { document.getElementById('folderPhotoInput').click(); });
+        document.getElementById('folderPhotoInput').addEventListener('change', async function (ev) {
+            const f = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!f) return;
+            try { folderPendingImage = await aiDownscale(f); folderShowAttach(); } catch (e) { folderAppend('bot', 'الصورة مش مقروءة، جرب صورة تانية.'); }
+        });
         document.getElementById('aiAskBtn').addEventListener('click', aiAsk);
         document.getElementById('aiPhotoBtn').addEventListener('click', function () { document.getElementById('aiPhotoInput').click(); });
         document.getElementById('aiVoiceBtn').addEventListener('click', aiStartVoice);
