@@ -264,7 +264,7 @@ const INTENT_RULES = {
   check: '\nمهم: الطالب عايز تصحيح إجابته. ابدأ بكلمة واحدة: صح أو غلط، وبعدين الإجابة الصح، وبعدين سطر واحد بس يقول ليه.'
 };
 
-function buildPrompt(lesson, mode, question, want, general, variant, batches, hasImages, sourceLabel, avoid) {
+function buildPrompt(lesson, mode, question, want, general, variant, batches, hasImages, sourceLabel, avoid, userImage) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
     const ltitle = sourceLabel || (lesson && lesson.title) || 'صور السبورة';
@@ -307,6 +307,9 @@ function buildPrompt(lesson, mode, question, want, general, variant, batches, ha
 رد بـ JSON فقط بالشكل ده من غير أي كلام زيادة:
 {"points":["...","...","...","...","..."],"questions":[{"q":"...","a":"..."},{"q":"...","a":"..."},{"q":"...","a":"..."}]}`;
   }
+  const userImgBlock = userImage
+    ? `\nمهم جدًا: الطالب بعت صورة هو عايز تسأل عليها (هي آخر صورة في الرسالة). الصورة دي هي موضوع السؤال — اقراها الأول وجاوب منها بالكامل، وابدأ ردك بسطر «من الصورة اللي بعتها:» وبعدين الشرح. لو فيه صور سبورة قبلها خليها للسياق بس ومتستخدمهاش كإجابة طالما الصورة اللي بعتها فيها المحتوى. لو الصورة اللي بعتها مش واضحة قول كده صريح واشرح من السبورة مع سطر «من السبورة:».\n`
+    : '';
   if (general) {
     return `${head}
 سؤال الطالب: "${question}"
@@ -323,6 +326,7 @@ function buildPrompt(lesson, mode, question, want, general, variant, batches, ha
   }
   return `${head}
 سؤال الطالب: "${question}"
+${userImgBlock}
 الترتيب إلزامي: صور السبورة الأول، وبعدين معرفتك انت لو الصور مش مغطية.
 انت شايف صور السبورة المرفقة وبتقراها عادي — اقراها كويس الأول وشوف السؤال متغطي فيها ولا لأ.
 لو الصور فيها الإجابة أو القاعدة، اشرح من الصور بس، وابدأ بإن ده من السبورة.
@@ -437,6 +441,7 @@ module.exports = async (req, res) => {
         (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي') +
         (general ? '\nلو الصورة فيها حل الطالب، صحّحه وقول له الصح فين وليه.' : '\nلو الصورة فيها حل الطالب، صحّحه وقول له الصح فين وليه، بالاعتماد على السبورة.');
     }
+    if (userPart && mode === 'qa') promptText = 'الصورة اللي الطالب بعتها (آخر صورة في الرسالة) هي موضوع السؤال — جاوب منها الأول.\n' + promptText;
     if (intent && INTENT_RULES[intent]) promptText += INTENT_RULES[intent];
     if (good.length < images.length && !general) {
       promptText += '\n\nتنبيه: ' + (images.length - good.length) + ' صورة من صور الحصة مش وصلت معايا. متخمّنش اللي فيها — لو السؤال محتاجها قول للطالب يرفعها تاني.';
