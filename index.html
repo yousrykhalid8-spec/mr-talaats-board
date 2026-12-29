@@ -1932,21 +1932,23 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
 
         async function folderQuizStart() {
             const btn = document.getElementById('folderQuizBtn');
-            const box = document.getElementById('folderQuizBox');
-            if (!btn || !box) return;
-            if (document.getElementById('folderChat')) document.getElementById('folderChat').scrollTop = 0;
-            const ids = lessons.filter(function (l) { return l.folderId === activeFolderId && (l.images || []).length; }).map(function (l) { return l.id; }).slice(0, 4);
-            box.classList.remove('hidden');
-            if (!ids.length) { box.innerHTML = '<p class="ai-muted">الفولدر ده لسه مفيهوش حصص فيها صور.</p>'; return; }
-            btn.disabled = true;
-            box.innerHTML = '<p class="ai-muted">بجهّز امتحان من صور السبورة...</p>';
+            const ids = folderLessonIds();
+            if (!ids.length) { folderAppend('bot', 'الفولدر ده لسه مفيهوش حصص فيها صور.'); return; }
+            if (btn) btn.disabled = true;
+            const bubble = folderAppend('bot', '<span class="ai-typing">بجهّز أسئلة على نمط امتحان الوزارة من صور السبورة...</span>');
+            bubble.classList.add('ai-msg-quiz');
             try {
                 const data = await aiPost({ mode: 'quiz', lessonIds: ids });
-                folderQuizRender(data);
+                bubble.innerHTML = '<p class="ai-h">أسئلة على نمط امتحان الوزارة</p>';
+                folderQuizRender(data, bubble);
             } catch (e) {
-                box.innerHTML = '<p class="ai-answer-err">' + e.message + '</p>';
+                bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
+                bubble.textContent = e.message;
             }
-            btn.disabled = false;
+            bubble.scrollIntoView({ block: 'nearest' });
+            const box = document.getElementById('folderChat');
+            if (box) box.scrollTop = box.scrollHeight;
+            if (btn) btn.disabled = false;
         }
 
         // --- Empty state (friendly for an empty folder, neutral for search) ---
@@ -2276,8 +2278,8 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
         function aiWantsQuiz(q) {
             const t = String(q || '').trim();
             if (!t) return false;
-            if (t.split(/\s+/).length > 9) return false;
-            return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|اختبار|quiz|questions|هات لي|هاتلى)/i.test(t);
+            if (t.split(/\s+/).length > 12) return false;
+            return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحن|اختبر|اختبار|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل)/i.test(t);
         }
 
         async function aiQuizInChat() {
