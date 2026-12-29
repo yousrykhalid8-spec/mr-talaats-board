@@ -545,6 +545,11 @@ html:not(.dark) .ai-a, html:not(.dark) .ai-muted { color: #3F5548; }
 html:not(.dark) .ai-h { color: #046B45; }
 html:not(.dark) #aiQuestionInput { background: #fff !important; color: #0B1A13 !important; border-color: rgba(0,150,90,.25) !important; }
 
+/* AI input: readable in dark mode too */
+#aiQuestionInput { background: rgba(5,8,7,.92) !important; color: #EAF6EF !important; border: 1px solid rgba(99,242,174,.22) !important; }
+#aiQuestionInput::placeholder { color: #7E9C8E !important; }
+html:not(.dark) #aiQuestionInput::placeholder { color: #6B8A7C !important; }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
