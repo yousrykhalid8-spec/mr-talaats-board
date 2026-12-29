@@ -5,7 +5,7 @@
  * المفتاح: process.env.GEMINI_API_KEY (بيتحط في فيرسل، مش في الصفحة)
  */
 const DB_URL = 'https://mr-talaat-default-rtdb.firebaseio.com';
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_IMAGES = 6;
 
 const rate = new Map();               // ip -> {count, ts}  (best effort, per instance)
