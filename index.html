@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1500,8 +1500,8 @@ html:not(.dark) #closeGalleryModalBtn { background: #0B1A13 !important; }
         // --- Theme ---
         function initTheme() {
             const saved = localStorage.getItem(STORAGE_KEYS.theme);
-            if (saved === 'light') document.documentElement.classList.remove('dark');
-            else document.documentElement.classList.add('dark');
+            if (saved === 'dark') document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
         }
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
             const isDark = document.documentElement.classList.toggle('dark');
