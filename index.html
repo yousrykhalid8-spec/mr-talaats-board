@@ -839,6 +839,17 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             </div>
         </div>
 
+        <!-- المهام -->
+        <section id="tasksSection" class="hidden mb-4">
+            <div class="flex items-center justify-between gap-3 mb-2">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> المهام
+                </h3>
+                <span class="text-[11px] text-slate-400">اضغط على المهمة تفتح الحصة</span>
+            </div>
+            <div id="tasksList" class="flex flex-col gap-2"></div>
+        </section>
+
         <!-- Folders Grid Section (Tabbed Folder Design) -->
         <section id="foldersSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 pt-1"></section>
 
@@ -1242,6 +1253,24 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                                 <label class="block text-xs font-bold text-emerald-400">ملفات PDF / Word / أي مرفق (اختياري)</label>
                                 <input id="lessonDocsInput" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,application/pdf" class="w-full text-xs text-slate-300 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-bold hover:file:bg-emerald-500 cursor-pointer">
                                 <div id="pendingDocsList" class="space-y-1.5"></div>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-2 pt-3 mt-1 border-t border-slate-800 space-y-2.5">
+                            <label class="block text-xs font-bold text-emerald-400">جدولة المهمة (اختياري — هتظهر في قسم «المهام»)</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div>
+                                    <span class="block text-[10.5px] text-slate-400 mb-1">يوم المهمة</span>
+                                    <input id="lessonTaskDayInput" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <span class="block text-[10.5px] text-slate-400 mb-1">وقت المهمة</span>
+                                    <input id="lessonTaskTimeInput" type="time" value="18:00" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <span class="block text-[10.5px] text-slate-400 mb-1">تنتهي في</span>
+                                    <input id="lessonTaskUntilInput" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                </div>
                             </div>
                         </div>
 
@@ -3327,7 +3356,19 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                 pinned: document.getElementById('lessonPinnedInput').checked,
                 images: imgs,
                 files: docs,
-                by: currentUser ? currentUser.label : ''
+                by: currentUser ? currentUser.label : '',
+                task: (function () {
+                    const d = document.getElementById('lessonTaskDayInput').value;
+                    if (!d) return null;
+                    const tm = document.getElementById('lessonTaskTimeInput').value || '18:00';
+                    const un = document.getElementById('lessonTaskUntilInput').value;
+                    return {
+                        at: new Date(d + 'T' + tm).getTime(),
+                        until: un ? new Date(un + 'T23:59:59').getTime() : 0,
+                        day: d,
+                        time: tm
+                    };
+                })()
             });
             pendingLessonImages = [];
             pendingLessonDocs = [];
@@ -3337,6 +3378,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             e.target.reset();
             refreshAdminUI();
             render();
+            try { renderTasks(); } catch (err) {}
             showToast(`تم نشر الحصة مع ${imgs.length} صور`);
             try {
                 if (window.MTBoard && window.MTBoard.pushNotice) {
@@ -3782,7 +3824,47 @@ function applyBoard(d) {
   categories = (d.meta && Array.isArray(d.meta.categories) && d.meta.categories.length) ? d.meta.categories : DEFAULT_CATEGORIES.slice();
   authorLink = (d.meta && d.meta.authorLink) || '#';
   unifiedCover = (d.meta && d.meta.unifiedCover) || '';
-  setTimeout(function () { try { deepLinkLesson(); } catch (e) {} }, 120);
+  setTimeout(function () { try { deepLinkLesson(); } catch (e) {} try { renderTasks(); } catch (e) {} }, 120);
+}
+
+function renderTasks() {
+  const sec = document.getElementById('tasksSection');
+  const list = document.getElementById('tasksList');
+  if (!sec || !list) return;
+  const now = Date.now();
+  const items = (typeof lessons !== 'undefined' ? lessons : [])
+    .filter(l => l && l.task && l.task.at && !(l.task.until && now > l.task.until))
+    .sort((a, b) => a.task.at - b.task.at);
+  list.innerHTML = '';
+  if (!items.length) { sec.classList.add('hidden'); return; }
+  items.forEach(l => {
+    const t = l.task;
+    const soon = now < t.at;
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'task-row' + (soon ? ' soon' : '');
+    const b = document.createElement('b');
+    b.textContent = l.title || 'مهمة';
+    const i = document.createElement('i');
+    const d = new Date(t.at);
+    let label = soon
+      ? ('تبدأ ' + d.toLocaleDateString('ar-EG', { weekday: 'long' }) + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }))
+      : 'متاحة دلوقتي';
+    if (t.until) label += ' · تنتهي ' + new Date(t.until).toLocaleDateString('ar-EG', { day: 'numeric', month: 'numeric' });
+    i.textContent = label;
+    const dot = document.createElement('span');
+    dot.className = 'task-dot';
+    row.appendChild(dot); row.appendChild(b); row.appendChild(i);
+    row.addEventListener('click', function () {
+      activeFolderId = l.folderId || null;
+      viewMode = 'lessons';
+      showOnlyFavorites = false;
+      try { render(); } catch (e) {}
+      setTimeout(function () { try { window.openLessonGallery(l.id); } catch (e) {} }, 60);
+    });
+    list.appendChild(row);
+  });
+  sec.classList.remove('hidden');
 }
 
 function deepLinkLesson() {
@@ -4241,6 +4323,16 @@ window.MTBoard = {
 </script>
 
 <style>
+/* ===== المهام ===== */
+.task-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 13px; border-radius: 14px;
+  background: rgba(16,185,129,.10); border: 1px solid rgba(16,185,129,.32); cursor: pointer; font-family: inherit; text-align: start; }
+.task-row.soon { background: rgba(59,130,246,.10); border-color: rgba(59,130,246,.32); }
+.task-row b { font-size: 13px; font-weight: 800; color: #EAF0FA; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+.task-row i { font-size: 11px; color: #93A6C2; font-style: normal; flex: 0 0 auto; }
+.task-dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; flex: 0 0 8px; box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+.task-row.soon .task-dot { background: #60A5FA; box-shadow: 0 0 0 3px rgba(96,165,250,.2); }
+html:not(.dark) .task-row b { color: #0B1A13; }
+
 /* ===== شريط التنبيه ===== */
 #ntcBar { display: flex; align-items: center; gap: 8px; margin: 10px 12px 0; padding: 9px 11px; border-radius: 16px;
   background: linear-gradient(135deg, #10B981, #059669); border: 1px solid rgba(110,231,168,.55);
@@ -4596,6 +4688,33 @@ html:not(.dark) #ntcBar { color: #04170F; }
     } catch (e) { return ''; }
   }
 
+  function normAr(x) {
+    return String(x || '').toLowerCase()
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[^\w\u0600-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function resolveScope(text) {
+    var t = normAr(text);
+    var L = (window.MTBoard && window.MTBoard.lessons) || [];
+    var stop = /^(قاعده|قاعدة|شرح|حصه|حصة|الحصه|الحصة|درس|الدرس)$/;
+    var hits = L.filter(function (l) {
+      var title = normAr(l.title);
+      if (!title) return false;
+      if (title.length > 3 && t.indexOf(title) > -1) return true;
+      var words = title.split(' ').filter(function (w) { return w.length >= 4 && !stop.test(w); });
+      return words.length ? words.every(function (w) { return t.indexOf(w) > -1; }) : false;
+    });
+    if (hits.length) {
+      return { ids: hits.map(function (l) { return l.id; }), label: hits.map(function (l) { return l.title; }).join(' / ') };
+    }
+    if (/(الفولدر|فولدر|كل الفولدر|الفولدر كله|فولدر كامل|الفولدرات)/.test(t)) {
+      var ids = (window.MTBoard && window.MTBoard.folderIds && window.MTBoard.folderIds()) || [];
+      if (ids.length) return { ids: ids, label: 'الفولدر كله' };
+    }
+    return null;
+  }
+
   function topicOf(t) {
     var s = arNum(String(t || ''));
     s = s.replace(/\d{1,3}/g, ' ');
@@ -4727,7 +4846,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
 
   async function runQuiz(n, img, text, opts) {
     opts = opts || {};
-    var use = await ids();
+    var use = (opts.ids && opts.ids.length) ? opts.ids : await ids();
     var topic = (opts.topic != null) ? opts.topic : topicOf(text);
     var src = (opts.src != null) ? opts.src : (topic || lessonTitles(use));
     var base = [], genId = null, title = null;
@@ -4845,11 +4964,11 @@ html:not(.dark) #ntcBar { color: #04170F; }
   }
 
   /* ===== سؤال عادي (شرح / تلخيص / تصحيح) ===== */
-  async function runAnswer(text, img) {
+  async function runAnswer(text, img, idsArg) {
     var thinking = bubble('bot', 'بيفكر...');
     thinking.classList.add('fa-typing');
     try {
-      var use = await ids();
+      var use = (idsArg && idsArg.length) ? idsArg : await ids();
       var payload = { lessonIds: use, question: text, image: img || undefined, history: historyList() };
       var it = intentOf(text);
       if (it) payload.intent = it;
@@ -4889,13 +5008,14 @@ html:not(.dark) #ntcBar { color: #04170F; }
     if (/(كمّل|كمل|زوّد|زود|باقي|المزيد|كمان أسئلة|كمان اسئلة)/.test(text) && lastQuiz) { runQuiz(lastQuiz.want, null, text, { append: true }); return; }
     var qn = quizWant(text);
     if (qn === -1) { askCount(); return; }
-    if (qn > 0) { runQuiz(qn, img, text); return; }
+    var sc = resolveScope(text);
+    if (qn > 0) { runQuiz(qn, img, text, { ids: sc && sc.ids, src: sc && sc.label }); return; }
     if (SHORT_RE.test(text) && lastBotText()) { runShorten(lastBotText()); return; }
     if (!img && /(صحّح|صحح|صححلي|راجع إجابتي|راجع اجابتي)/.test(text)) {
       botNote('ابعت صورة حلك (زرار الكاميرا أو الصورة تحت) أو اكتب إجابتك هنا، وأنا أصححها وأقولك الصح وليه.');
       return;
     }
-    runAnswer(text, img);
+    runAnswer(text, img, sc && sc.ids);
   }
 
   function renderChat() {
