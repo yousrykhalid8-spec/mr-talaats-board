@@ -773,6 +773,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
       </button>
       <button id="ntcX" type="button" aria-label="اقفل التنبيه"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
+    <div id="ntcList" class="hidden"></div>
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -3314,8 +3315,9 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             const imgs = [...pendingLessonImages];
             const docs = [...pendingLessonDocs];
 
+            const __newLessonId = 'l_' + Date.now();
             lessons.unshift({
-                id: 'l_' + Date.now(),
+                id: __newLessonId,
                 folderId: document.getElementById('lessonFolderSelect').value,
                 category: document.getElementById('lessonCategorySelect').value,
                 title, day,
@@ -3335,6 +3337,11 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             refreshAdminUI();
             render();
             showToast(`تم نشر الحصة مع ${imgs.length} صور`);
+            try {
+                if (window.MTBoard && window.MTBoard.pushNotice) {
+                    window.MTBoard.pushNotice({ title: 'حصة جديدة: ' + title, url: '?lesson=' + __newLessonId });
+                }
+            } catch (e) {}
         });
 
         // Dynamic Exam Questions Builder
@@ -3774,6 +3781,20 @@ function applyBoard(d) {
   categories = (d.meta && Array.isArray(d.meta.categories) && d.meta.categories.length) ? d.meta.categories : DEFAULT_CATEGORIES.slice();
   authorLink = (d.meta && d.meta.authorLink) || '#';
   unifiedCover = (d.meta && d.meta.unifiedCover) || '';
+  setTimeout(function () { try { deepLinkLesson(); } catch (e) {} }, 120);
+}
+
+function deepLinkLesson() {
+  const m = /[?&]lesson=([^&]+)/.exec(location.search || '');
+  if (!m) return;
+  const id = decodeURIComponent(m[1]);
+  const l = (typeof lessons !== 'undefined' ? lessons : []).filter(function (x) { return x && x.id === id; })[0];
+  if (!l) return;
+  activeFolderId = l.folderId || null;
+  showOnlyFavorites = false;
+  viewMode = 'lessons';
+  if (typeof render === 'function') render();
+  setTimeout(function () { try { window.openLessonGallery(id); } catch (e) {} }, 80);
 }
 
 function myFolders() {
@@ -4029,21 +4050,53 @@ window.MTBoard = {
   fmt: function (t) { return aiFormat(t); },
   wantsQuiz: function (t) { try { return typeof aiWantsQuiz === 'function' ? aiWantsQuiz(t) : false; } catch (e) { return false; } },
   openExam: function (ids, title, n) { try { openExamPage(ids, title, n); } catch (e) {} },
-  getNotice: async function () {
+  getNotices: async function () {
+    var dbM = FB.m.dbM, db = FB.db;
+    var list = [];
     try {
-      var snap = await FB.m.dbM.get(FB.m.dbM.ref(FB.db, '/meta/notice'));
-      return snap.exists() ? snap.val() : null;
-    } catch (e) { return null; }
+      var s1 = await dbM.get(dbM.ref(db, '/meta/notice'));
+      var v1 = s1.exists() ? s1.val() : null;
+      if (v1 && v1.title) list.push(v1);
+    } catch (e) {}
+    try {
+      var s2 = await dbM.get(dbM.ref(db, '/meta/updatedAt'));
+      var v2 = s2.exists() ? s2.val() : null;
+      if (v2 && Array.isArray(v2.notices)) v2.notices.forEach(function (x) { if (x && x.title) list.push(x); });
+    } catch (e) {}
+    return list;
+  },
+  getNotice: async function () {
+    var l = await this.getNotices();
+    return l.length ? l[0] : null;
   },
   setNotice: async function (n) {
     if (!FB.ready) throw new Error('لسه بحمّل البيانات، استنى ثانية وجرب تاني');
-    try {
-      if (n) await FB.m.dbM.set(FB.m.dbM.ref(FB.db, '/meta/notice'), n);
-      else await FB.m.dbM.remove(FB.m.dbM.ref(FB.db, '/meta/notice'));
-      return true;
-    } catch (e) {
-      throw new Error('قواعد Firebase بتمنع الكتابة في meta/notice. ضيف في Rules: "notice": { ".write": "auth != null" }');
+    var dbM = FB.m.dbM, db = FB.db;
+    if (n) {
+      try {
+        await dbM.set(dbM.ref(db, '/meta/notice'), n);
+        return 'notice';
+      } catch (e) {
+        var snap = await dbM.get(dbM.ref(db, '/meta/updatedAt'));
+        var cur = snap.exists() ? snap.val() : null;
+        var list = (cur && Array.isArray(cur.notices)) ? cur.notices.slice(0, 7) : [];
+        list = [n].concat(list.filter(function (x) { return x && x.id !== n.id; }));
+        await dbM.set(dbM.ref(db, '/meta/updatedAt'), { t: Date.now(), notices: list });
+        return 'updatedAt';
+      }
     }
+    try { await dbM.remove(dbM.ref(db, '/meta/notice')); } catch (e) {}
+    try {
+      var s3 = await dbM.get(dbM.ref(db, '/meta/updatedAt'));
+      var c3 = s3.exists() ? s3.val() : null;
+      var l3 = (c3 && Array.isArray(c3.notices)) ? c3.notices : [];
+      if (l3.length) await dbM.set(dbM.ref(db, '/meta/updatedAt'), { t: Date.now(), notices: [] });
+    } catch (e) {}
+    return 'cleared';
+  },
+  pushNotice: async function (n) {
+    var notice = Object.assign({ id: 'n_' + Date.now(), at: Date.now(), until: 0, url: '' }, n || {});
+    try { return await this.setNotice(notice); } catch (e) { return ''; }
   },
   canWrite: function () {
     try { return !!(FB.uid && (FB.role === 'super' || FB.role === 'admin' || (FB.perms && FB.perms.canUpload))); } catch (e) { return false; }
@@ -4094,23 +4147,49 @@ window.MTBoard = {
   document.getElementById('ntcOpen').addEventListener('click', function () {
     if (!cur) return;
     if (cur.url) { try { window.open(cur.url, '_blank'); } catch (e) {} return; }
-    bar.classList.toggle('open');
+    var open = bar.classList.toggle('open');
+    if (open) rows();
   });
 
-  function load() {
-    fetch(DB + '/meta/notice.json', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        var n = active(d);
-        if (n) { show(n); return; }
-        return fetch('notice.json?v=' + Date.now(), { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (j) { var n2 = active(j); if (n2) show(n2); })
-          .catch(function () {});
-      })
-      .catch(function () {});
+  function jget(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
-  setTimeout(load, 1200);
+  function load() {
+    Promise.all([jget(DB + '/meta/notice.json'), jget(DB + '/meta/updatedAt.json')]).then(function (res) {
+      var list = [];
+      var one = active(res[0]);
+      if (one) list.push(one);
+      var u = res[1];
+      if (u && Array.isArray(u.notices)) u.notices.forEach(function (x) { var a = active(x); if (a) list.push(a); });
+      if (!list.length) {
+        return jget('notice.json?v=' + Date.now()).then(function (j) { var a = active(j); if (a) { all = [a]; show(a); } });
+      }
+      all = list;
+      show(list[0]);
+    }).catch(function () {});
+  }
+  var all = [];
+  function rows() {
+    var box = document.getElementById('ntcList');
+    if (!box) return;
+    box.innerHTML = '';
+    all.slice(0, 5).forEach(function (n) {
+      var r = document.createElement('button');
+      r.type = 'button';
+      r.className = 'ntc-row';
+      var t = document.createElement('b');
+      t.textContent = n.title;
+      var sp = document.createElement('i');
+      sp.textContent = n.at ? new Date(Number(n.at)).toLocaleDateString('ar-EG') : '';
+      r.appendChild(t); r.appendChild(sp);
+      r.addEventListener('click', function () {
+        if (n.url) { try { window.open(n.url, '_blank'); } catch (e) {} }
+        else { bar.classList.add('open'); }
+      });
+      box.appendChild(r);
+    });
+  }
+  setTimeout(load, 900);
 
   // ---- إدارة التنبيه من البانل ----
   var saveBtn = document.getElementById('ntcSaveBtn');
@@ -4175,6 +4254,15 @@ window.MTBoard = {
 .ntc-txt { display: flex; flex-direction: column; line-height: 1.45; min-width: 0; }
 .ntc-txt b { font-size: 12.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #ntcBar.open .ntc-txt b { white-space: normal; overflow: visible; }
+#ntcBar.open { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+#ntcList { margin: 6px 12px 0; max-width: 1180px; display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 1024px) { #ntcList { margin-left: auto; margin-right: auto; } }
+#ntcList.hidden { display: none; }
+.ntc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(16,185,129,.10); border: 1px solid rgba(16,185,129,.35); cursor: pointer; font-family: inherit; text-align: start; }
+.ntc-row b { font-size: 12px; color: #EAF0FA; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ntc-row i { font-size: 10px; color: #93A6C2; font-style: normal; flex: 0 0 auto; }
+html:not(.dark) .ntc-row b { color: #0B1A13; }
 .ntc-txt i { font-size: 10.5px; font-style: normal; opacity: .78; }
 .ntc-chev { width: 16px; height: 16px; flex: 0 0 16px; opacity: .7; }
 #ntcX { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px; border: 0; background: rgba(4,23,15,.16);
