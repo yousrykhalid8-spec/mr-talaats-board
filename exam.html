@@ -9,11 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* خط مستر طلعت — يتغير تلقائيًا لما الملف يتحط في /fonts/talaat.woff2 */
-  @font-face {
-    font-family: 'TalaatFont';
-    src: url('/fonts/talaat.woff2') format('woff2'), url('/fonts/talaat.ttf') format('truetype'), url('/fonts/talaat.otf') format('opentype');
-    font-weight: 100 900; font-style: normal; font-display: swap;
-  }
+  @font-face{font-family:'TalaatFont';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/h-arabic-1.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'TalaatFont';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/h-latin-2.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/t-arabic-1.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/t-latin-2.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/t-arabic-3.woff2') format('woff2');unicode-range:U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;}
+@font-face{font-family:'TalaatText';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/t-latin-4.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
   :root {
     --bg: #0A1020; --bg2: #0E1730; --card: #141F38; --card2: #182645;
     --line: rgba(255,255,255,.10); --txt: #EAF1FB; --muted: #9DB0CC;
@@ -24,7 +25,7 @@
   .hidden { display: none !important; }
   html, body { background: var(--bg); }
   body {
-    margin: 0; color: var(--txt); font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, system-ui, sans-serif;
+    margin: 0; color: var(--txt); font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, system-ui, sans-serif;
     background: radial-gradient(1200px 500px at 50% -200px, #17274a 0%, var(--bg) 60%);
     min-height: 100vh;
   }
@@ -37,10 +38,10 @@
   .row1 { display: flex; align-items: center; gap: 10px; }
   .brand {
     width: 34px; height: 34px; border-radius: 11px; flex: 0 0 34px; display: grid; place-items: center;
-    background: linear-gradient(135deg, #6D8BFF, #A67BFF); color: #fff; font-weight: 800; font-family: 'TalaatFont', Cairo, 'IBM Plex Sans Arabic', sans-serif; font-size: 14px;
+    background: linear-gradient(135deg, #6D8BFF, #A67BFF); color: #fff; font-weight: 800; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; font-size: 14px;
   }
   .ttl { min-width: 0; flex: 1; }
-  .ttl h1 { margin: 0; font-size: 13.5px; font-weight: 800; font-family: 'TalaatFont', Cairo, 'IBM Plex Sans Arabic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ttl h1 { margin: 0; font-size: 13.5px; font-weight: 800; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ttl p { margin: 0; font-size: 11px; color: var(--muted); }
   .timer {
     display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--yellow);
@@ -54,7 +55,7 @@
   .pill {
     display: inline-flex; align-items: center; gap: 6px; margin-top: 9px;
     border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--txt);
-    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 800; font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
+    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 800; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
   }
   .pill.on { border-color: rgba(255,197,61,.55); color: var(--yellow); background: var(--yellow-soft); }
 
@@ -64,7 +65,7 @@
   @media (min-width: 700px) { .grid { grid-template-columns: repeat(10, 1fr); } }
   .cell {
     appearance: none; border: 1px solid var(--line); background: var(--card2); color: var(--txt);
-    border-radius: 11px; height: 42px; font-size: 13px; font-weight: 800; font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
+    border-radius: 11px; height: 42px; font-size: 13px; font-weight: 800; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
   }
   .cell.done { background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.5); color: #A7F3D0; }
   .cell.right { background: rgba(52,211,153,.22); border-color: rgba(52,211,153,.65); color: #A7F3D0; }
@@ -83,7 +84,7 @@
     margin: 0 0 12px; border-radius: 16px; padding: 14px; background: var(--card);
     border: 1px solid rgba(255,197,61,.3);
   }
-  #result h2 { margin: 0 0 6px; font-size: 15px; font-family: 'TalaatFont', Cairo, 'IBM Plex Sans Arabic', sans-serif; color: var(--yellow); }
+  #result h2 { margin: 0 0 6px; font-size: 15px; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: var(--yellow); }
   #result p { margin: 0; font-size: 12.5px; color: var(--muted); }
 
   .qcard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 14px; }
@@ -92,7 +93,7 @@
   .opt {
     display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; direction: ltr;
     border: 1.5px solid var(--line); background: var(--card2); border-radius: 14px; padding: 13px 12px; margin-bottom: 10px;
-    font-size: 14px; font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: var(--txt); cursor: pointer; transition: border-color .15s, background .15s;
+    font-size: 14px; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: var(--txt); cursor: pointer; transition: border-color .15s, background .15s;
   }
   .opt .ltr {
     width: 26px; height: 26px; flex: 0 0 26px; border-radius: 999px; display: grid; place-items: center;
@@ -127,16 +128,16 @@
   .actions .inner { display: flex; gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; }
   .ghost {
     flex: 0 0 auto; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--txt);
-    border-radius: 14px; padding: 14px 16px; font-size: 13px; font-weight: 800; font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
+    border-radius: 14px; padding: 14px 16px; font-size: 13px; font-weight: 800; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
   }
   .ghost:disabled { opacity: .4; }
   #nextBtn {
     flex: 1; border: 0; border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 800;
-    font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #1A1400; background: linear-gradient(135deg, var(--yellow), #FFE08A); cursor: pointer;
+    font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #1A1400; background: linear-gradient(135deg, var(--yellow), #FFE08A); cursor: pointer;
   }
   #submitBtn {
     flex: 1; border: 1px solid rgba(52,211,153,.5); border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 800;
-    font-family: 'TalaatFont', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); cursor: pointer;
+    font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); cursor: pointer;
   }
   .back { font-size: 11px; font-weight: 800; color: var(--yellow); text-decoration: none; border: 1px solid rgba(255,197,61,.3); border-radius: 10px; padding: 6px 9px; background: var(--yellow-soft); }
 </style>
