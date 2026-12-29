@@ -291,8 +291,9 @@
   var params = new URLSearchParams(location.search);
   var lessons = (params.get('lessons') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   var title = params.get('title') || 'امتحان';
-  var count = Math.max(3, Math.min(20, parseInt(params.get('n') || '10', 10) || 10));
+  var count = Math.max(3, Math.min(50, parseInt(params.get('n') || '10', 10) || 10));
   var examId = params.get('exam') || '';
+  var genId = params.get('gen') || '';
   var DB = 'https://mr-talaat-default-rtdb.firebaseio.com';
 
   var $ = function (id) { return document.getElementById(id); };
@@ -338,7 +339,7 @@
     }
   }
 
-  if (!lessons.length && !examId) { showErr('مفيش حصص محددة للامتحان. ارجع للسبورة واختار حصة فيها صور.'); return; }
+  if (!lessons.length && !examId && !genId) { showErr('مفيش حصص محددة للامتحان. ارجع للسبورة واختار حصة فيها صور.'); return; }
 
   function loadManualExam() {
     $('examMeta').textContent = 'امتحان من السبورة';
@@ -609,6 +610,31 @@
   
   }
 
+  function loadGenExam() {
+    var raw = null;
+    try { raw = localStorage.getItem('mt_gen_' + genId); } catch (e) {}
+    var ex = null;
+    try { ex = raw ? JSON.parse(raw) : null; } catch (e) {}
+    if (!ex || !(ex.questions || []).length) { showErr('الامتحان ده مش موجود على الجهاز ده — اعمل امتحان جديد من مساعد السبورة.'); return; }
+    var qs = ex.questions.map(function (q) {
+      return {
+        q: q.q || q.text || '',
+        options: (q.options || []).slice(0, 4),
+        answer: Math.max(0, Math.min(3, Number(q.answer != null ? q.answer : q.correct) || 0)),
+        why: q.why || '',
+        src: q.src || '',
+        image: q.image || ''
+      };
+    }).filter(function (q) { return q.q && q.options.length >= 2; });
+    if (!qs.length) { showErr('الامتحان ده مفيهوش أسئلة.'); return; }
+    state.qs = qs;
+    if (ex.duration) remaining = Math.max(60, Number(ex.duration) * 60);
+    $('examTitle').textContent = ex.title || 'امتحان';
+    $('examMeta').textContent = qs.length + ' سؤال — ' + (ex.source || 'من مساعد السبورة');
+    render();
+  }
+
+  if (genId) { loadGenExam(); return; }
   if (examId) { loadManualExam(); return; }
 
   fetch('/api/lesson-ai', {
