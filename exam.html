@@ -199,6 +199,31 @@
 </style>
 </head>
 <body>
+<svg id="mtIcons" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/><path d="M8.5 21.5h7"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.8" cy="9.8" r="1.7"/><path d="M3.6 17.4l4.7-4.7a2 2 0 0 1 2.8 0l6.9 6.9"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 7.5h2.7l1.5-2.2h6.6l1.5 2.2h2.7a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13.2" r="3.6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.5h9A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3h9L19 7.5v12A1.5 1.5 0 0 1 17.5 21h-12A1.5 1.5 0 0 1 4 19.5z"/><path d="M14 3v5h5"/><path d="M8 13h7M8 17h5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9 6.7 19.7l1.1-5.9L3.5 9.7l5.9-.8z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 7.2l1.9 1.1M17.9 15.7l1.9 1.1M4.2 16.8l1.9-1.1M17.9 8.3l1.9-1.1"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+<style>
+.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic-16 { width: 16px; height: 16px; vertical-align: -3px; }
+.ic-18 { width: 18px; height: 18px; vertical-align: -4px; }
+</style>
+<script>
+  function ic(name, cls) { return '<svg class="ic ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function mtEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+</script>
+
 <header class="top">
   <div class="row1">
     <div class="brand">MT</div>
@@ -206,14 +231,14 @@
       <h1 id="examTitle">امتحان</h1>
       <p id="examMeta">من صور السبورة</p>
     </div>
-    <div class="timer" id="timer">⏱ <span id="timerText">00:00:00</span></div>
+    <div class="timer" id="timer"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> <span id="timerText">00:00:00</span></div>
     <a class="back" id="backLink" href="/">رجوع</a>
   </div>
   <div class="row2">
     <span class="qcount" id="qcount">السؤال ١ من ١٠</span>
     <span class="bar"><i id="progBar"></i></span>
   </div>
-  <button class="pill" id="gridToggle" type="button">☰ الأسئلة <span id="pillCount">٠ من ١٠</span></button>
+  <button class="pill" id="gridToggle" type="button"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg> الأسئلة <span id="pillCount">٠ من ١٠</span></button>
 </header>
 
 <div id="gridPanel" class="hidden">
@@ -409,7 +434,7 @@
     $('gridToggle').classList.add('hidden');
     $('gridPanel').classList.add('hidden');
     $('qcard').classList.add('hidden');
-    $('qcount').textContent = 'خلصت الامتحان ✅';
+    $('qcount').textContent = 'خلصت الامتحان';
     $('progBar').style.width = '100%';
     var pct = Math.round((right / state.qs.length) * 100);
     var msg = right === state.qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط تحت.' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
@@ -515,10 +540,10 @@
       nm.textContent = c;
       var g = document.createElement('b');
       g.className = 'chip ok';
-      g.textContent = '✓ صحيحة ' + ar(t.right);
+      g.innerHTML = ic('check') + ' صحيحة ' + ar(t.right);
       var rr = document.createElement('b');
       rr.className = 'chip no';
-      rr.textContent = '✕ خطأ ' + ar(t.wrong);
+      rr.innerHTML = ic('x') + ' خطأ ' + ar(t.wrong);
       box.appendChild(nm);
       box.appendChild(g);
       box.appendChild(rr);
@@ -663,7 +688,7 @@
       var ok = (p0 === q.answer);
       var v = document.createElement('p');
       v.className = 'verdict ' + (ok ? 'ok' : 'no');
-      v.textContent = ok ? '✔ إجابتك صح' : (typeof p0 === 'number' ? '✘ إجابتك غلط — الصح متعلّم بالأخضر' : '✘ ماجاوبتش — الصح متعلّم بالأخضر');
+      v.innerHTML = ok ? (ic('check') + ' إجابتك صح') : (ic('x') + (typeof p0 === 'number' ? ' إجابتك غلط — الصح متعلّم بالأخضر' : ' ماجاوبتش — الصح متعلّم بالأخضر'));
       card.appendChild(v);
     }
 
@@ -699,7 +724,7 @@
       txt.textContent = op;
       var tick = document.createElement('span');
       tick.className = 'tick';
-      tick.textContent = '✓';
+      tick.innerHTML = ic('check');
       btn.appendChild(ltr);
       btn.appendChild(txt);
       btn.appendChild(tick);
@@ -719,7 +744,7 @@
       card.appendChild(why);
     }
 
-    $('qcount').textContent = state.graded ? 'خلصت الامتحان ✅' : ('السؤال ' + ar(i + 1) + ' من ' + ar(state.qs.length));
+    $('qcount').textContent = state.graded ? 'خلصت الامتحان' : ('السؤال ' + ar(i + 1) + ' من ' + ar(state.qs.length));
     $('prevBtn').disabled = (i === 0);
     var last = (i === state.qs.length - 1);
     $('nextBtn').classList.toggle('hidden', last && !state.graded);
