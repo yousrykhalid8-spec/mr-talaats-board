@@ -13,6 +13,7 @@
     --ink: #0B1A13; --muted: #3F5548; --line: rgba(0,150,90,.20); --card: #ffffff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .hidden { display: none !important; }
   body {
     margin: 0; font-family: Almarai, system-ui, sans-serif; color: var(--ink); background: #F6FBF8;
     background-image: linear-gradient(rgba(0,150,90,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,150,90,.07) 1px, transparent 1px);
@@ -46,7 +47,7 @@
   .cell.done { background: linear-gradient(135deg, rgba(0,187,110,.18), rgba(99,242,174,.28)); border-color: rgba(0,187,110,.55); color: #046B45; }
   .cell.wrong { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.55); color: #B91C1C; }
   .cell.right { background: rgba(0,187,110,.26); border-color: rgba(0,187,110,.7); color: #046B45; }
-  .legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin: 0 0 14px; flex-wrap: wrap; }
+  .legend { display: flex; align-items: center; gap: 6px; justify-content: flex-start; font-size: 11px; color: var(--muted); margin: 0 0 14px; flex-wrap: wrap; }
   .dot { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--line); background: #fff; display: inline-block; }
   .dot.done { background: rgba(0,187,110,.35); border-color: rgba(0,187,110,.6); }
   .q {
