@@ -297,6 +297,19 @@ html:not(.dark) body { color: #12201A; }
 html:not(.dark) .text-white, html:not(.dark) .text-slate-100, html:not(.dark) .text-slate-200 { color: #12201A !important; }
 html:not(.dark) .text-slate-300, html:not(.dark) .text-slate-400 { color: #3F5548 !important; }
 
+/* no horizontal overflow on phones (header brand + actions were 35px too wide) */
+html, body { max-width: 100%; overflow-x: hidden; }
+@media (max-width: 480px) {
+  header > div { gap: 6px !important; }
+  #brandLogoBtn { min-width: 0 !important; overflow: hidden; gap: 8px !important; }
+  #brandLogoBtn > div:last-child { min-width: 0 !important; }
+  #brandSubtitle { display: none !important; }
+  #brandLogoBtn h1 { font-size: 15px !important; max-width: 44vw; }
+  #langToggleBtn { padding-left: 8px !important; padding-right: 8px !important; }
+  #langToggleBtn span { display: none !important; }
+  #favoritesToggleBtn, #themeToggleBtn { padding: 8px !important; }
+}
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
