@@ -264,15 +264,18 @@ const INTENT_RULES = {
   check: '\nمهم: الطالب عايز تصحيح إجابته. ابدأ بكلمة واحدة: صح أو غلط، وبعدين الإجابة الصح، وبعدين سطر واحد بس يقول ليه.'
 };
 
-function buildPrompt(lesson, mode, question, want, general, variant, batches) {
+function buildPrompt(lesson, mode, question, want, general, variant, batches, hasImages, sourceLabel) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
-    const ltitle = (lesson && lesson.title) || 'صور السبورة';
+    const ltitle = sourceLabel || (lesson && lesson.title) || 'صور السبورة';
+    const srcLine = hasImages
+      ? 'من محتوى الصور بس.'
+      : ('مصدر الأسئلة: النقطة اللي الطالب طلبها: "' + String(question || '').slice(0, 300) + '" — اعمل الأسئلة عليها من معرفتك انت (إنجليزي المرحلة الثانوية المصرية)، من غير ما تحتاج صور.');
     const partNote = (batches && batches > 1)
       ? `\nدي دفعة رقم ${variant} من ${batches}: قسّم محتوى الصور ${batches} أجزاء وركّز في الدفعة دي على الجزء رقم ${variant} بس (الدفعات التانية بتاخد الأجزاء التانية)، ومتكررش نفس الجمل ولا نفس الأمثلة ولا نفس الكلمة الأساسية اللي في الدفعات التانية.`
       : '';
     return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${ltitle}).
-اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer) من محتوى الصور بس.${partNote}
+اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer). ${srcLine}${partNote}
 قواعد:
 - صيغة السؤال زي الوزارة بالإنجليزي وبأسلوب رسمي، جملة فيها فراغ ...... أو "Choose the correct answer".
 - كل سؤال 4 اختيارات a/b/c/d، واحد صح بس، والباقي أخطاء حقيقية شائعة الطالب بيعملها.
@@ -360,6 +363,7 @@ module.exports = async (req, res) => {
     : ((body && body.mode) === 'quiz' ? 'quiz'
     : ((body && body.mode) === 'shorten' ? 'shorten' : 'qa'));
   const intent = (body && ['summary', 'explain', 'check'].indexOf(body.intent) !== -1) ? body.intent : '';
+  const sourceLabel = String((body && body.sourceLabel) || '').slice(0, 80);
   const question = ((body && body.question) || '').toString().slice(0, 600);
   const history = Array.isArray(body && body.history) ? body.history.filter(function (h) { return h && (h.q || h.a); }).slice(-4) : [];
   if (!lessonId && !lessonIds.length && mode !== 'qa' && mode !== 'shorten') return res.status(400).json({ error: 'lessonId مطلوب' });
@@ -389,7 +393,7 @@ module.exports = async (req, res) => {
         lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
         for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
         images = images.slice(0, MAX_IMAGES);
-      } else if (mode === 'qa' || userImage) {
+      } else if (mode === 'qa' || mode === 'quiz' || userImage) {
         general = true;
       } else {
         return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
@@ -400,7 +404,7 @@ module.exports = async (req, res) => {
       images = ((lesson && lesson.images) || []).slice(0, MAX_IMAGES);
     }
     if (!images.length) {
-      if (mode === 'qa' || (mode === 'quiz' && userImage)) general = true;
+      if (mode === 'qa' || mode === 'quiz') general = true;
       else return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
     }
     const sumKey = (lessonId || lessonIds.join(',')) + '|' + images.length;
@@ -443,15 +447,16 @@ module.exports = async (req, res) => {
       // الأسئلة الكتير بتتقسم دفعات (١٠ في الدفعة) وبتتولد مع بعض — عشان ٥٠ سؤال ميعملوش timeout
       const batches = Math.max(1, Math.min(5, Math.ceil(wantCount / 10)));
       const per = Math.ceil(wantCount / batches);
+      const srcLabel = (sourceLabel || (lesson && lesson.title) || (good.length ? 'صورة مرفوعة' : ('نقطة: ' + String(question || '').slice(0, 60)))).slice(0, 80);
       const runs = await Promise.all(Array.from({ length: batches }, (_, i) => genText({
-        contents: hist.concat([{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, per, general, i + 1, batches) }]) }]),
+        contents: hist.concat([{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, per, general, i + 1, batches, good.length > 0, srcLabel) }]) }]),
         generationConfig: { temperature: 0.55 + i * 0.05, maxOutputTokens: 4096 }
       }, key)));
       let raw = [];
       runs.forEach(r => { raw = raw.concat(parseQuestions(r.text)); });
       if (!raw.length) {
         const again = await genText({
-          contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, Math.min(wantCount, 10), general, 1, 1) }]) }],
+          contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, Math.min(wantCount, 10), general, 1, 1, good.length > 0, srcLabel) }]) }],
           generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
         }, key);
         raw = parseQuestions(again.text);
@@ -469,10 +474,11 @@ module.exports = async (req, res) => {
         q: String(x.q).slice(0, 300),
         options: x.options.slice(0, 4).map(o => String(o).slice(0, 160)),
         answer: Math.max(0, Math.min(3, Number(x.answer) || 0)),
-        why: String(x.why || '').slice(0, 200)
+        why: String(x.why || '').slice(0, 200),
+        src: srcLabel
       }));
       if (!questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
-      return res.status(200).json({ title: (lesson && lesson.title) || 'السبورة', asked: wantCount, questions });
+      return res.status(200).json({ title: srcLabel, source: srcLabel, asked: wantCount, questions });
     }
 
     const gen = await genText({
