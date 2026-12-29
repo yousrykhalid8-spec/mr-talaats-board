@@ -149,6 +149,18 @@
     flex: 1; border: 1px solid rgba(52,211,153,.5); border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 800;
     font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); cursor: pointer;
   }
+  .welcome { margin: 0 0 12px; background: linear-gradient(135deg, rgba(255,197,61,.14), rgba(109,139,255,.10)); border: 1px solid rgba(255,197,61,.35); border-radius: 16px; padding: 12px 14px; }
+  .welcome h3 { margin: 0 0 6px; font-size: 13.5px; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: var(--yellow); }
+  .welcome p { margin: 0; font-size: 12.5px; line-height: 1.85; color: #DCE6F5; }
+  .welcome .x { float: left; border: 0; background: transparent; color: #9FB0CB; font-size: 16px; font-weight: 800; cursor: pointer; padding: 0 4px; }
+  #confirmWrap { position: fixed; inset: 0; z-index: 60; background: rgba(4,8,16,.72); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  #confirmWrap.hidden { display: none; }
+  #confirmBox { width: 100%; max-width: 360px; background: #0F1B31; border: 1px solid #2A3B5C; border-radius: 18px; padding: 18px; text-align: center; box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); }
+  #confirmBox h3 { margin: 0 0 8px; font-size: 15px; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: #EAF0FA; }
+  #confirmBox p { margin: 0 0 16px; font-size: 12.5px; line-height: 1.8; color: #A9BAD3; }
+  #confirmBox .cbtn { display: block; width: 100%; border: 0; border-radius: 13px; padding: 13px; font-size: 13.5px; font-weight: 800; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer; margin-bottom: 8px; }
+  #confirmBox .cbtn.go { color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); }
+  #confirmBox .cbtn.back2 { color: #EAF0FA; background: #1B2A45; border: 1px solid #33456A; margin-bottom: 0; }
   .back { font-size: 11px; font-weight: 800; color: var(--yellow); text-decoration: none; border: 1px solid rgba(255,197,61,.3); border-radius: 10px; padding: 6px 9px; background: var(--yellow-soft); }
 </style>
 </head>
@@ -179,10 +191,24 @@
   <div id="loading">بجهّز الامتحان من صور السبورة...</div>
   <div id="err" class="hidden"></div>
   <section id="sheet" class="hidden">
+    <div class="welcome" id="welcome">
+      <button class="x" id="welcomeClose" type="button" aria-label="اقفل">×</button>
+      <h3>أهلاً بيك 👋</h3>
+      <p id="welcomeText">خد وقتك. اختار إجابة واحدة في كل سؤال، وزر «السؤال التالي» ينقلك لللي بعده. التصحيح والنتيجة في الآخر خالص بعد ما تسلّم.</p>
+    </div>
     <div id="result" class="hidden"></div>
     <div class="qcard" id="qcard"></div>
   </section>
 </main>
+
+<div id="confirmWrap" class="hidden">
+  <div id="confirmBox">
+    <h3>متأكد؟ تحب تراجع إجاباتك الأول؟</h3>
+    <p id="confirmMsg">لسه فيه أسئلة ماجاوبتهاش. تقدر ترجع تراجعهم قبل التسليم.</p>
+    <button class="cbtn go" id="confirmGo" type="button">أيوه، سلّم واعرض النتيجة</button>
+    <button class="cbtn back2" id="confirmBack" type="button">راجع إجاباتي الأول</button>
+  </div>
+</div>
 
 <div class="actions" id="actions">
   <div class="inner">
@@ -281,7 +307,24 @@
 
   $('submitBtn').addEventListener('click', function () {
     var unanswered = state.qs.length - Object.keys(state.picked).length;
-    if (unanswered > 0 && !window.confirm('فاضل ' + unanswered + ' سؤال مش متجاوب. تصحّح برضه؟')) return;
+    $('confirmMsg').textContent = unanswered > 0
+      ? ('لسه فاضل ' + ar(unanswered) + ' سؤال ماجاوبتهم. تراجعهم الأول؟')
+      : 'جاوبت كل الأسئلة. تحب تراجعهم تاني قبل ما تسلّم؟';
+    $('confirmWrap').classList.remove('hidden');
+  });
+
+  $('confirmBack').addEventListener('click', function () {
+    $('confirmWrap').classList.add('hidden');
+    go(0);
+  });
+
+  $('confirmGo').addEventListener('click', function () {
+    $('confirmWrap').classList.add('hidden');
+    gradeNow();
+  });
+
+  function gradeNow() {
+    var unanswered = state.qs.length - Object.keys(state.picked).length;
     var right = 0;
     state.qs.forEach(function (q, i) { if (state.picked[i] === q.answer) right++; });
     state.graded = true;
@@ -338,7 +381,8 @@
     drawQuestion();
     refreshGrid();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  
+  }
 
   if (examId) { loadManualExam(); return; }
 
@@ -364,9 +408,15 @@
   function render() {
     $('loading').classList.add('hidden');
     $('sheet').classList.remove('hidden');
+    var wt = $('welcomeText');
+    if (wt) {
+      wt.textContent = 'الامتحان فيه ' + ar(state.qs.length) + ' سؤال. خد وقتك، اختار إجابة واحدة في كل سؤال، وزر «السؤال التالي» ينقلك لللي بعده. مفيش تصحيح قبل التسليم — النتيجة والشرح في الآخر.';
+    }
     buildGrid();
     drawQuestion();
   }
+
+  $('welcomeClose').addEventListener('click', function () { $('welcome').classList.add('hidden'); });
 
   function buildGrid() {
     var grid = $('numGrid');
