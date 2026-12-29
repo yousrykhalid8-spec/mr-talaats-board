@@ -3983,6 +3983,16 @@ window.MTBoard = {
 .fa-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 4px; border-bottom: 1px solid rgba(255,255,255,.07); cursor: pointer; }
 .fa-hrow b { font-size: 12.5px; color: #EAF0FA; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fa-hrow span { font-size: 10.5px; color: #93A6C2; flex: 0 0 auto; }
+.fa-tool { width: 34px; height: 34px; flex: 0 0 34px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; font-size: 15px; line-height: 1; cursor: pointer; font-family: inherit;
+  border: 1px solid rgba(255,197,61,.35); background: rgba(255,197,61,.10); }
+.fa-tool:active { transform: scale(.96); }
+.fa-tool.rec { border-color: #EF4444; background: rgba(239,68,68,.20); animation: aiRec 1s infinite; }
+#faAttach { margin: 0 12px 8px; }
+#faAttach .ai-attach { border-color: rgba(255,197,61,.35); background: rgba(255,197,61,.08); }
+#faAttach .ai-attach span { color: #93A6C2; }
+#faPanel .rec-bar { margin: 0 12px 8px; }
+#faPanel .ai-msg-img { max-width: 140px; }
 </style>
 
 <button id="faBtn" type="button" aria-label="مساعد مستر طلعت" title="مساعد مستر طلعت">✦</button>
@@ -3995,10 +4005,16 @@ window.MTBoard = {
     </div>
     <div id="faMsgs"></div>
     <div id="faChips"></div>
+    <div id="faAttach" class="hidden"></div>
     <div class="composer" style="margin:0 12px 10px;border-radius:14px">
+      <button id="faPhotoBtn" type="button" class="fa-tool" aria-label="صورة من الجهاز" title="صورة من الجهاز">📷</button>
+      <button id="faCamBtn" type="button" class="fa-tool" aria-label="كاميرا" title="كاميرا">📸</button>
+      <button id="faVoiceBtn" type="button" class="fa-tool" aria-label="تسجيل صوتي" title="تسجيل صوتي">🎤</button>
       <input id="faInput" type="text" placeholder="اكتب سؤالك...">
       <button id="faSend" type="button" class="ai-send">ابعت</button>
     </div>
+    <input id="faPhotoInput" type="file" accept="image/*" class="hidden">
+    <input id="faCamInput" type="file" accept="image/*" capture="environment" class="hidden">
     <div id="faTabs">
       <button id="faTabChat" class="on" type="button">محادثة</button>
       <button id="faTabHist" type="button">السجل</button>
@@ -4086,13 +4102,36 @@ window.MTBoard = {
     return h.slice(-3);
   }
 
+  var pending = null;
+
+  function showAttach() {
+    var box = $('faAttach');
+    if (!box) return;
+    if (!pending) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = '<div class="ai-attach"><img src="' + pending + '" alt="صورة"><span>هتبعت مع سؤالك</span>' +
+      '<button type="button" id="faAttachClear" class="ai-attach-x">✕</button></div>';
+    $('faAttachClear').addEventListener('click', function () { pending = null; showAttach(); });
+  }
+
   async function ask(text) {
     text = String(text || '').trim();
-    if (!text) return;
+    var img = pending;
+    if (!text && !img) return;
+    if (!text) text = 'اشرح لي الصورة دي';
     if (!cur) newConvo();
     if (!cur.title) { cur.title = text.slice(0, 40); save(); }
     cur.msgs.push({ r: 'me', t: text });
-    bubble('me', text);
+    var meBubble = bubble('me', text);
+    if (img && meBubble) {
+      var thumb = document.createElement('img');
+      thumb.className = 'ai-msg-img';
+      thumb.src = img;
+      thumb.style.marginBottom = '6px';
+      meBubble.insertBefore(thumb, meBubble.firstChild);
+    }
+    pending = null;
+    showAttach();
     $('faInput').value = '';
     $('faChips').innerHTML = '';
     var thinking = bubble('bot', 'بيفكر...');
@@ -4117,7 +4156,7 @@ window.MTBoard = {
         save();
         return;
       }
-      var data = await window.MTBoard.ask({ lessonIds: use, lessonId: use.length ? undefined : '', question: text, history: historyList() });
+      var data = await window.MTBoard.ask({ lessonIds: use, question: text, image: img || undefined, history: historyList() });
       thinking.classList.remove('fa-typing');
       thinking.innerHTML = window.MTBoard.fmt(data.answer || 'مفيش إجابة، جرب تسأل بطريقة تانية.');
       cur.msgs.push({ r: 'bot', t: data.answer || '' });
@@ -4167,6 +4206,20 @@ window.MTBoard = {
   $('faClose').addEventListener('click', function () { $('faWrap').style.display = 'none'; });
   $('faWrap').addEventListener('click', function (e) { if (e.target === $('faWrap')) $('faWrap').style.display = 'none'; });
   $('faSend').addEventListener('click', function () { ask($('faInput').value); });
+  $('faPhotoBtn').addEventListener('click', function () { $('faPhotoInput').click(); });
+  $('faCamBtn').addEventListener('click', function () { $('faCamInput').click(); });
+  ['faPhotoInput', 'faCamInput'].forEach(function (id) {
+    $(id).addEventListener('change', async function (ev) {
+      var f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      try { pending = await aiDownscale(f); showAttach(); }
+      catch (e) { bubble('bot', 'الصورة مش مقروءة، جرب صورة تانية.'); }
+    });
+  });
+  $('faVoiceBtn').addEventListener('click', function () {
+    aiVoiceStart('faVoiceBtn', 'faInput', function (m) { bubble('bot', m); }, function () { ask($('faInput').value); });
+  });
   $('faInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ask($('faInput').value); } });
   $('faTabChat').addEventListener('click', function () {
     $('faTabChat').classList.add('on'); $('faTabHist').classList.remove('on');
