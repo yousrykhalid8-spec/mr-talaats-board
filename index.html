@@ -550,6 +550,29 @@ html:not(.dark) #aiQuestionInput { background: #fff !important; color: #0B1A13 !
 #aiQuestionInput::placeholder { color: #7E9C8E !important; }
 html:not(.dark) #aiQuestionInput::placeholder { color: #6B8A7C !important; }
 
+/* AI panel v2: visible image action buttons + top badge */
+#galleryImagesGrid > div > div:last-child { background: rgba(5,8,7,.92) !important; gap: 6px !important; padding: 8px !important; }
+#galleryImagesGrid > div > div:last-child button {
+  font-size: 11.5px !important; font-weight: 800 !important; padding: 7px 8px !important; border-radius: 10px !important;
+  background: rgba(99,242,174,.14) !important; border: 1px solid rgba(99,242,174,.34) !important; color: #63F2AE !important;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px;
+}
+#galleryImagesGrid > div > div:last-child button:last-child {
+  background: rgba(0,187,110,.20) !important; border-color: rgba(0,187,110,.45) !important; color: #0B1A13 !important;
+}
+#galleryImagesGrid > div > div:last-child button svg { width: 15px !important; height: 15px !important; }
+html:not(.dark) #galleryImagesGrid > div > div:last-child { background: #F3FAF5 !important; }
+html:not(.dark) #galleryImagesGrid > div > div:last-child button { color: #046B45 !important; background: rgba(0,187,110,.12) !important; border-color: rgba(0,150,90,.30) !important; }
+html:not(.dark) #galleryImagesGrid > div > div:last-child button:last-child { color: #04170E !important; background: linear-gradient(135deg,#00BB6E,#63F2AE) !important; border-color: transparent !important; }
+
+.ai-top-badge {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 800; letter-spacing: .04em;
+  color: #7A3BE0; background: rgba(139,70,255,.12); border: 1px solid rgba(139,70,255,.35);
+  padding: 4px 8px; border-radius: 999px; cursor: default;
+}
+html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); border-color: rgba(166,123,255,.45); }
+.ai-top-dot { width: 6px; height: 6px; border-radius: 50%; background: linear-gradient(135deg,#00BB6E,#A67BFF); box-shadow: 0 0 6px rgba(99,242,174,.8); }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -637,6 +660,9 @@ html:not(.dark) #aiQuestionInput::placeholder { color: #6B8A7C !important; }
             <!-- View Tabs & Category Chips -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800/70">
                 <!-- Category Filter Chips -->
+                <span id="aiTopBadge" class="ai-top-badge shrink-0" title="مساعد ذكي جوه كل حصة">
+                    <span class="ai-top-dot"></span> AI
+                </span>
                 <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
                     <!-- Rendered via JS -->
                 </div>
@@ -731,12 +757,12 @@ html:not(.dark) #aiQuestionInput::placeholder { color: #6B8A7C !important; }
                         </div>
                         <button id="aiSummaryBtn" type="button" class="ai-ghost">ملخص الحصة: 5 نقط + 3 أسئلة</button>
                     </div>
-                    <div id="aiSummaryBox" class="hidden mt-2.5 space-y-2"></div>
                     <div class="mt-3 flex items-center gap-2">
                         <input id="aiQuestionInput" type="text" placeholder="اسأل عن أي حاجة في سبورة الحصة..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
                         <button id="aiAskBtn" type="button" class="ai-send">اسأل</button>
                     </div>
-                    <div id="aiAnswer" class="hidden mt-2.5"></div>
+                    <div id="aiAnswer" class="ai-answer mt-2.5">أنا مساعد مستر طلعت — اسألني عن أي حاجة في سبورة الحصة دي.</div>
+                    <div id="aiSummaryBox" class="hidden mt-2.5 space-y-2"></div>
                 </div>
                 <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- All images rendered here -->
@@ -2000,7 +2026,7 @@ html:not(.dark) #aiQuestionInput::placeholder { color: #6B8A7C !important; }
             const imgs = lesson.images || [];
             aiLessonId = lessonId;
             const _aiQ = document.getElementById('aiQuestionInput'); if (_aiQ) _aiQ.value = '';
-            const _aiA = document.getElementById('aiAnswer'); if (_aiA) { _aiA.className = 'hidden'; _aiA.innerHTML = ''; }
+            const _aiA = document.getElementById('aiAnswer'); if (_aiA) { _aiA.className = 'ai-answer mt-2.5'; _aiA.textContent = 'أنا مساعد مستر طلعت — اسألني عن أي حاجة في سبورة الحصة دي.'; }
             const _aiS = document.getElementById('aiSummaryBox'); if (_aiS) { _aiS.className = 'hidden mt-2.5 space-y-2'; _aiS.innerHTML = ''; }
             document.getElementById('galleryCategoryBadge').textContent = lesson.category;
             document.getElementById('galleryCountBadge').textContent = `${imgs.length} ${imgs.length === 1 ? t('imgSingle') : t('imgPlural')}`;
