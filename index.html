@@ -539,9 +539,12 @@ html:not(.dark) .folder-tab-card span { color: #0B1A13 !important; background: r
                     <h3 id="galleryTitle" class="text-base sm:text-xl font-extrabold text-white mt-1.5">عنوان الحصة</h3>
                     <p id="galleryMeta" class="text-xs text-slate-400 mt-0.5">التاريخ واليوم</p>
                 </div>
+                <div class="flex items-center gap-2 shrink-0">
+                <button id="downloadAllBtn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-bold transition hidden">تنزيل كل الصور</button>
                 <button id="closeGalleryModalBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white transition shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
+                </div>
             </div>
 
             <!-- Body -->
@@ -1773,6 +1776,14 @@ html:not(.dark) .folder-tab-card span { color: #0B1A13 !important; background: r
                     </div>
                 `).join('');
             }
+            (function wireDownloadAll() {
+                const btn = document.getElementById('downloadAllBtn');
+                if (!btn) return;
+                const n = (lesson.images || []).length;
+                btn.classList.toggle('hidden', n === 0);
+                btn.textContent = 'تنزيل كل الصور (' + n + ')';
+                btn.onclick = function () { window.downloadLessonImages(lesson.id); };
+            })();
             (function renderDocs() {
                 const box = document.getElementById('galleryDocsBox');
                 if (!box) return;
@@ -2955,25 +2966,41 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   }
 })();
 
-/* downloads: Cloudinary fl_attachment so the file saves instead of opening */
-window.downloadFile = function (url, name) {
+/* downloads: fetch as blob so the browser really saves the file */
+window.downloadFile = async function (url, name) {
   try {
+    const res = await fetch(url, { mode: 'cors', cache: 'no-store' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name || 'file';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+    showToast('تم تنزيل الملف');
+    return true;
+  } catch (e) {
     let target = url || '';
     if (target.indexOf('res.cloudinary.com') !== -1 && target.indexOf('/upload/') !== -1 && target.indexOf('fl_attachment') === -1) {
       target = target.replace('/upload/', '/upload/fl_attachment/');
     }
-    const a = document.createElement('a');
-    a.href = target;
-    a.download = name || 'file';
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const a2 = document.createElement('a');
+    a2.href = target; a2.download = name || 'file'; a2.rel = 'noopener';
+    document.body.appendChild(a2); a2.click(); a2.remove();
     showToast('تم تنزيل الملف');
-  } catch (e) {
-    console.error(e);
-    showToast('مش قدرت أنزّل الملف', 'error');
+    return false;
+  }
+};
+
+window.downloadLessonImages = async function (lessonId) {
+  const lesson = lessons.find(function (l) { return l.id === lessonId; });
+  const imgs = (lesson && lesson.images) || [];
+  if (!imgs.length) { showToast('مفيش صور في الحصة دي', 'info'); return; }
+  showToast('بننزّل ' + imgs.length + ' صور...', 'info');
+  for (let i = 0; i < imgs.length; i++) {
+    await window.downloadFile(imgs[i], (lesson.title || 'board') + '-' + (i + 1) + '.jpg');
+    await new Promise(function (r) { setTimeout(r, 800); });
   }
 };
 
