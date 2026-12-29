@@ -470,7 +470,6 @@ html:not(.dark) .text-slate-300, html:not(.dark) .text-slate-400 { color: #3F554
                 <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- All images rendered here -->
                 </div>
-                <div id="galleryDocsBox" class="mt-5"></div>
             </div>
         </div>
     </div>
@@ -1694,15 +1693,31 @@ html:not(.dark) .text-slate-300, html:not(.dark) .text-slate-400 { color: #3F554
                     </div>
                 `).join('');
             }
-            const docsBox = document.getElementById('galleryDocsBox');
-            if (docsBox) {
+            (function renderDocs() {
+                const box = document.getElementById('galleryDocsBox');
+                if (!box) return;
+                box.innerHTML = '';
                 const docs = lesson.files || [];
-                docsBox.innerHTML = docs.length ? ('<p class="text-xs font-extrabold text-emerald-400 mb-2">ملفات مرفقة (' + docs.length + ')</p>' +
-                    docs.map((f, i) => '<button type="button" onclick="downloadFile('' + f.url + '', '' + (f.name || ('file-' + (i + 1))) + '')" class="w-full mb-2 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">' +
-                        '<span class="truncate font-bold">📄 ' + (f.name || 'ملف') + '</span>' +
-                        '<span class="text-emerald-400 font-bold shrink-0 flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> تنزيل</span>' +
-                    '</button>').join('')) : '';
-            }
+                if (!docs.length) return;
+                const head = document.createElement('p');
+                head.className = 'text-xs font-extrabold text-emerald-400 mb-2';
+                head.textContent = 'ملفات مرفقة (' + docs.length + ')';
+                box.appendChild(head);
+                docs.forEach(function (f, i) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'w-full mb-2 flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white';
+                    const left = document.createElement('span');
+                    left.className = 'truncate font-bold';
+                    left.textContent = '📄 ' + (f.name || 'ملف');
+                    const right = document.createElement('span');
+                    right.className = 'text-emerald-400 font-bold shrink-0';
+                    right.textContent = 'تنزيل';
+                    b.appendChild(left); b.appendChild(right);
+                    b.onclick = function () { window.downloadFile(f.url, f.name || ('file-' + (i + 1))); };
+                    box.appendChild(b);
+                });
+            })();
             document.getElementById('lessonGalleryModal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
             lucide.createIcons();
