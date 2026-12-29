@@ -56,7 +56,8 @@ function inlineFromDataUrl(u) {
   return { inlineData: { mimeType: m[1], data: m[2] } };
 }
 
-function buildPrompt(lesson, mode, question) {
+function buildPrompt(lesson, mode, question, want) {
+  const wantCount = want || 5;
   if (mode === 'quiz') {
     return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${lesson.title}).
 اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer) من محتوى الصور بس.
@@ -142,7 +143,7 @@ module.exports = async (req, res) => {
     if (userPart) good.push(userPart);
     if (!good.length) return res.status(502).json({ error: 'مقدرتش أحمّل صور الحصة' });
 
-    let promptText = buildPrompt(lesson, mode, question);
+    let promptText = buildPrompt(lesson, mode, question, wantCount);
     if (userPart && mode === 'qa') {
       promptText = 'الطالب بعت صورة (آخر صورة في الرسالة). اقراها كويس ورد على سؤاله عنها: ' + (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي');
     }
