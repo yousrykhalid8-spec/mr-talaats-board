@@ -2159,6 +2159,17 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             try { rec.start(); } catch (e) { btn.classList.remove('rec'); }
         }
 
+        function aiFormat(txt) {
+            let t = String(txt || '');
+            t = t.replace(/^\s*#{1,6}\s*/gm, '');
+            t = t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+            t = t.replace(/^\s*-{3,}\s*$/gm, '');
+            t = t.replace(/^\s*[*•]\s+/gm, '• ');
+            const NL = String.fromCharCode(10);
+            t = t.split(NL + NL).join('<br><br>').split(NL).join('<br>');
+            return t;
+        }
+
         function aiWantsQuiz(q) {
             const t = String(q || '').trim();
             if (!t) return false;
@@ -2233,7 +2244,7 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
                 if (img) payload.image = img;
                 const data = await aiPost(payload);
                 bubble.className = 'ai-msg ai-msg-bot';
-                bubble.innerHTML = (data.answer || '').split(String.fromCharCode(10)).join('<br>');
+                bubble.innerHTML = aiFormat(data.answer || '');
             } catch (e) {
                 bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
                 bubble.textContent = e.message;
