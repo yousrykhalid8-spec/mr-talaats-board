@@ -216,11 +216,63 @@ async function verifySingleAnswer(list, key) {
   }
 }
 
-function buildPrompt(lesson, mode, question, want, general) {
+async function genText(payload, key) {
+  let g = null;
+  let gj = null;
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      gj = await g.json();
+      if (g.ok) break;
+      if (!(g.status === 429 || g.status === 500 || g.status === 503)) break;
+      await new Promise(r => setTimeout(r, 1200));
+    }
+  } catch (e) {
+    return { ok: false, status: 0, text: '', raw: { error: { message: String(e.message || e) } } };
+  }
+  const text = ((gj && gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts) || [])
+    .map(p => p.text || '').join('').trim();
+  return { ok: !!(g && g.ok), status: g ? g.status : 0, text: text, raw: gj };
+}
+
+function parseQuestions(text) {
+  const mq = String(text || '').match(/\{[\s\S]*\}/);
+  if (!mq) return [];
+  let qz = null;
+  try { qz = JSON.parse(mq[0]); } catch (e) { return []; }
+  if (!qz || !Array.isArray(qz.questions)) return [];
+  return qz.questions;
+}
+
+const SHORTEN_PROMPT = `الشرح اللي تحت ده انت لسه كاتبه لطالب إنجليزي. اختصره لـ ٢-٣ سطور بس: نفس المعلومة الأساسية، من غير مقدمات ولا تكرار ولا أمثلة زيادة.
+قواعد:
+- عامية مصرية بسيطة.
+- لو فيه إجابة سؤال أو الاختيار الصح، سطر الإجابة يفضل موجود.
+- المصطلحات الإنجليزية بحروف لاتينية زي ما هي (past simple، V-ing).
+- من غير رموز ماركداون.
+
+الشرح:
+`;
+
+const INTENT_RULES = {
+  summary: '\nمهم: الطالب طلب تلخيص (لخصلي/ملخص) مش شرح. رد بتلخيص قصير جدًا: ٣-٥ نقط بس، سطر واحد لكل نقطة، من غير أمثلة ومن غير مقدمة ومن غير شرح مطوّل. ممنوع تعدي ٦ سطور.',
+  explain: '\nمهم: الطالب طلب شرح (اشرحلي) — اشرح الشرح الكامل: القاعدة أو المعنى في سطرين، وبعدين ٢-٣ أمثلة إنجليزي قصيرة مع ترجمة قصيرة، ولو فيه غلط شائع اذكره في سطر. من غير مقدمة ومن غير حشو.',
+  check: '\nمهم: الطالب عايز تصحيح إجابته. ابدأ بكلمة واحدة: صح أو غلط، وبعدين الإجابة الصح، وبعدين سطر واحد بس يقول ليه.'
+};
+
+function buildPrompt(lesson, mode, question, want, general, variant, batches) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
-    return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${lesson.title}).
-اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer) من محتوى الصور بس.
+    const ltitle = (lesson && lesson.title) || 'صور السبورة';
+    const partNote = (batches && batches > 1)
+      ? `\nدي دفعة رقم ${variant} من ${batches}: قسّم محتوى الصور ${batches} أجزاء وركّز في الدفعة دي على الجزء رقم ${variant} بس (الدفعات التانية بتاخد الأجزاء التانية)، ومتكررش نفس الجمل ولا نفس الأمثلة ولا نفس الكلمة الأساسية اللي في الدفعات التانية.`
+      : '';
+    return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${ltitle}).
+اعمل ${wantCount} أسئلة على نمط أسئلة امتحان الوزارة في الإنجليزي (نفس صيغة الامتحان الرسمي: Choose the correct answer) من محتوى الصور بس.${partNote}
 قواعد:
 - صيغة السؤال زي الوزارة بالإنجليزي وبأسلوب رسمي، جملة فيها فراغ ...... أو "Choose the correct answer".
 - كل سؤال 4 اختيارات a/b/c/d، واحد صح بس، والباقي أخطاء حقيقية شائعة الطالب بيعملها.
@@ -273,7 +325,7 @@ function buildPrompt(lesson, mode, question, want, general) {
 ممنوع تمامًا تقول «مفيش صور» أو «مفيش حصص» أو «ارفع صورة» — لو الحاجة مش على السبورة جاوب من علمك وقول إنها زيادة منك.
 لو السؤال اختيار من متعدد في الجرامر: قول الاختيار الصح واحد بس، وبعده سطر قصير بالسبب.
 لو مش متأكد من حاجة في السبورة قول إنها مش واضحة في السبورة، وكمّل من معرفتك لو السؤال محتاج كده (مع سطر «ده مش على السبورة»).
-لو السؤال عن حاجة مش واضحة في السبورة، قول بصراحة إنها مش واضحة في السبورة، وجاوبه من معرفتك، واقترح عليه يفتح حصة تانية لو عايز شرح المستر نفسه.
+لو السؤال عن حاجة مش واضحة في السبورة، قول بصراحة إنها مش واضحة في السبورة، وجاوبه من معرفتك انت كامل — من غير ما تحوّله لأي حد تاني.
 ممنوع تمامًا إنك تقول «مش قادر أقرا الصور» أو «مش شايف الصور» — الصور قدامك وانت بتقراها.
 لو الطالب طلب تلخيص أو شرح للحصة كلها (زي «لخص الحصة» أو «اشرح الحصة» أو «ملخص»)، اكتب ردك صورة صورة بالترتيب: «صورة ١: ملخص قصير لمحتواها (القاعدة والأمثلة اللي فيها) في سطرين-تلاتة»، وهكذا لكل صورة مرفقة (الصورة الأولى المرفقة = صورة ١)، وبعدين سطر أخير «الملخص: ...» فيه ملخص عام قصير للحصة.
 ممنوع تفرّغ الصورة كلمة كلمة أو تنقل كل اللي مكتوب فيها — ملخص قصير لمحتواها بس.
@@ -302,15 +354,29 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const lessonId = (body && body.lessonId) || '';
   const lessonIds = Array.isArray(body && body.lessonIds) ? body.lessonIds.slice(0, 4) : [];
-  const wantCount = Math.max(3, Math.min(20, parseInt((body && body.count) || '5', 10) || 5));
+  const wantCount = Math.max(3, Math.min(50, parseInt((body && body.count) || '5', 10) || 5));
   const userImage = (body && typeof body.image === 'string' && body.image.indexOf('data:') === 0) ? body.image : '';
-  const mode = (body && body.mode) === 'summary' ? 'summary' : ((body && body.mode) === 'quiz' ? 'quiz' : 'qa');
+  const mode = (body && body.mode) === 'summary' ? 'summary'
+    : ((body && body.mode) === 'quiz' ? 'quiz'
+    : ((body && body.mode) === 'shorten' ? 'shorten' : 'qa'));
+  const intent = (body && ['summary', 'explain', 'check'].indexOf(body.intent) !== -1) ? body.intent : '';
   const question = ((body && body.question) || '').toString().slice(0, 600);
   const history = Array.isArray(body && body.history) ? body.history.filter(function (h) { return h && (h.q || h.a); }).slice(-4) : [];
-  if (!lessonId && !lessonIds.length && mode !== 'qa') return res.status(400).json({ error: 'lessonId مطلوب' });
+  if (!lessonId && !lessonIds.length && mode !== 'qa' && mode !== 'shorten') return res.status(400).json({ error: 'lessonId مطلوب' });
   if (mode === 'qa' && !question.trim() && !userImage) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
 
   try {
+    if (mode === 'shorten') {
+      const prev = String((body && body.text) || '').slice(0, 3000);
+      if (!prev.trim()) return res.status(400).json({ error: 'مفيش شرح أختصره' });
+      const sr = await genText({
+        contents: [{ role: 'user', parts: [{ text: SHORTEN_PROMPT + prev }] }],
+        generationConfig: { temperature: 0.4, maxOutputTokens: 500 }
+      }, key);
+      if (!sr.ok || !sr.text) return res.status(502).json({ error: 'مقدرتش أختصر دلوقتي، جرب تاني' });
+      return res.status(200).json({ answer: sr.text.trim() });
+    }
+
     let lesson = null;
     let images = [];
     let general = false;
@@ -323,7 +389,7 @@ module.exports = async (req, res) => {
         lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
         for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
         images = images.slice(0, MAX_IMAGES);
-      } else if (mode === 'qa') {
+      } else if (mode === 'qa' || userImage) {
         general = true;
       } else {
         return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
@@ -334,7 +400,7 @@ module.exports = async (req, res) => {
       images = ((lesson && lesson.images) || []).slice(0, MAX_IMAGES);
     }
     if (!images.length) {
-      if (mode === 'qa') general = true;
+      if (mode === 'qa' || (mode === 'quiz' && userImage)) general = true;
       else return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
     }
     const sumKey = (lessonId || lessonIds.join(',')) + '|' + images.length;
@@ -363,6 +429,7 @@ module.exports = async (req, res) => {
         (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي') +
         (general ? '\nلو الصورة فيها حل الطالب، صحّحه وقول له الصح فين وليه.' : '\nلو الصورة فيها حل الطالب، صحّحه وقول له الصح فين وليه، بالاعتماد على السبورة.');
     }
+    if (intent && INTENT_RULES[intent]) promptText += INTENT_RULES[intent];
     if (good.length < images.length && !general) {
       promptText += '\n\nتنبيه: ' + (images.length - good.length) + ' صورة من صور الحصة مش وصلت معايا. متخمّنش اللي فيها — لو السؤال محتاجها قول للطالب يرفعها تاني.';
     }
@@ -372,52 +439,31 @@ module.exports = async (req, res) => {
       if (h.q) hist.push({ role: 'user', parts: [{ text: String(h.q).slice(0, 400) }] });
       if (h.a) hist.push({ role: 'model', parts: [{ text: String(h.a).slice(0, 700) }] });
     });
-    const payload = {
-      contents: hist.concat([{ role: 'user', parts: good.concat([{ text: promptText }]) }]),
-      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: mode === 'quiz' ? 4096 : 1800 }
-    };
-    let g = null;
-    let gj = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      gj = await g.json();
-      if (g.ok) break;
-      if (!(g.status === 429 || g.status === 500 || g.status === 503)) break;
-      await new Promise(r => setTimeout(r, 1200));
-    }
-    if (!g.ok) {
-      const busy = g.status === 429 || g.status === 503 || g.status === 500;
-      return res.status(502).json({
-        error: busy ? 'خدمة الأسئلة مشغولة دلوقتي — جرب تاني بعد دقيقة' : 'الموديل رفض الطلب',
-        detail: (gj && gj.error && gj.error.message || '').slice(0, 200)
-      });
-    }
-    const text = ((gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts) || [])
-      .map(p => p.text || '').join('').trim();
-
     if (mode === 'quiz') {
-      const mq = text.match(/\{[\s\S]*\}/);
-      let qz = null;
-      if (mq) { try { qz = JSON.parse(mq[0]); } catch (e) { qz = null; } }
-      if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) {
-        const g2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
-          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload)
-        });
-        const j2 = await g2.json();
-        const t2 = ((j2.candidates && j2.candidates[0] && j2.candidates[0].content && j2.candidates[0].content.parts) || []).map(p => p.text || '').join('').trim();
-        const m2 = t2.match(/\{[\s\S]*\}/);
-        if (m2) { try { qz = JSON.parse(m2[0]); } catch (e) { qz = null; } }
+      // الأسئلة الكتير بتتقسم دفعات (١٠ في الدفعة) وبتتولد مع بعض — عشان ٥٠ سؤال ميعملوش timeout
+      const batches = Math.max(1, Math.min(5, Math.ceil(wantCount / 10)));
+      const per = Math.ceil(wantCount / batches);
+      const runs = await Promise.all(Array.from({ length: batches }, (_, i) => genText({
+        contents: hist.concat([{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, per, general, i + 1, batches) }]) }]),
+        generationConfig: { temperature: 0.55 + i * 0.05, maxOutputTokens: 4096 }
+      }, key)));
+      let raw = [];
+      runs.forEach(r => { raw = raw.concat(parseQuestions(r.text)); });
+      if (!raw.length) {
+        const again = await genText({
+          contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, 'quiz', question, Math.min(wantCount, 10), general, 1, 1) }]) }],
+          generationConfig: { temperature: 0.5, maxOutputTokens: 4096 }
+        }, key);
+        raw = parseQuestions(again.text);
       }
-      if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
-      let picked = dedupeQuestions(qz.questions).map(sanitizeSingle).filter(Boolean);
-      const checked = await verifySingleAnswer(picked, key);
-      if (checked) {
-        const merged = checked.map((x, i) => sanitizeSingle(x) || picked[i]).filter(Boolean);
-        if (merged.length === picked.length) picked = dedupeQuestions(merged).map(sanitizeSingle).filter(Boolean);
+      if (!raw.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
+      let picked = dedupeQuestions(raw).map(sanitizeSingle).filter(Boolean);
+      if (picked.length && wantCount <= 20) {
+        const checked = await verifySingleAnswer(picked, key);
+        if (checked) {
+          const merged = checked.map((x, i) => sanitizeSingle(x) || picked[i]).filter(Boolean);
+          if (merged.length === picked.length) picked = dedupeQuestions(merged).map(sanitizeSingle).filter(Boolean);
+        }
       }
       const questions = picked.slice(0, wantCount).map(x => ({
         q: String(x.q).slice(0, 300),
@@ -426,8 +472,21 @@ module.exports = async (req, res) => {
         why: String(x.why || '').slice(0, 200)
       }));
       if (!questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
-      return res.status(200).json({ title: lesson.title, questions });
+      return res.status(200).json({ title: (lesson && lesson.title) || 'السبورة', asked: wantCount, questions });
     }
+
+    const gen = await genText({
+      contents: hist.concat([{ role: 'user', parts: good.concat([{ text: promptText }]) }]),
+      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: 1800 }
+    }, key);
+    if (!gen.ok) {
+      const busy = gen.status === 429 || gen.status === 503 || gen.status === 500;
+      return res.status(502).json({
+        error: busy ? 'خدمة الأسئلة مشغولة دلوقتي — جرب تاني بعد دقيقة' : 'الموديل رفض الطلب',
+        detail: (gen.raw && gen.raw.error && gen.raw.error.message || '').slice(0, 200)
+      });
+    }
+    const text = gen.text;
 
     if (mode === 'summary') {
       const m = text.match(/\{[\s\S]*\}/);
