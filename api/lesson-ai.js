@@ -231,8 +231,11 @@ function buildPrompt(lesson, mode, question, want) {
 مصدر إجابتك الوحيد هو صور السبورة دي.
 لو السؤال عن حاجة مش واضحة في السبورة، قول بصراحة إنها مش واضحة في سبورة الحصة دي واقترح عليه يفتح حصة تانية فيها الشرح.
 ممنوع تمامًا إنك تقول «مش قادر أقرا الصور» أو «مش شايف الصور» — الصور قدامك وانت بتقراها.
+لو الطالب طلب تلخيص/شرح الحصة أو سمّى حصة (زي «الحصة nn» أو «حصة قاعدة after») أو طلب من غير ما يحدد صورة، اكتب ردك صورة صورة بالترتيب: «صورة ١: ملخص قصير لمحتواها (القاعدة والأمثلة اللي فيها) في سطرين-تلاتة»، وهكذا لكل صورة مرفقة (الصورة الأولى المرفقة = صورة ١)، وبعدين سطر أخير «الملخص: ...» فيه ملخص عام قصير للحصة.
+ممنوع تفرّغ الصورة كلمة كلمة أو تنقل كل اللي مكتوب فيها — ملخص قصير لمحتواها بس.
+لو الطالب حدد صورة برقم أو وصف، رد على الصورة دي بس ومتتكلمش عن غيرها.
 ممنوع تمامًا إنك تحيل الطالب لأي حاجة برة السبورة: ممنوع «اسأل مستر طلعت» أو «مستر بتاعك» أو «راجع مذكرات المستر» أو «راجع الكتاب» أو أي مصدر خارجي — مفيش مذكرة، السبورة المرفوعة هي المرجع.
-الكلام بالعامية المصرية، مختصر ومفيد، ومن غير مقدمات. خلي الرد ٥ سطور كحد أقصى (نقط قصيرة لو محتاج).
+الكلام بالعامية المصرية، مختصر ومفيد، ومن غير مقدمات. خلي الرد ٥ سطور كحد أقصى (نقط قصيرة لو محتاج) — إلا لو بترد صورة صورة فسطرين لكل صورة كفاية.
 ممنوع أي رموز ماركداون (# أو ** أو --- أو |) — رد بنص عادي بس، والنقط بشرطة في أول السطر. لو صحّحت جملة إنجليزي اكتبها لوحدها في سطر.`;
 }
 
@@ -265,16 +268,11 @@ module.exports = async (req, res) => {
 
     let lesson = null;
     let images = [];
-    if (mode === 'quiz') {
+    if (mode === 'quiz' || lessonIds.length) {
       const all = await getAllLessons();
-      const picked = all.filter(l => lessonIds.indexOf(l.id) !== -1 && (l.images || []).length);
-      if (!picked.length) return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
-      lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
-      for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
-      images = images.slice(0, MAX_IMAGES);
-    } else if (lessonIds.length) {
-      const all = await getAllLessons();
-      const picked = all.filter(l => lessonIds.indexOf(l.id) !== -1 && (l.images || []).length);
+      const byId = {};
+      all.forEach(l => { if (l && l.id) byId[l.id] = l; });
+      const picked = lessonIds.map(id => byId[id]).filter(l => l && (l.images || []).length);
       if (!picked.length) return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
       lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
       for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
@@ -285,6 +283,11 @@ module.exports = async (req, res) => {
       images = (lesson.images || []).slice(0, MAX_IMAGES);
     }
     if (!images.length) return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
+    const wantImage = (typeof body.imageIndex === 'number' && body.imageIndex >= 0) ? Math.floor(body.imageIndex) : -1;
+    if (wantImage >= 0) {
+      if (wantImage >= images.length) return res.status(400).json({ error: 'الصورة رقم ' + (wantImage + 1) + ' مش موجودة في الحصة دي' });
+      images = [images[wantImage]];
+    }
 
     const parts = await Promise.all(images.map(fetchInline));
     const good = parts.filter(Boolean);
@@ -293,13 +296,16 @@ module.exports = async (req, res) => {
     if (!good.length) return res.status(502).json({ error: 'مقدرتش أحمّل صور الحصة' });
 
     let promptText = buildPrompt(lesson, mode, question, wantCount);
+    if (wantImage >= 0 && mode === 'qa') {
+      promptText = 'الصورة المرفقة دي هي صورة رقم ' + (wantImage + 1) + ' من صور السبورة بالترتيب. الطالب طلب الصورة دي بالذات — اشرح/لخص الصورة دي بس ومتتكلمش عن غيرها.\n' + promptText;
+    }
     if (userPart && mode === 'qa') {
       promptText = 'الطالب بعت صورة (آخر صورة في الرسالة). اقراها كويس ورد على سؤاله عنها: ' + (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي');
     }
 
     const payload = {
       contents: [{ role: 'user', parts: good.concat([{ text: promptText }]) }],
-      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: mode === 'quiz' ? 4096 : 1200 }
+      generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: mode === 'quiz' ? 4096 : 1800 }
     };
     const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
       method: 'POST',
