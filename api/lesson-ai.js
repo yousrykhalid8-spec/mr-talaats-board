@@ -50,6 +50,12 @@ async function fetchInline(url) {
   return { inline_data: { mime_type: mime.split(';')[0], data: buf.toString('base64') } };
 }
 
+function inlineFromDataUrl(u) {
+  const m = /^data:([^;]+);base64,(.+)$/.exec(u || '');
+  if (!m) return null;
+  return { inlineData: { mimeType: m[1], data: m[2] } };
+}
+
 function buildPrompt(lesson, mode, question) {
   if (mode === 'quiz') {
     return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${lesson.title}).
@@ -94,10 +100,11 @@ module.exports = async (req, res) => {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const lessonId = (body && body.lessonId) || '';
   const lessonIds = Array.isArray(body && body.lessonIds) ? body.lessonIds.slice(0, 4) : [];
+  const userImage = (body && typeof body.image === 'string' && body.image.indexOf('data:') === 0) ? body.image : '';
   const mode = (body && body.mode) === 'summary' ? 'summary' : ((body && body.mode) === 'quiz' ? 'quiz' : 'qa');
   const question = ((body && body.question) || '').toString().slice(0, 600);
   if (!lessonId && !lessonIds.length) return res.status(400).json({ error: 'lessonId مطلوب' });
-  if (mode === 'qa' && !question.trim()) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
+  if (mode === 'qa' && !question.trim() && !userImage) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
 
   try {
     if (mode === 'summary' && summaryCache.has(lessonId)) return res.status(200).json(summaryCache.get(lessonId));
@@ -120,10 +127,17 @@ module.exports = async (req, res) => {
 
     const parts = await Promise.all(images.map(fetchInline));
     const good = parts.filter(Boolean);
+    const userPart = userImage ? inlineFromDataUrl(userImage) : null;
+    if (userPart) good.push(userPart);
     if (!good.length) return res.status(502).json({ error: 'مقدرتش أحمّل صور الحصة' });
 
+    let promptText = buildPrompt(lesson, mode, question);
+    if (userPart && mode === 'qa') {
+      promptText = 'الطالب بعت صورة (آخر صورة في الرسالة). اقراها كويس ورد على سؤاله عنها: ' + (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي');
+    }
+
     const payload = {
-      contents: [{ role: 'user', parts: good.concat([{ text: buildPrompt(lesson, mode, question) }]) }],
+      contents: [{ role: 'user', parts: good.concat([{ text: promptText }]) }],
       generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: 1200 }
     };
     const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
