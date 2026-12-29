@@ -626,6 +626,7 @@ html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; backgr
 html:not(.dark) .ai-attach span { color: #3F5548; }
 .ai-attach-x { margin-right: auto; width: 24px; height: 24px; border-radius: 8px; border: 1px solid rgba(239,68,68,.4); color: #EF4444; font-size: 12px; }
 .ai-msg-img { max-width: 170px; border-radius: 10px; display: block; }
+.ai-badge svg { width: 14px; height: 14px; display: block; }
 
 </style>
 </head>
@@ -756,7 +757,7 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
         <section id="folderAi" class="hidden ai-card mb-4 sm:mb-6">
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2">
-                    <span class="ai-badge">AI</span>
+                    <span class="ai-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z"/></svg></span>
                     <p class="text-xs font-extrabold ai-title">مساعد مستر طلعت</p>
                 </div>
                 <button id="folderQuizBtn" type="button" class="ai-ghost">اعمل لي امتحان من حصص الفولدر</button>
@@ -824,10 +825,13 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
                 <div id="aiPanel" class="ai-card">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
-                            <span class="ai-badge">AI</span>
+                            <span class="ai-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z"/></svg></span>
                             <p class="text-xs font-extrabold ai-title">مساعد مستر طلعت</p>
                         </div>
-                        <button id="aiSummaryBtn" type="button" class="ai-ghost">ملخص الحصة: 5 نقط + 3 أسئلة</button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button id="aiLessonQuizBtn" type="button" class="ai-ghost">اعمل لي امتحان</button>
+                            <button id="aiSummaryBtn" type="button" class="ai-ghost">ملخص الحصة: 5 نقط + 3 أسئلة</button>
+                        </div>
                     </div>
                     <div id="aiChat" class="ai-chat"></div>
                     <div id="aiAttachPreview" class="hidden mt-2.5"></div>
@@ -2282,7 +2286,16 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحن|اختبر|اختبار|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل)/i.test(t);
         }
 
+        function aiLessonImages() {
+            const l = (typeof lessons !== 'undefined' && aiLessonId) ? lessons.find(function (x) { return x.id === aiLessonId; }) : null;
+            return (l && l.images) || [];
+        }
+
         async function aiQuizInChat() {
+            if (!aiLessonImages().length) {
+                aiAppend('bot', 'الحصة دي مفيهاش صور لسه — مستر طلعت لسه مارفعش صورها، فمش أقدر أعمل منها أسئلة. جرب حصة تانية أو اسألني عن اللي فيها.');
+                return;
+            }
             const bubble = aiAppend('bot', '<span class="ai-typing">بجهّز أسئلة على نمط امتحان الوزارة من صور الحصة...</span>');
             bubble.classList.add('ai-msg-quiz');
             try {
@@ -2479,6 +2492,12 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             try { folderPendingImage = await aiDownscale(f); folderShowAttach(); } catch (e) { folderAppend('bot', 'الصورة مش مقروءة، جرب صورة تانية.'); }
         });
         document.getElementById('aiAskBtn').addEventListener('click', aiAsk);
+        document.getElementById('aiLessonQuizBtn').addEventListener('click', async function () {
+            if (aiBusy) return;
+            aiBusy = true;
+            await aiQuizInChat();
+            aiBusy = false;
+        });
         document.getElementById('aiPhotoBtn').addEventListener('click', function () { document.getElementById('aiPhotoInput').click(); });
         document.getElementById('aiVoiceBtn').addEventListener('click', aiStartVoice);
         document.getElementById('aiPhotoInput').addEventListener('change', async function (ev) {
