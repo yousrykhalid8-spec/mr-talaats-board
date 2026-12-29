@@ -157,7 +157,7 @@
     <span class="qcount" id="qcount">السؤال ١ من ١٠</span>
     <span class="bar"><i id="progBar"></i></span>
   </div>
-  <button class="pill" id="gridToggle" type="button">☰ الأسئلة <span id="pillCount">٠/١٠</span></button>
+  <button class="pill" id="gridToggle" type="button">☰ الأسئلة <span id="pillCount">٠ من ١٠</span></button>
 </header>
 
 <div id="gridPanel" class="hidden">
@@ -449,7 +449,7 @@
     });
     var pct = state.qs.length ? Math.round((answered / state.qs.length) * 100) : 0;
     $('progBar').style.width = pct + '%';
-    $('pillCount').textContent = ar(answered) + '/' + ar(state.qs.length);
+    $('pillCount').textContent = ar(answered) + ' من ' + ar(state.qs.length);
   }
 
 
