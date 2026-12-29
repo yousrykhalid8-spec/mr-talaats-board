@@ -106,6 +106,7 @@
   .opt.wrong { border-color: rgba(248,113,113,.75); background: rgba(248,113,113,.14); }
   .opt.wrong .ltr { border-color: rgba(248,113,113,.8); color: #FECACA; }
   .opt.wrong .tick { display: grid; background: var(--red); color: #2A0808; }
+  .qimg { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; border: 1px solid var(--line); background: #0B1428; margin: 4px 0 14px; }
   .why { font-size: 12.5px; color: #D6E2F5; margin: 12px 0 0; line-height: 1.8; background: rgba(109,139,255,.10); border: 1px solid rgba(109,139,255,.25); border-radius: 12px; padding: 10px 12px; }
   .verdict { font-size: 12.5px; font-weight: 800; margin: 0 0 10px; }
   .verdict.ok { color: #6EE7B7; }
@@ -180,6 +181,8 @@
   var lessons = (params.get('lessons') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
   var title = params.get('title') || 'امتحان';
   var count = Math.max(3, Math.min(20, parseInt(params.get('n') || '10', 10) || 10));
+  var examId = params.get('exam') || '';
+  var DB = 'https://mr-talaat-default-rtdb.firebaseio.com';
 
   var $ = function (id) { return document.getElementById(id); };
   var state = { qs: [], picked: {}, graded: false, cur: 0 };
@@ -204,7 +207,35 @@
     $('actions').classList.add('hidden');
   }
 
-  if (!lessons.length) { showErr('مفيش حصص محددة للامتحان. ارجع للسبورة واختار حصة فيها صور.'); return; }
+  if (!lessons.length && !examId) { showErr('مفيش حصص محددة للامتحان. ارجع للسبورة واختار حصة فيها صور.'); return; }
+
+  function loadManualExam() {
+    $('examMeta').textContent = 'امتحان من السبورة';
+    fetch(DB + '/exams.json')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var list = Array.isArray(data) ? data.filter(Boolean) : Object.values(data || {}).filter(Boolean);
+        var ex = list.filter(function (x) { return x && x.id === examId; })[0];
+        if (!ex) throw new Error('الامتحان مش موجود — يمكن اتشال.');
+        var qs = (ex.questions || []).map(function (q) {
+          return {
+            q: q.text || q.q || '',
+            options: (q.options || []).slice(0, 4),
+            answer: Math.max(0, Math.min(3, Number(q.correct != null ? q.correct : q.answer) || 0)),
+            why: q.why || '',
+            image: q.image || ''
+          };
+        }).filter(function (q) { return q.q && q.options.length >= 2; });
+        if (!qs.length) throw new Error('الامتحان ده مفيهوش أسئلة.');
+        state.qs = qs;
+        $('examTitle').textContent = ex.title || 'امتحان';
+        $('examMeta').textContent = qs.length + ' سؤال — ' + (ex.title || 'من السبورة');
+        render();
+      })
+      .catch(function (e) { showErr(e.message || 'مش قادر أفتح الامتحان، جرب تاني'); });
+  }
+
+  if (examId) { loadManualExam(); return; }
 
   fetch('/api/lesson-ai', {
     method: 'POST',
@@ -276,6 +307,14 @@
       v.className = 'verdict ' + (ok ? 'ok' : 'no');
       v.textContent = ok ? '✔ إجابتك صح' : (typeof p0 === 'number' ? '✘ إجابتك غلط — الصح متعلّم بالأخضر' : '✘ ماجاوبتش — الصح متعلّم بالأخضر');
       card.appendChild(v);
+    }
+
+    if (q.image) {
+      var im = document.createElement('img');
+      im.className = 'qimg';
+      im.src = q.image;
+      im.alt = 'صورة السؤال';
+      card.appendChild(im);
     }
 
     var stem = document.createElement('p');
