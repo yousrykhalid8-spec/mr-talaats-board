@@ -326,7 +326,13 @@ module.exports = async (req, res) => {
       body: JSON.stringify(payload)
     });
     const gj = await g.json();
-    if (!g.ok) return res.status(502).json({ error: 'الموديل رفض الطلب', detail: (gj && gj.error && gj.error.message || '').slice(0, 200) });
+    if (!g.ok) {
+      const busy = g.status === 429 || g.status === 503 || g.status === 500;
+      return res.status(502).json({
+        error: busy ? 'خدمة الأسئلة مشغولة دلوقتي — جرب تاني بعد دقيقة' : 'الموديل رفض الطلب',
+        detail: (gj && gj.error && gj.error.message || '').slice(0, 200)
+      });
+    }
     const text = ((gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts) || [])
       .map(p => p.text || '').join('').trim();
 
