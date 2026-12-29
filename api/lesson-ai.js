@@ -132,6 +132,10 @@ function sanitizeSingle(q) {
   }
   const pre = String(q.q).toLowerCase().split(/\.{3,}|_{3,}|…/)[0] || '';
   const subjectAfterPrep = /\b(after|before)\s+(he|she|it|they|we|i|you)\s*$/.test(pre);
+  // أسئلة الروابط (after/before/while...) أكتر من رابط بينفع نحويًا -> خطر إجابة مزدوجة
+  const CONNECTORS = ['after', 'before', 'while', 'when', 'as', 'since', 'until', 'till', 'because', 'although', 'though', 'if', 'unless', 'so', 'but', 'and', 'or', 'whereas'];
+  const connCount = opts.filter(o => CONNECTORS.indexOf(String(o).trim().toLowerCase()) !== -1).length;
+  if (connCount >= 2) return null;
   const ansKind = formKind(opts[ans]);
   const ansVerb = verbId(String(opts[ans]).replace(/^(having|had|has|have|to)\s+/i, ''));
   for (let i = 0; i < opts.length; i++) {
@@ -206,6 +210,7 @@ function buildPrompt(lesson, mode, question, want) {
 - ممنوع خالص إن اختيارين يبقوا صح نحويًا في نفس الفراغ — الطالب بيتحسب غلط وهو صح. راجع كل سؤال قبل ما تكتبه: هل فيه اختيار تاني ينفع في الفراغ؟ لو أيوه غيّر الاختيار ده لخطأ حقيقي أو غيّر الجملة.
 - بالذات بعد After / Before: ممنوع تحط V-ing و having + PP من نفس الفعل في نفس السؤال (زي servicing و having serviced — الاتنين صح). اختار شكل واحد للصح والباقي أخطاء واضحة (serviced / have serviced / to service).
 - الاختيارات الغلط لازم تكون غلط أكيد في الفراغ ده، مش مجرد أقل شيوعًا.
+- ممنوع أسئلة «اختار الرابط» اللي اختياراتها أكتر من رابط (after/before/while/when/because/although...) لأن أكتر من رابط بينفع نحويًا في نفس الجملة. ركّز على صيغة الفعل (V-ing / having + PP / التصريف التالت / الفعل المناسب) بدل الروابط.
 - ممنوع أي سؤال عن حاجة مش موجودة في الصور، وممنوع العامية جوه السؤال نفسه.
 - الأسئلة تغطي القاعدة اللي على السبورة (جرامر/كلمات) زي ما هي مكتوبة.
 - نوّع صيغة الأسئلة: مش كله نفس الشكل — خلي فيه سؤال اختيار على قاعدة، سؤال إكمال جملة، سؤال تصحيح جملة غلط، وسؤال على كلمة/معنى من السبورة.
