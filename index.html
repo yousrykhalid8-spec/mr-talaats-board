@@ -2578,6 +2578,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
         function aiIntentOf(t) {
             const s = String(t || '');
             if (/(لخص|تلخيص|ملخص|summary|summarize)/i.test(s)) return 'summary';
+    if (/(ترجم|ترجمه|ترجمة|translate)/i.test(s)) return 'translate';
             if (/(صحّح|صحح|صححلي|راجع إجابتي|راجع اجابتي)/i.test(s)) return 'check';
             if (/(اشرح|اشرحلي|اشرحلى|فسر|وضح|explain|يعني ايه|ايه معنى)/i.test(s)) return 'explain';
             return '';
@@ -4694,6 +4695,19 @@ html:not(.dark) #ntcBar { color: #04170F; }
       .replace(/[^\w\u0600-\u06FF\s]/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  function pageIndex(t) {
+    var s = arNum(t);
+    var m = /(?:صفحه|صفحة|صوره|صورة|image|page|pic|photo)\s*(?:رقم\s*)?(\d{1,2})/.exec(s) || /(\d{1,2})\s*(?:صفحه|صفحة|صوره|صورة)/.exec(s);
+    if (m) { var n = parseInt(m[1], 10); if (n >= 1) return n; }
+    if (/الاولي|الاول|اولي/.test(s)) return 1;
+    if (/التانيه|التانية|الثانيه|الثانية|تاني/.test(s)) return 2;
+    if (/التالته|التالتة|الثالثه|الثالثة|تالت/.test(s)) return 3;
+    if (/الرابعه|الرابعة|رابع/.test(s)) return 4;
+    if (/الخامسه|الخامسة|خامس/.test(s)) return 5;
+    if (/السادسه|السادسة|سادس/.test(s)) return 6;
+    return 0;
+  }
+
   function resolveScope(text) {
     var t = normAr(text);
     var L = (window.MTBoard && window.MTBoard.lessons) || [];
@@ -4963,6 +4977,33 @@ html:not(.dark) #ntcBar { color: #04170F; }
     scrollEnd();
   }
 
+  /* ===== فتح صورة/صفحة من السبورة بالاسم ===== */
+  function showBoardImage(lesson, idx, askText) {
+    var url = ((lesson && lesson.images) || [])[idx - 1];
+    if (!url) return false;
+    var b = bubbleHTML('bot', '<img src="' + esc(url) + '" alt="صورة من السبورة" style="width:100%;border-radius:12px;display:block">' +
+      '<div style="font-size:11.5px;color:#93A6C2;margin-top:6px">صورة ' + toAr(idx) + ' من «' + esc(lesson.title || 'الحصة') + '»</div>');
+    if (cur) { cur.msgs.push({ r: 'bot', t: 'صورة ' + idx + ' من ' + (lesson.title || 'الحصة') + ': ' + url }); save(); }
+    var thinking = bubble('bot', 'بقرا الصورة...');
+    thinking.classList.add('fa-typing');
+    window.MTBoard.ask({
+      lessonId: lesson.id,
+      imageIndex: idx - 1,
+      question: askText || ('اشرح لي اللي في الصورة ' + idx + ' دي'),
+      intent: 'explain'
+    }).then(function (d) {
+      thinking.classList.remove('fa-typing');
+      thinking.innerHTML = window.MTBoard.fmt(d.answer || '');
+      if (cur) { cur.msgs.push({ r: 'bot', t: d.answer || '' }); save(); }
+      scrollEnd();
+    }).catch(function (e) {
+      thinking.classList.remove('fa-typing');
+      thinking.textContent = e.message || 'مقدرتش أقرا الصورة';
+      scrollEnd();
+    });
+    return true;
+  }
+
   /* ===== سؤال عادي (شرح / تلخيص / تصحيح) ===== */
   async function runAnswer(text, img, idsArg) {
     var thinking = bubble('bot', 'بيفكر...');
@@ -5010,6 +5051,11 @@ html:not(.dark) #ntcBar { color: #04170F; }
     var qn = quizWant(text);
     if (qn === -1) { askCount(); return; }
     var sc = resolveScope(text);
+    var pi = pageIndex(text);
+    if (sc && sc.ids && sc.ids.length === 1 && pi) {
+      var _l = (window.MTBoard.lessons || []).filter(function (x) { return x.id === sc.ids[0]; })[0];
+      if (_l && (_l.images || []).length >= pi && showBoardImage(_l, pi, text)) return;
+    }
     if (qn > 0) { runQuiz(qn, img, text, { ids: sc && sc.ids, src: sc && sc.label }); return; }
     if (SHORT_RE.test(text) && lastBotText()) { runShorten(lastBotText()); return; }
     if (!img && /(صحّح|صحح|صححلي|راجع إجابتي|راجع اجابتي)/.test(text)) {
