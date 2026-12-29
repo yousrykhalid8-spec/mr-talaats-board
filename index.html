@@ -1937,6 +1937,8 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
         async function folderQuizStart() {
             const btn = document.getElementById('folderQuizBtn');
             const ids = folderLessonIds();
+            const _f = (typeof folders !== 'undefined') ? folders.find(function (x) { return x.id === activeFolderId; }) : null;
+            if (ids.length) { openExamPage(ids, (_f && _f.name) || 'امتحان الفولدر'); return; }
             if (!ids.length) { folderAppend('bot', 'الفولدر ده لسه مفيهوش حصص فيها صور.'); return; }
             if (btn) btn.disabled = true;
             const bubble = folderAppend('bot', '<span class="ai-typing">بجهّز أسئلة على نمط امتحان الوزارة من صور السبورة...</span>');
@@ -2286,6 +2288,12 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحن|اختبر|اختبار|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل)/i.test(t);
         }
 
+        function openExamPage(ids, title) {
+            const t = String(title || 'امتحان').replace(/\s+/g, ' ').trim() || 'امتحان';
+            const url = 'exam.html?lessons=' + encodeURIComponent(ids.join(',')) + '&title=' + encodeURIComponent(t) + '&n=20';
+            window.open(url, '_blank', 'noopener');
+        }
+
         function aiLessonImages() {
             const l = (typeof lessons !== 'undefined' && aiLessonId) ? lessons.find(function (x) { return x.id === aiLessonId; }) : null;
             return (l && l.images) || [];
@@ -2296,6 +2304,8 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
                 aiAppend('bot', 'الحصة دي مفيهاش صور لسه — مستر طلعت لسه مارفعش صورها، فمش أقدر أعمل منها أسئلة. جرب حصة تانية أو اسألني عن اللي فيها.');
                 return;
             }
+            openExamPage([aiLessonId], (document.getElementById('galleryTitle') || {}).textContent || 'امتحان');
+            return;
             const bubble = aiAppend('bot', '<span class="ai-typing">بجهّز أسئلة على نمط امتحان الوزارة من صور الحصة...</span>');
             bubble.classList.add('ai-msg-quiz');
             try {
