@@ -205,6 +205,16 @@
     $('err').classList.remove('hidden');
     $('err').textContent = msg;
     $('actions').classList.add('hidden');
+    if (!$('retryBtn')) {
+      var b = document.createElement('button');
+      b.id = 'retryBtn';
+      b.type = 'button';
+      b.textContent = 'جرب تاني';
+      b.style.cssText = 'margin-top:16px;border:0;border-radius:14px;padding:13px 26px;font-size:14px;font-weight:800;font-family:inherit;color:#1A1400;background:linear-gradient(135deg,#FFC53D,#FFE08A);cursor:pointer';
+      b.addEventListener('click', function () { location.reload(); });
+      $('err').appendChild(document.createElement('br'));
+      $('err').appendChild(b);
+    }
   }
 
   if (!lessons.length && !examId) { showErr('مفيش حصص محددة للامتحان. ارجع للسبورة واختار حصة فيها صور.'); return; }
