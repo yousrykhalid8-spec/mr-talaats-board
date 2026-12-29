@@ -409,6 +409,8 @@
     $('gridToggle').classList.add('hidden');
     $('gridPanel').classList.add('hidden');
     $('qcard').classList.add('hidden');
+    $('qcount').textContent = 'خلصت الامتحان ✅';
+    $('progBar').style.width = '100%';
     var pct = Math.round((right / state.qs.length) * 100);
     var msg = right === state.qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط تحت.' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
     var res = $('result');
