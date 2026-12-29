@@ -261,6 +261,7 @@ const SHORTEN_PROMPT = `الشرح اللي تحت ده انت لسه كاتبه
 const INTENT_RULES = {
   summary: '\nمهم: الطالب طلب تلخيص (لخصلي/ملخص) مش شرح. رد بالعربي وبالشكل ده بالحرف ومن غير أي زيادة:\nسطر القاعدة: القاعدة في سطر واحد قصير بالعربي.\nمثال: جملة إنجليزي واحدة قصيرة.\nالترجمة: ترجمة المثال بالعربي.\n(ولو فيه أكتر من قاعدة في المحتوى، كرر التلات سطور دي لكل قاعدة، وبس.) ممنوع تشرح كتير، وممنوع تحط أكتر من مثال واحد للقاعدة، وممنوع أي مقدمة أو خاتمة.',
   explain: '\nمهم: الطالب طلب شرح (اشرحلي) — اشرح بالتفصيل ومنظم: القاعدة بالعربي في أول سطرين، وبعدين ٤-٦ أمثلة إنجليزي كل واحد في سطر لوحده وتحته ترجمته بالعربي، وبعدين سطر «الغلط الشائع» لو فيه، وبعدين سطر «خلاصة» قصير. متكتبش أي مقدمة، وابدأ على طول بالقاعدة.',
+  translate: '\nمهم: الطالب عايز ترجمة. ترجم النص اللي طلبه للعربي (أو للإنجليزي لو النص عربي)، سطر بسطر، من غير شرح زيادة. لو النص من صورة اقراه منها الأول.',
   check: '\nمهم: الطالب عايز تصحيح إجابته. ابدأ بكلمة واحدة: صح أو غلط، وبعدين الإجابة الصح، وبعدين سطر واحد بس يقول ليه.'
 };
 
@@ -369,7 +370,7 @@ module.exports = async (req, res) => {
   const mode = (body && body.mode) === 'summary' ? 'summary'
     : ((body && body.mode) === 'quiz' ? 'quiz'
     : ((body && body.mode) === 'shorten' ? 'shorten' : 'qa'));
-  const intent = (body && ['summary', 'explain', 'check'].indexOf(body.intent) !== -1) ? body.intent : '';
+  const intent = (body && ['summary', 'explain', 'check', 'translate'].indexOf(body.intent) !== -1) ? body.intent : '';
   const sourceLabel = String((body && body.sourceLabel) || '').slice(0, 80);
   const avoid = Array.isArray(body && body.avoid) ? body.avoid.slice(-40).map(x => String(x || '').slice(0, 160)).filter(Boolean) : [];
   const question = ((body && body.question) || '').toString().slice(0, 600);
