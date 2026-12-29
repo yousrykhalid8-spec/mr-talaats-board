@@ -583,6 +583,12 @@ html.dark .ai-top-badge { color: #C9B6FF; background: rgba(139,70,255,.18); bord
 html:not(.dark) .ai-msg-bot { color: #0B1A13; background: #fff; border-color: rgba(0,150,90,.22); }
 html:not(.dark) .ai-msg-me { color: #04170E; }
 
+@media (max-width: 430px) {
+  #galleryImagesGrid > div > div:last-child { flex-wrap: wrap !important; padding: 6px !important; gap: 5px !important; }
+  #galleryImagesGrid > div > div:last-child button { font-size: 10px !important; padding: 5px 5px !important; min-height: 30px; flex: 1 1 46%; }
+  #galleryImagesGrid > div > div:last-child button svg { width: 13px !important; height: 13px !important; }
+}
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
