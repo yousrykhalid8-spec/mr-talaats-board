@@ -447,6 +447,14 @@ html:not(.dark) #lessonGalleryModal h3, html:not(.dark) #adminPanelModal h3 { co
 html:not(.dark) #lessonGalleryModal p, html:not(.dark) #adminPanelModal p { color: #33544A !important; }
 html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .glass { box-shadow: 0 24px 60px -30px rgba(11,26,19,.35); }
 
+/* settings: admin tab strip fits on small phones */
+#adminPanelModal .admin-tab { transition: color .2s ease, border-color .2s ease; }
+@media (max-width: 430px) {
+  #adminPanelModal .admin-tab { padding: 8px 9px !important; font-size: 11px !important; }
+  #adminPanelModal .no-scrollbar { padding-left: 10px !important; padding-right: 10px !important; gap: 4px !important; }
+  #adminPanelModal > div { max-height: 96vh !important; }
+}
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
