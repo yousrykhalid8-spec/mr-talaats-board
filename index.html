@@ -3284,7 +3284,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                     </select>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input type="text" placeholder="التصنيف (اختياري) — مثال: after + V-ing" class="eq-cat px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
+                    <input type="text" placeholder="التصنيف (اختياري) — Grammar / Vocabulary / Skills" class="eq-cat px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
                     <input type="text" placeholder="شرح الإجابة الصح (اختياري)" class="eq-why px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -3938,5 +3938,226 @@ window.downloadLessonImages = async function (lessonId) {
 };
 
     </script>
+
+<style>
+/* ===== المساعد العايم ===== */
+#faBtn { position: fixed; left: 14px; bottom: 84px; z-index: 45; width: 56px; height: 56px; border-radius: 50%; border: 0;
+  background: linear-gradient(135deg, #FFC53D, #FFE08A); color: #1A1400; font-size: 24px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 12px 26px -8px rgba(255,197,61,.7), 0 2px 6px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
+#faBtn:active { transform: scale(.96); }
+#faWrap { position: fixed; inset: 0; z-index: 65; background: rgba(3,6,12,.55); backdrop-filter: blur(2px); display: flex; align-items: flex-end; }
+#faPanel { width: 100%; max-height: 78vh; background: #0B1526; border-top: 1px solid rgba(255,197,61,.4);
+  border-top-left-radius: 22px; border-top-right-radius: 22px; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 -20px 50px -20px rgba(0,0,0,.9); }
+#faHead { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid rgba(255,197,61,.16); }
+.fa-av { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#FFC53D,#FFE08A); color: #1A1400;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex: 0 0 auto; }
+.fa-ht { display: flex; flex-direction: column; line-height: 1.4; }
+.fa-ht b { font-size: 13px; color: #EAF0FA; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; }
+.fa-ht span { font-size: 10.5px; color: #93A6C2; }
+#faClose { margin-inline-start: auto; width: 32px; height: 32px; border-radius: 10px; border: 1px solid #33456A; background: #1B2A45;
+  color: #EAF0FA; font-size: 14px; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
+#faMsgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.fa-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 12.5px; line-height: 1.85; }
+.fa-me { align-self: flex-start; background: rgba(255,197,61,.16); border: 1px solid rgba(255,197,61,.35); color: #FFF3D6; }
+.fa-bot { align-self: flex-end; background: #12203A; border: 1px solid #22314E; color: #DCE6F5; }
+.fa-bot.fa-typing { color: #93A6C2; font-style: italic; }
+#faChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+.fa-chip { border: 1px solid rgba(255,197,61,.4); background: rgba(255,197,61,.10); color: #FFD98A; border-radius: 999px;
+  padding: 7px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; }
+#faTabs { display: flex; gap: 8px; padding: 8px 10px 10px; border-top: 1px solid rgba(255,197,61,.16); }
+#faTabs button { flex: 1; border: 0; background: transparent; color: #93A6C2; font-size: 11.5px; font-weight: 800; padding: 8px; border-radius: 10px; cursor: pointer; font-family: inherit; }
+#faTabs button.on { color: #FFC53D; background: rgba(255,197,61,.12); }
+.fa-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 4px; border-bottom: 1px solid rgba(255,255,255,.07); cursor: pointer; }
+.fa-hrow b { font-size: 12.5px; color: #EAF0FA; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fa-hrow span { font-size: 10.5px; color: #93A6C2; flex: 0 0 auto; }
+</style>
+
+<button id="faBtn" type="button" aria-label="مساعد مستر طلعت" title="مساعد مستر طلعت">✦</button>
+<div id="faWrap" style="display:none">
+  <div id="faPanel">
+    <div id="faHead">
+      <div class="fa-av">MT</div>
+      <div class="fa-ht"><b>مساعد مستر طلعت</b><span id="faSub">اسألني في أي حاجة في السبورة</span></div>
+      <button id="faClose" type="button" aria-label="اقفل">✕</button>
+    </div>
+    <div id="faMsgs"></div>
+    <div id="faChips"></div>
+    <div class="composer" style="margin:0 12px 10px;border-radius:14px">
+      <input id="faInput" type="text" placeholder="اكتب سؤالك...">
+      <button id="faSend" type="button" class="ai-send">ابعت</button>
+    </div>
+    <div id="faTabs">
+      <button id="faTabChat" class="on" type="button">محادثة</button>
+      <button id="faTabHist" type="button">السجل</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'mt_fa_convos';
+  var convos = [];
+  try { convos = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { convos = []; }
+  var cur = null;
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(convos.slice(0, 30))); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function rel(ts) {
+    var d = Math.floor((Date.now() - ts) / 86400000);
+    if (d <= 0) return 'اليوم';
+    if (d === 1) return 'أمس';
+    if (d < 7) return 'منذ ' + d + ' أيام';
+    if (d < 30) return 'منذ ' + Math.floor(d / 7) + ' أسابيع';
+    return 'الشهر الماضي';
+  }
+
+  function ids() {
+    try {
+      if (typeof activeFolderId !== 'undefined' && activeFolderId && typeof folderLessonIds === 'function') {
+        var f = folderLessonIds();
+        if (f && f.length) return f;
+      }
+      if (typeof aiLessonId !== 'undefined' && aiLessonId) return [aiLessonId];
+      if (typeof lessons !== 'undefined' && lessons) {
+        return lessons.filter(function (l) { return (l.images || []).length; }).slice(0, 2).map(function (l) { return l.id; });
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function newConvo() {
+    cur = { id: 'c_' + Date.now(), ts: Date.now(), title: '', msgs: [] };
+    convos.unshift(cur);
+    save();
+  }
+
+  function bubble(role, text) {
+    var b = el('div', 'fa-msg ' + (role === 'me' ? 'fa-me' : 'fa-bot'));
+    b.textContent = text;
+    $('faMsgs').appendChild(b);
+    $('faMsgs').scrollTop = $('faMsgs').scrollHeight;
+    return b;
+  }
+
+  function chips(items) {
+    var box = $('faChips');
+    box.innerHTML = '';
+    items.forEach(function (it) {
+      var b = el('button', 'fa-chip', it);
+      b.type = 'button';
+      b.addEventListener('click', function () { ask(it); });
+      box.appendChild(b);
+    });
+  }
+
+  function historyList() {
+    var h = [];
+    var msgs = cur ? cur.msgs : [];
+    for (var i = 0; i < msgs.length - 1; i++) {
+      if (msgs[i].r === 'me' && msgs[i + 1].r === 'bot') { h.push({ q: msgs[i].t, a: msgs[i + 1].t }); i++; }
+    }
+    return h.slice(-3);
+  }
+
+  async function ask(text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    if (!cur) newConvo();
+    if (!cur.title) { cur.title = text.slice(0, 40); save(); }
+    cur.msgs.push({ r: 'me', t: text });
+    bubble('me', text);
+    $('faInput').value = '';
+    $('faChips').innerHTML = '';
+    var thinking = bubble('bot', 'بيفكر...');
+    thinking.classList.add('fa-typing');
+    var use = ids();
+    if (!use.length) {
+      thinking.textContent = 'لسه مفيش حصص فيها صور على السبورة — أول ما المستر يرفع حصة اسألني عنها.';
+      thinking.classList.remove('fa-typing');
+      return;
+    }
+    try {
+      if (typeof aiWantsQuiz === 'function' && aiWantsQuiz(text)) {
+        thinking.classList.remove('fa-typing');
+        thinking.textContent = 'عايز كام سؤال؟';
+        var row = el('div', '');
+        row.style.cssText = 'display:flex;gap:6px;margin-top:8px;flex-wrap:wrap';
+        [5, 10, 20].forEach(function (n) {
+          var b = el('button', 'fa-chip', n + ' أسئلة');
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            if (typeof openExamPage === 'function') openExamPage(use, 'امتحان', n);
+          });
+          row.appendChild(b);
+        });
+        thinking.appendChild(row);
+        cur.msgs.push({ r: 'bot', t: 'عايز كام سؤال؟' });
+        save();
+        return;
+      }
+      var data = await aiPost({ lessonIds: use, question: text, history: historyList() });
+      thinking.classList.remove('fa-typing');
+      thinking.innerHTML = aiFormat(data.answer || 'مفيش إجابة، جرب تسأل بطريقة تانية.');
+      cur.msgs.push({ r: 'bot', t: data.answer || '' });
+      save();
+    } catch (e) {
+      thinking.classList.remove('fa-typing');
+      thinking.textContent = e.message || 'حصلت مشكلة، جرب تاني.';
+    }
+    $('faMsgs').scrollTop = $('faMsgs').scrollHeight;
+  }
+
+  function renderChat() {
+    $('faMsgs').innerHTML = '';
+    if (!cur || !cur.msgs.length) {
+      bubble('bot', 'أهلاً بيك 👋 أنا مساعد مستر طلعت. اسألني عن أي حاجة في السبورة، أو اطلب امتحان، أو ابعت إجابتك وأنا أصححهالك.');
+      chips(['امتحان من الفولدر', 'اشرح الحصة', 'صحّح إجابتي']);
+      return;
+    }
+    cur.msgs.forEach(function (m) { bubble(m.r, m.t); });
+    if (cur.msgs.length < 2) chips(['اشرح الحصة', 'صحّح إجابتي']);
+  }
+
+  function renderHist() {
+    $('faMsgs').innerHTML = '';
+    if (!convos.length) { bubble('bot', 'مفيش محادثات قديمة لسه.'); return; }
+    convos.slice(0, 20).forEach(function (c) {
+      var row = el('div', 'fa-hrow');
+      var b = el('b', '', c.title || 'محادثة');
+      var sp = el('span', '', rel(c.ts));
+      row.appendChild(b); row.appendChild(sp);
+      row.addEventListener('click', function () {
+        cur = c;
+        $('faTabChat').classList.add('on'); $('faTabHist').classList.remove('on');
+        renderChat();
+      });
+      $('faMsgs').appendChild(row);
+    });
+  }
+
+  function openPanel() {
+    if (!cur) newConvo();
+    $('faWrap').style.display = 'flex';
+    renderChat();
+  }
+
+  $('faBtn').addEventListener('click', openPanel);
+  $('faClose').addEventListener('click', function () { $('faWrap').style.display = 'none'; });
+  $('faWrap').addEventListener('click', function (e) { if (e.target === $('faWrap')) $('faWrap').style.display = 'none'; });
+  $('faSend').addEventListener('click', function () { ask($('faInput').value); });
+  $('faInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ask($('faInput').value); } });
+  $('faTabChat').addEventListener('click', function () {
+    $('faTabChat').classList.add('on'); $('faTabHist').classList.remove('on');
+    if (!cur) newConvo();
+    renderChat();
+  });
+  $('faTabHist').addEventListener('click', function () {
+    $('faTabHist').classList.add('on'); $('faTabChat').classList.remove('on');
+    renderHist();
+  });
+})();
+</script>
 </body>
 </html>
