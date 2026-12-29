@@ -4046,6 +4046,8 @@ window.MTBoard = {
 .fa-q-a { font-size: 11.5px; color: #FFD98A; }
 .fa-q-w { font-size: 11px; color: #93A6C2; margin-top: 2px; }
 .fa-quiz-actions { display: flex; gap: 6px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.08); }
+.fa-quiz-sub { font-size: 10.5px; color: #93A6C2; line-height: 1.6; }
+.fa-q-src { font-size: 10px; color: #7E90AC; margin-top: 2px; }
 .fa-chip-solid { background: rgba(255,197,61,.9); color: #1A1400; border-color: transparent; }
 .fa-chip-solid:disabled { opacity: .7; }
 #faChips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
@@ -4302,7 +4304,30 @@ window.MTBoard = {
     scrollEnd();
   }
 
-  /* ===== توليد الأسئلة في الشات ===== */
+  /* ===== توليد الأسئلة + امتحان حقيقي في السبورة ===== */
+  var MAX_Q = 300;
+
+  function lessonTitles(list) {
+    try {
+      var L = window.MTBoard.lessons || [];
+      var names = (list || []).map(function (id) {
+        var l = L.filter(function (x) { return x.id === id; })[0];
+        return l ? (l.title || '') : '';
+      }).filter(Boolean);
+      return names.join(' / ');
+    } catch (e) { return ''; }
+  }
+
+  function topicOf(t) {
+    var s = arNum(String(t || ''));
+    s = s.replace(/\d{1,3}/g, ' ');
+    s = s.replace(/(اعمل|اعملي|اعملى|اعمللي|اعمللى|هات|هاتلي|هاتلى|طلع|طلعلي|عايز|عاوز|عايزة|ممكن|جهز|جهّز|generate|تاني|تانى|من فضلك|لو سمحت|جديد|جديدة)/gi, ' ');
+    s = s.replace(/(سؤال|سئال|سوال|أسئلة|اسئلة|اسئله|أسئله|امتحان|امتحانات|كويز|quiz|questions|بنك)/gi, ' ');
+    s = s.replace(/(على|علي|عن|بخصوص|حول|في|من)/g, ' ');
+    s = s.replace(/[؟?!.,،]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.slice(0, 200);
+  }
+
   function quizPlain(qs) {
     var L = ['a', 'b', 'c', 'd'];
     return qs.map(function (q, i) {
@@ -4330,86 +4355,157 @@ window.MTBoard = {
     ans.innerHTML = 'الإجابة: <b>' + L[q.answer] + ') ' + esc((q.options || [])[q.answer] || '') + '</b>';
     d.appendChild(ans);
     if (q.why) { var w = el('div', 'fa-q-w'); w.textContent = 'ليه: ' + q.why; d.appendChild(w); }
+    if (q.src) { var sr = el('div', 'fa-q-src'); sr.textContent = 'من: ' + q.src; d.appendChild(sr); }
     return d;
+  }
+
+  function openExamUrl(url) {
+    var w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (w) { try { w.opener = null; } catch (e) {} return; }
+    window.location.href = url;
   }
 
   function renderQuiz(qs, meta) {
     var card = el('div', 'fa-quiz');
     var head = el('div', 'fa-quiz-h');
-    head.innerHTML = '<b>' + qs.length + ' سؤال</b><span>' + esc((meta && meta.title) || 'السبورة') + '</span>';
+    head.innerHTML = '<b>' + qs.length + ' سؤال جاهز</b><span>' + esc((meta && meta.title) || '') + '</span>';
     card.appendChild(head);
-    var body = el('div', 'fa-quiz-body');
-    qs.forEach(function (q, i) { body.appendChild(quizItem(q, i)); });
-    card.appendChild(body);
+    var sub = el('div', 'fa-quiz-sub');
+    sub.textContent = 'المصدر: ' + ((meta && meta.source) || 'السبورة') + ' · ' + ((meta && meta.saved) ? 'محفوظ في بنك الامتحانات' : 'امتحان جاهز تبدأه دلوقتي');
+    card.appendChild(sub);
     var bar = el('div', 'fa-quiz-actions');
-    var add = el('button', 'fa-chip fa-chip-solid', 'أضف للبنك');
-    add.type = 'button';
-    add.addEventListener('click', function () { addToBank(qs, (meta && meta.title) || '', add); });
-    bar.appendChild(add);
-    var again = el('button', 'fa-chip', 'أعد التوليد');
-    again.type = 'button';
-    again.addEventListener('click', function () { ask('اعملي ' + qs.length + ' سؤال تاني'); });
-    bar.appendChild(again);
+    var start = el('button', 'fa-chip fa-chip-solid', 'ابدأ الامتحان');
+    start.type = 'button';
+    start.addEventListener('click', function () { openExamUrl((meta && meta.url) || 'exam.html'); });
+    bar.appendChild(start);
+    var list = el('div', 'fa-quiz-body');
+    list.style.display = 'none';
+    qs.forEach(function (q, i) { list.appendChild(quizItem(q, i)); });
+    var toggle = el('button', 'fa-chip', 'اعرض الأسئلة');
+    toggle.type = 'button';
+    toggle.addEventListener('click', function () {
+      var hid = list.style.display === 'none';
+      list.style.display = hid ? 'flex' : 'none';
+      toggle.textContent = hid ? 'اقفل الأسئلة' : 'اعرض الأسئلة';
+    });
+    bar.appendChild(toggle);
+    if (meta && meta.canBank) {
+      var add = el('button', 'fa-chip', 'أضف للبنك');
+      add.type = 'button';
+      add.addEventListener('click', function () { addToBank(qs, meta, add); });
+      bar.appendChild(add);
+    }
     card.appendChild(bar);
+    card.appendChild(list);
     $('faMsgs').appendChild(card);
     scrollEnd();
     return card;
   }
 
-  function addToBank(qs, title, btn) {
-    var B = window.MTBoard || {};
-    if (!B.canWrite || !B.canWrite()) {
-      botNote('عشان أحفظها في البنك لازم أكون داخل بحساب المستر: ادخل بالكود من لوحة الإدارة، وبعدها اضغط «أضف للبنك» تاني وأنا أحفظها على طول.');
-      return;
-    }
-    var exam = {
+  function examFrom(qs, title, src) {
+    return {
       id: 'ex_' + Date.now(),
       folderId: '',
-      title: (title ? 'أسئلة — ' + title : 'أسئلة من المساعد'),
-      duration: Math.max(5, qs.length),
+      title: title,
+      duration: Math.max(5, Math.round(qs.length * 0.7)),
       passScore: 50,
-      notes: 'أسئلة اتولدت من مساعد السبورة',
+      notes: 'اتولدت من مساعد السبورة' + (src ? ' — ' + src : ''),
       attachmentUrl: '',
       questions: qs.map(function (q) {
         return { text: q.q, options: (q.options || []).slice(0, 4), correct: Number(q.answer) || 0, why: q.why || '' };
       })
     };
+  }
+
+  async function saveExam(qs, title, src) {
+    try {
+      var exam = examFrom(qs, title, src);
+      await window.MTBoard.addExam(exam);
+      return exam.id;
+    } catch (e) { return ''; }
+  }
+
+  function addToBank(qs, meta, btn) {
     btn.disabled = true;
     btn.textContent = 'بحفظ...';
-    B.addExam(exam).then(function () {
+    saveExam(qs, (meta && meta.title) || 'امتحان من المساعد', (meta && meta.source) || '').then(function (id) {
+      if (!id) {
+        btn.disabled = false;
+        btn.textContent = 'أضف للبنك';
+        botNote('مقدرتش أحفظها في البنك، جرب تاني.');
+        return;
+      }
       btn.textContent = 'اتضافت ✓';
-      botNote('اتضافت في البنك: «' + exam.title + '» — ' + qs.length + ' سؤال. هتلاقيها في تبويب الامتحانات.');
-    }).catch(function (e) {
-      btn.disabled = false;
-      btn.textContent = 'أضف للبنك';
-      botNote('مقدرتش أحفظها: ' + ((e && e.message) || 'مشكلة في الاتصال') + '. جرب تاني.');
+      if (meta) { meta.saved = true; meta.url = 'exam.html?exam=' + id; }
+      botNote('اتضافت في بنك الامتحانات — هتلاقيها في تبويب الامتحانات، وزر «ابدأ الامتحان» بقى يفتحها من البنك.');
     });
   }
 
-  async function runQuiz(n, img) {
+  async function runQuiz(n, img, text) {
     var use = await ids();
-    if (!use.length && !img) {
-      botNote('محتاج محتوى أعمل منه الأسئلة: دوس على زرار الصورة تحت وابعت صورة السبورة، وأنا أعملك ' + n + ' سؤال عليها على طول.');
+    var topic = topicOf(text);
+    var src = topic || lessonTitles(use);
+    if (!use.length && !img && !topic) {
+      botNote('محتاج حاجة أعمل منها الأسئلة: اكتب النقطة (مثال «اعملي ٥٠ سؤال على after + having») أو ابعت صورة السبورة من زرار الصورة.');
       return;
     }
-    var t = bubble('bot', 'بجهّز ' + n + ' سؤال...');
-    t.classList.add('fa-typing');
+    var want = Math.max(3, Math.min(MAX_Q, n));
+    var prog = bubble('bot', 'بجهّز ' + want + ' سؤال...');
+    prog.classList.add('fa-typing');
+    var got = [], seen = {}, rounds = 0, ROUND = 50;
     try {
-      var data = await window.MTBoard.ask({ lessonIds: use, mode: 'quiz', count: n, question: 'أسئلة على السبورة', image: img || undefined });
-      var qs = (data && data.questions) || [];
-      if (!qs.length) throw new Error('مقدرتش أطلع أسئلة، جرب تاني.');
-      var title = data.title || 'السبورة';
-      t.remove();
-      renderQuiz(qs, { title: title });
-      if (cur) { cur.msgs.push({ r: 'bot', t: quizPlain(qs), quiz: qs, qtitle: title }); save(); }
-      if (qs.length < n) {
-        botNote('طلعت ' + qs.length + ' سؤال من المحتوى اللي قدامي — مش ' + n + '، لأن مفيش تنويع كفاية من غير تكرار. لو عايز أكتر ارفع صور تانية من السبورة.');
+      while (got.length < want && rounds < 6) {
+        var need = Math.min(ROUND, want - got.length);
+        rounds++;
+        if (got.length) prog.textContent = 'جهزت ' + got.length + ' من ' + want + '...';
+        var data = await window.MTBoard.ask({
+          lessonIds: use,
+          mode: 'quiz',
+          count: need,
+          question: topic || 'أسئلة على السبورة',
+          image: (rounds === 1 && img) ? img : undefined,
+          sourceLabel: src || ''
+        });
+        var batch = (data && data.questions) || [];
+        var fresh = 0;
+        batch.forEach(function (q) {
+          var k = String(q.q || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!k || seen[k]) return;
+          seen[k] = 1; got.push(q); fresh++;
+        });
+        if (!fresh || batch.length < need) break;
       }
+      prog.remove();
+      if (!got.length) throw new Error('مقدرتش أطلع أسئلة، جرب تاني.');
+      var title = 'امتحان على ' + (topic || src || 'السبورة');
+      var genId = 'g' + Date.now();
+      var exam = examFrom(got, title, src || 'السبورة');
+      try { localStorage.setItem('mt_gen_' + genId, JSON.stringify(exam)); } catch (e) {}
+      var canWrite = !!(window.MTBoard && window.MTBoard.canWrite && window.MTBoard.canWrite());
+      var meta = {
+        title: title,
+        source: src || 'السبورة',
+        url: 'exam.html?gen=' + genId,
+        saved: false,
+        canBank: false
+      };
+      if (canWrite) {
+        var savedId = await saveExam(got, title, src || 'السبورة');
+        if (savedId) { meta.url = 'exam.html?exam=' + savedId; meta.saved = true; }
+        else meta.canBank = true;
+      }
+      renderQuiz(got, meta);
+      if (cur) {
+        cur.msgs.push({ r: 'bot', t: quizPlain(got), quiz: got, qtitle: title, qsource: meta.source, qurl: meta.url, qsaved: meta.saved });
+        save();
+      }
+      if (got.length < n) botNote('طلعت ' + got.length + ' سؤال — مش ' + n + '، لأن مفيش تنويع جديد من غير تكرار. لو عايز أكتر قولي «كمّل» أو ابعت صور زيادة من السبورة.');
       scrollEnd();
     } catch (e) {
-      t.classList.remove('fa-typing');
-      t.textContent = e.message || 'حصلت مشكلة، جرب تاني.';
-      if (cur) { cur.msgs.push({ r: 'bot', t: t.textContent }); save(); }
+      prog.classList.remove('fa-typing');
+      prog.textContent = e.message || 'حصلت مشكلة، جرب تاني.';
+      if (cur) { cur.msgs.push({ r: 'bot', t: prog.textContent }); save(); }
       scrollEnd();
     }
   }
@@ -4482,7 +4578,7 @@ window.MTBoard = {
 
     var qn = quizWant(text);
     if (qn === -1) { askCount(); return; }
-    if (qn > 0) { runQuiz(qn, img); return; }
+    if (qn > 0) { runQuiz(qn, img, text); return; }
     if (SHORT_RE.test(text) && lastBotText()) { runShorten(lastBotText()); return; }
     if (!img && /(صحّح|صحح|صححلي|راجع إجابتي|راجع اجابتي)/.test(text)) {
       botNote('ابعت صورة حلك (زرار الكاميرا أو الصورة تحت) أو اكتب إجابتك هنا، وأنا أصححها وأقولك الصح وليه.');
@@ -4499,7 +4595,7 @@ window.MTBoard = {
       return;
     }
     cur.msgs.forEach(function (m) {
-      if (m.quiz) { renderQuiz(m.quiz, { title: m.qtitle }); return; }
+      if (m.quiz) { renderQuiz(m.quiz, { title: m.qtitle, source: m.qsource, url: m.qurl, saved: m.qsaved }); return; }
       var b = bubble(m.r, m.t);
       if (m.count) b.appendChild(countRow());
     });
