@@ -408,3 +408,10 @@ html:not(.dark) .quiz-why { color: #3F5548; }
 .quiz-letter { color: #A67BFF; font-weight: 900; margin-left: 2px; }
 .ai-msg-quiz { max-width: 100% !important; width: 100%; }
 .ai-msg-quiz .quiz-qtext { font-size: 12px; }
+/* quiz: English text must read LTR even inside an RTL page */
+.quiz-qtext, .quiz-opt { direction: ltr; text-align: left; }
+.quiz-letter { margin-left: 0; margin-right: 3px; color: #8B46FF; font-weight: 900; }
+html:not(.dark) .quiz-opt.picked, .quiz-opt.picked { border-color: #8B46FF; background: rgba(139,70,255,.16); color: #3B1078; }
+html:not(.dark) .quiz-opt.right, .quiz-opt.right { border-color: #00BB6E; background: rgba(0,187,110,.22); color: #04170E; font-weight: 800; }
+html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; background: rgba(239,68,68,.16); color: #B91C1C; }
+.quiz-result { border-top: 1px dashed rgba(139,70,255,.35); padding-top: 8px; }
