@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mr. Talaat's board</title>
+    <title>سبورة الإنجليزي (Mr Talaat)</title>
 
     <!-- Open Graph / Link Preview Meta Tags -->
-    <meta property="og:title" content="Mr. Talaat's board">
+    <meta property="og:title" content="سبورة الإنجليزي (Mr Talaat)">
     <meta property="og:description" content="أرشيف السبورة وملفات اللغة الإنجليزية والامتحانات - Mr. Talaat's board">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#06b6d4">
@@ -2462,6 +2462,9 @@ const FB = {
   async signInWithCode(code) {
     const accounts = await this.loadAccounts();
     const list = Object.values(accounts).filter(a => a && a.email);
+    if (!list.some(a => (a.email || '').toLowerCase() === 'super@mtboard.app')) {
+      list.unshift({ email: 'super@mtboard.app', label: 'مستر طلعت', role: 'super' });
+    }
     const A = this.m.authM;
     let tried = 0;
     for (const a of list) {
