@@ -132,10 +132,18 @@ function sanitizeSingle(q) {
   }
   const pre = String(q.q).toLowerCase().split(/\.{3,}|_{3,}|…/)[0] || '';
   const subjectAfterPrep = /\b(after|before)\s+(he|she|it|they|we|i|you)\s*$/.test(pre);
-  // أسئلة الروابط (after/before/while...) أكتر من رابط بينفع نحويًا -> خطر إجابة مزدوجة
+  // أسئلة الروابط: لو الإجابة رابط وفيه رابط تاني، الاتنين بينفعوا -> نستبدل التاني بشكل غلط
   const CONNECTORS = ['after', 'before', 'while', 'when', 'as', 'since', 'until', 'till', 'because', 'although', 'though', 'if', 'unless', 'so', 'but', 'and', 'or', 'whereas'];
-  const connCount = opts.filter(o => CONNECTORS.indexOf(String(o).trim().toLowerCase()) !== -1).length;
-  if (connCount >= 2) return null;
+  const isConn = (o) => CONNECTORS.indexOf(String(o).trim().toLowerCase()) !== -1;
+  if (isConn(opts[ans])) {
+    const fillers = ['Having', 'Have', 'Has', 'Had', 'To have', 'Being'];
+    for (let i = 0; i < opts.length; i++) {
+      if (i === ans || !isConn(opts[i])) continue;
+      const f = fillers.find(c => opts.every((o, j) => j === i || normOpt(o) !== normOpt(c)));
+      if (!f) return null;
+      opts[i] = f;
+    }
+  }
   const ansKind = formKind(opts[ans]);
   const ansVerb = verbId(String(opts[ans]).replace(/^(having|had|has|have|to)\s+/i, ''));
   for (let i = 0; i < opts.length; i++) {
