@@ -242,6 +242,8 @@ html:not(.dark) body::before {
 @keyframes plFall { 0% { transform: translateY(-140vh); } 100% { transform: translateY(120vh); } }
 @media (prefers-reduced-motion: reduce) { #paperLines i { animation: none; opacity: .12; } }
 
+#brandLink { color: #A67BFF !important; text-decoration: none; }
+
 /* fonts + headings */
 h1, h2, h3, h4, .font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
 #heroHeading {
@@ -311,9 +313,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 480px) {
   header > div { gap: 6px !important; }
   #brandLogoBtn { min-width: 0 !important; overflow: hidden; gap: 8px !important; }
-  #brandLogoBtn > div:last-child { min-width: 0 !important; }
+  #brandLogoBtn > div:last-child, #brandLink { min-width: 0 !important; }
   #brandSubtitle { display: none !important; }
-  #brandLogoBtn h1 { font-size: 15px !important; max-width: 44vw; }
+  #brandLink { font-size: 15px !important; max-width: 44vw; }
   #langToggleBtn { padding-left: 8px !important; padding-right: 8px !important; }
   #langToggleBtn span { display: none !important; }
   #favoritesToggleBtn, #themeToggleBtn { padding: 8px !important; }
@@ -321,7 +323,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* animated gradient title (like the links page) */
 @keyframes textShine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-#brandLogoBtn h1, #heroHeading {
+#heroHeading {
   background-image: linear-gradient(90deg, #63F2AE, #A67BFF, #8B46FF, #63F2AE) !important;
   background-size: 200% 100% !important;
   -webkit-background-clip: text !important; background-clip: text !important;
@@ -345,7 +347,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 #galleryImagesGrid > div { transition: transform .25s ease, box-shadow .25s ease; }
 #galleryImagesGrid > div:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -20px rgba(139,70,255,.5); }
 @media (prefers-reduced-motion: reduce) {
-  #brandLogoBtn h1, #heroHeading { animation: none; }
+  #heroHeading { animation: none; }
   #foldersSection > *, #lessonsSection > *, #examsSection > * { animation: none; }
 }
 
@@ -410,21 +412,21 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
     <header class="sticky top-0 z-40 glass border-b border-slate-200/60 dark:border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
             <!-- Brand Logo (Click 5 times to open Admin) -->
-            <button id="brandLogoBtn" type="button" class="flex items-center gap-3 text-start group focus:outline-none select-none" title="Mr. Talaat's board">
-                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
-                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-base sm:text-lg tracking-tight">
-                        MT
+            <div class="flex items-center gap-3 min-w-0">
+                <button id="brandLogoBtn" type="button" class="flex items-center text-start group focus:outline-none select-none shrink-0" title="Mr. Talaat's board">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
+                        <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-base sm:text-lg tracking-tight">
+                            MT
+                        </div>
                     </div>
-                </div>
+                </button>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate" style="color:#A67BFF" dir="ltr">
-                        yousrykhalid
-                    </h1>
+                    <a id="brandLink" href="https://www.facebook.com/share/1FCF6m7kso/" target="_blank" rel="noopener noreferrer" class="block text-base sm:text-xl font-extrabold tracking-tight truncate hover:opacity-80 transition-opacity" style="color:#A67BFF" dir="ltr">yousrykhalid</a>
                     <p id="brandSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
                         أرشيف السبورة وملفات اللغة الإنجليزية
                     </p>
                 </div>
-            </button>
+            </div>
 
             <!-- Right Controls (No Lock Button!) -->
             <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
