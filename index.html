@@ -698,6 +698,8 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
 </svg>
 <style>
 .ic { width: 1em; height: 1em; display: inline-block; vertical-align: -.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -761,6 +763,16 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             </div>
         </div>
     </header>
+
+    <!-- شريط التنبيه -->
+    <div id="ntcBar" class="hidden" role="status">
+      <button id="ntcOpen" type="button">
+        <span class="ntc-ico"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span>
+        <span class="ntc-txt"><b id="ntcTitle"></b><i id="ntcSub">اضغط للتفاصيل</i></span>
+        <svg class="ic ntc-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <button id="ntcX" type="button" aria-label="اقفل التنبيه"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -1419,6 +1431,38 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                                         <span class="text-xs text-slate-400">يمكنك العودة للغلاف الافتراضي الأنيق للمنصة في أي وقت.</span>
                                         <button type="button" id="resetUnifiedCoverBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">استعادة الافتراضي</button>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCORDION: شريط التنبيه -->
+                    <div class="accordion-item rounded-2xl bg-slate-900/75 border border-emerald-500/40 overflow-hidden">
+                        <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-start hover:bg-slate-800/50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                    <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-white">شريط التنبيه</h4>
+                                    <p class="text-[11px] text-slate-400">رسالة تظهر لكل الطلبة فوق السبورة لحد ما تنتهي أو يقفلوها</p>
+                                </div>
+                            </div>
+                            <svg class="ic accordion-chevron w-5 h-5 text-emerald-400 transition-transform duration-300 shrink-0" aria-hidden="true"><use href="#i-chevron"/></svg>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="p-5 pt-3 border-t border-slate-800 space-y-3">
+                                    <input id="ntcTitleInput" type="text" placeholder="عنوان التنبيه (مثال: المهمة الأولى في برنامج المراجعة متاحة دلوقتي)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                    <div class="flex flex-col sm:flex-row gap-2.5">
+                                        <input id="ntcLinkInput" type="url" placeholder="لينك اختياري (لو حابب التنبيه يفتح حاجة)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                        <input id="ntcUntilInput" type="date" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                    </div>
+                                    <div class="flex flex-wrap gap-2.5">
+                                        <button id="ntcSaveBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">حفظ ونشر</button>
+                                        <button id="ntcClearBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition">مسح التنبيه</button>
+                                    </div>
+                                    <p id="ntcHint" class="text-[11px] text-slate-400"></p>
                                 </div>
                             </div>
                         </div>
@@ -3985,6 +4029,22 @@ window.MTBoard = {
   fmt: function (t) { return aiFormat(t); },
   wantsQuiz: function (t) { try { return typeof aiWantsQuiz === 'function' ? aiWantsQuiz(t) : false; } catch (e) { return false; } },
   openExam: function (ids, title, n) { try { openExamPage(ids, title, n); } catch (e) {} },
+  getNotice: async function () {
+    try {
+      var snap = await FB.m.dbM.get(FB.m.dbM.ref(FB.db, '/meta/notice'));
+      return snap.exists() ? snap.val() : null;
+    } catch (e) { return null; }
+  },
+  setNotice: async function (n) {
+    if (!FB.ready) throw new Error('لسه بحمّل البيانات، استنى ثانية وجرب تاني');
+    try {
+      if (n) await FB.m.dbM.set(FB.m.dbM.ref(FB.db, '/meta/notice'), n);
+      else await FB.m.dbM.remove(FB.m.dbM.ref(FB.db, '/meta/notice'));
+      return true;
+    } catch (e) {
+      throw new Error('قواعد Firebase بتمنع الكتابة في meta/notice. ضيف في Rules: "notice": { ".write": "auth != null" }');
+    }
+  },
   canWrite: function () {
     try { return !!(FB.uid && (FB.role === 'super' || FB.role === 'admin' || (FB.perms && FB.perms.canUpload))); } catch (e) { return false; }
   },
@@ -4003,7 +4063,125 @@ window.MTBoard = {
 };
     </script>
 
+<script>
+(function () {
+  var DB = 'https://mr-talaat-default-rtdb.firebaseio.com';
+  var bar = document.getElementById('ntcBar');
+  if (!bar) return;
+  var cur = null;
+
+  function active(n) {
+    if (!n || !n.title) return null;
+    if (n.until && Number(n.until) > 0 && Date.now() > Number(n.until)) return null;
+    return n;
+  }
+  function keyOf(n) { return String(n.id || (n.title + '|' + (n.until || 0))); }
+  function dismissed(n) {
+    try { return localStorage.getItem('mt_notice_hide') === keyOf(n); } catch (e) { return false; }
+  }
+  function paint(n) {
+    cur = n;
+    document.getElementById('ntcTitle').textContent = n.title;
+    document.getElementById('ntcSub').textContent = n.url ? 'اضغط تفتح اللينك' : 'اضغط للتفاصيل';
+    bar.classList.remove('hidden');
+  }
+  function show(n) { if (!n || dismissed(n)) return; paint(n); }
+
+  document.getElementById('ntcX').addEventListener('click', function () {
+    try { if (cur) localStorage.setItem('mt_notice_hide', keyOf(cur)); } catch (e) {}
+    bar.classList.add('hidden');
+  });
+  document.getElementById('ntcOpen').addEventListener('click', function () {
+    if (!cur) return;
+    if (cur.url) { try { window.open(cur.url, '_blank'); } catch (e) {} return; }
+    bar.classList.toggle('open');
+  });
+
+  function load() {
+    fetch(DB + '/meta/notice.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var n = active(d);
+        if (n) { show(n); return; }
+        return fetch('notice.json?v=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) { var n2 = active(j); if (n2) show(n2); })
+          .catch(function () {});
+      })
+      .catch(function () {});
+  }
+  setTimeout(load, 1200);
+
+  // ---- إدارة التنبيه من البانل ----
+  var saveBtn = document.getElementById('ntcSaveBtn');
+  var clearBtn = document.getElementById('ntcClearBtn');
+  var hint = document.getElementById('ntcHint');
+  function fill() {
+    if (!window.MTBoard || !window.MTBoard.getNotice) return;
+    window.MTBoard.getNotice().then(function (n) {
+      if (!n) return;
+      var t = document.getElementById('ntcTitleInput');
+      var l = document.getElementById('ntcLinkInput');
+      var u = document.getElementById('ntcUntilInput');
+      if (t) t.value = n.title || '';
+      if (l) l.value = n.url || '';
+      if (u && n.until) {
+        var d = new Date(Number(n.until));
+        if (!isNaN(d.getTime())) u.value = d.toISOString().slice(0, 10);
+      }
+    });
+  }
+  setTimeout(fill, 2200);
+  if (saveBtn) saveBtn.addEventListener('click', function () {
+    var title = (document.getElementById('ntcTitleInput').value || '').trim();
+    if (!title) { if (hint) hint.textContent = 'اكتب عنوان التنبيه الأول.'; return; }
+    var url = (document.getElementById('ntcLinkInput').value || '').trim();
+    var until = document.getElementById('ntcUntilInput').value || '';
+    var notice = { id: 'n_' + Date.now(), title: title, url: url, until: until ? new Date(until + 'T23:59:59').getTime() : 0, at: Date.now() };
+    if (hint) hint.textContent = 'بنحفظ...';
+    window.MTBoard.setNotice(notice).then(function () {
+      if (hint) hint.textContent = 'اتنشر — هيظهر لكل الطلبة فوق السبورة.';
+      try { localStorage.removeItem('mt_notice_hide'); } catch (e) {}
+      paint(notice);
+    }).catch(function (e) {
+      if (hint) hint.textContent = (e && e.message) || 'مقدرتش أحفظ التنبيه.';
+    });
+  });
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    if (hint) hint.textContent = 'بنمسح...';
+    window.MTBoard.setNotice(null).then(function () {
+      if (hint) hint.textContent = 'اتمسح.';
+      bar.classList.add('hidden');
+      cur = null;
+    }).catch(function (e) {
+      if (hint) hint.textContent = (e && e.message) || 'مقدرتش أمسح التنبيه.';
+    });
+  });
+})();
+</script>
+
 <style>
+/* ===== شريط التنبيه ===== */
+#ntcBar { display: flex; align-items: center; gap: 8px; margin: 10px 12px 0; padding: 9px 11px; border-radius: 16px;
+  background: linear-gradient(135deg, #10B981, #059669); border: 1px solid rgba(110,231,168,.55);
+  box-shadow: 0 10px 26px -14px rgba(16,185,129,.85); color: #04170F; max-width: 1180px; }
+@media (min-width: 1024px) { #ntcBar { margin-left: auto; margin-right: auto; } }
+#ntcBar.hidden { display: none; }
+#ntcOpen { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; background: transparent; border: 0;
+  padding: 0; cursor: pointer; font-family: inherit; text-align: start; color: inherit; }
+.ntc-ico { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: rgba(4,23,15,.16);
+  display: flex; align-items: center; justify-content: center; }
+.ntc-ico svg.ic { width: 18px; height: 18px; }
+.ntc-txt { display: flex; flex-direction: column; line-height: 1.45; min-width: 0; }
+.ntc-txt b { font-size: 12.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#ntcBar.open .ntc-txt b { white-space: normal; overflow: visible; }
+.ntc-txt i { font-size: 10.5px; font-style: normal; opacity: .78; }
+.ntc-chev { width: 16px; height: 16px; flex: 0 0 16px; opacity: .7; }
+#ntcX { width: 28px; height: 28px; flex: 0 0 28px; border-radius: 9px; border: 0; background: rgba(4,23,15,.16);
+  color: #04170F; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#ntcX svg.ic { width: 15px; height: 15px; }
+html:not(.dark) #ntcBar { color: #04170F; }
+
 /* ===== المساعد العايم ===== */
 #faBtn { position: fixed; left: 14px; bottom: 84px; z-index: 45; width: 56px; height: 56px; border-radius: 50%; border: 0;
   background: linear-gradient(135deg, #FFC53D, #FFE08A); color: #1A1400; font-size: 24px; font-weight: 800; cursor: pointer;
@@ -4219,6 +4397,8 @@ window.MTBoard = {
   }
 
   /* ===== فهم الطلب: عدد الأسئلة ===== */
+  function toAr(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function qCount(n) { return toAr(n) + ' ' + ((n >= 3 && n <= 10) ? 'أسئلة' : 'سؤال'); }
   function arNum(s) {
     return String(s || '').replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
   }
@@ -4321,8 +4501,8 @@ window.MTBoard = {
   function topicOf(t) {
     var s = arNum(String(t || ''));
     s = s.replace(/\d{1,3}/g, ' ');
-    s = s.replace(/(اعمل|اعملي|اعملى|اعمللي|اعمللى|هات|هاتلي|هاتلى|طلع|طلعلي|عايز|عاوز|عايزة|ممكن|جهز|جهّز|generate|تاني|تانى|من فضلك|لو سمحت|جديد|جديدة)/gi, ' ');
-    s = s.replace(/(سؤال|سئال|سوال|أسئلة|اسئلة|اسئله|أسئله|امتحان|امتحانات|كويز|quiz|questions|بنك)/gi, ' ');
+    s = s.replace(/(اعمللى|اعمللي|اعملى|اعملي|اعمل|هاتلى|هاتلي|هات|طلعلى|طلعلي|طلع|عايزة|عاوز|عايز|ممكن|جهّز|جهز|generate|جديدة|جديد|تانى|تاني|من فضلك|لو سمحت)/g, ' ');
+    s = s.replace(/(أسئلة|اسئلة|أسئله|اسئله|امتحانات|سؤال|سئال|سوال|امتحان|كويز|questions|quiz|بنك)/g, ' ');
     s = s.replace(/(على|علي|عن|بخصوص|حول|في|من)/g, ' ');
     s = s.replace(/[؟?!.,،]+/g, ' ').replace(/\s+/g, ' ').trim();
     return s.slice(0, 200);
@@ -4369,7 +4549,7 @@ window.MTBoard = {
   function renderQuiz(qs, meta) {
     var card = el('div', 'fa-quiz');
     var head = el('div', 'fa-quiz-h');
-    head.innerHTML = '<b>' + qs.length + ' سؤال جاهز</b><span>' + esc((meta && meta.title) || '') + '</span>';
+    head.innerHTML = '<b>' + qCount(qs.length) + ' جاهزة</b><span>' + esc((meta && meta.title) || '') + '</span>';
     card.appendChild(head);
     var sub = el('div', 'fa-quiz-sub');
     sub.textContent = 'المصدر: ' + ((meta && meta.source) || 'السبورة') + ' · ' + ((meta && meta.saved) ? 'محفوظ في بنك الامتحانات' : 'امتحان جاهز تبدأه دلوقتي');
