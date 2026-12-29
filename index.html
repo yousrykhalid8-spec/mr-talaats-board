@@ -2549,7 +2549,7 @@ function applyBoard(d) {
   lessons = toArr(d.lessons);
   exams = toArr(d.exams);
   __accounts = d.accounts || {};
-  categories = (d.meta && Array.isArray(d.meta.categories) && d.meta.categories.length) ? d.meta.categories : (categories || []);
+  categories = (d.meta && Array.isArray(d.meta.categories) && d.meta.categories.length) ? d.meta.categories : DEFAULT_CATEGORIES.slice();
   authorLink = (d.meta && d.meta.authorLink) || '#';
   unifiedCover = (d.meta && d.meta.unifiedCover) || '';
 }
