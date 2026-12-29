@@ -6,120 +6,174 @@
 <title>Mr. Talaat's board — امتحان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Baloo+Bhaijaan+2:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --violet: #8B46FF; --violet2: #A67BFF; --green: #00BB6E; --mint: #63F2AE;
-    --ink: #0B1A13; --muted: #3F5548; --line: rgba(0,150,90,.20); --card: #ffffff;
+    --bg: #0A1020; --bg2: #0E1730; --card: #141F38; --card2: #182645;
+    --line: rgba(255,255,255,.10); --txt: #EAF1FB; --muted: #9DB0CC;
+    --yellow: #FFC53D; --yellow-soft: rgba(255,197,61,.14);
+    --green: #34D399; --red: #F87171;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   .hidden { display: none !important; }
+  html, body { background: var(--bg); }
   body {
-    margin: 0; font-family: Almarai, system-ui, sans-serif; color: var(--ink); background: #F6FBF8;
-    background-image: linear-gradient(rgba(0,150,90,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,150,90,.07) 1px, transparent 1px);
-    background-size: 26px 26px;
+    margin: 0; color: var(--txt); font-family: 'IBM Plex Sans Arabic', Almarai, system-ui, sans-serif;
+    background: radial-gradient(1200px 500px at 50% -200px, #17274a 0%, var(--bg) 60%);
+    min-height: 100vh;
   }
+  /* ---------- top bar ---------- */
   header.top {
-    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
-    padding: 10px 14px; background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 20; padding: 10px 14px 8px;
+    background: rgba(10,16,32,.94); backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
+  .row1 { display: flex; align-items: center; gap: 10px; }
   .brand {
     width: 34px; height: 34px; border-radius: 11px; flex: 0 0 34px; display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--violet), var(--violet2)); color: #fff; font-weight: 800; font-family: 'Baloo Bhaijaan 2', sans-serif;
+    background: linear-gradient(135deg, #6D8BFF, #A67BFF); color: #fff; font-weight: 800; font-family: Cairo, 'IBM Plex Sans Arabic', sans-serif; font-size: 14px;
   }
   .ttl { min-width: 0; flex: 1; }
-  .ttl h1 { margin: 0; font-size: 14px; font-weight: 800; font-family: 'Baloo Bhaijaan 2', sans-serif; }
+  .ttl h1 { margin: 0; font-size: 13.5px; font-weight: 800; font-family: Cairo, 'IBM Plex Sans Arabic', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ttl p { margin: 0; font-size: 11px; color: var(--muted); }
-  .back {
-    font-size: 11px; font-weight: 800; color: var(--violet); text-decoration: none;
-    border: 1px solid rgba(139,70,255,.35); border-radius: 10px; padding: 7px 10px; background: rgba(139,70,255,.07);
+  .timer {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--yellow);
+    background: var(--yellow-soft); border: 1px solid rgba(255,197,61,.32); border-radius: 999px; padding: 6px 11px;
+    font-variant-numeric: tabular-nums; direction: ltr;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 12px 12px 96px; }
-  #loading, #err { text-align: center; font-size: 13px; font-weight: 800; padding: 40px 10px; color: var(--muted); }
-  #err { color: #B91C1C; }
+  .row2 { display: flex; align-items: center; gap: 10px; margin-top: 9px; }
+  .qcount { font-size: 12px; font-weight: 800; color: var(--txt); white-space: nowrap; }
+  .bar { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,.10); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--yellow), #FFE08A); transition: width .25s ease; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 9px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--txt);
+    border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 800; font-family: 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
+  }
+  .pill.on { border-color: rgba(255,197,61,.55); color: var(--yellow); background: var(--yellow-soft); }
 
-  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 8px; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(10, 1fr); } }
+  /* ---------- numbers panel ---------- */
+  #gridPanel { padding: 12px 14px 14px; border-bottom: 1px solid var(--line); background: rgba(14,23,48,.96); }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(10, 1fr); } }
   .cell {
-    appearance: none; border: 1px solid var(--line); background: #fff; color: var(--ink);
-    border-radius: 10px; height: 40px; font-size: 13px; font-weight: 800; font-family: Almarai, sans-serif; cursor: pointer;
-    transition: transform .12s ease;
+    appearance: none; border: 1px solid var(--line); background: var(--card2); color: var(--txt);
+    border-radius: 11px; height: 42px; font-size: 13px; font-weight: 800; font-family: 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
   }
-  .cell:active { transform: scale(.96); }
-  .cell.done { background: linear-gradient(135deg, rgba(0,187,110,.18), rgba(99,242,174,.28)); border-color: rgba(0,187,110,.55); color: #046B45; }
-  .cell.wrong { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.55); color: #B91C1C; }
-  .cell.right { background: rgba(0,187,110,.26); border-color: rgba(0,187,110,.7); color: #046B45; }
-  .cell.cur { outline: 2px solid var(--violet); outline-offset: 1px; }
-  .legend { display: flex; align-items: center; gap: 6px; justify-content: flex-start; font-size: 11px; color: var(--muted); margin: 0 0 12px; flex-wrap: wrap; }
-  .dot { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--line); background: #fff; display: inline-block; }
-  .dot.done { background: rgba(0,187,110,.35); border-color: rgba(0,187,110,.6); }
+  .cell.done { background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.5); color: #A7F3D0; }
+  .cell.right { background: rgba(52,211,153,.22); border-color: rgba(52,211,153,.65); color: #A7F3D0; }
+  .cell.wrong { background: rgba(248,113,113,.18); border-color: rgba(248,113,113,.6); color: #FECACA; }
+  .cell.cur { outline: 2px solid var(--yellow); outline-offset: 1px; }
+  .legend { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: var(--muted); margin: 10px 0 0; }
+  .dot { width: 11px; height: 11px; border-radius: 4px; border: 1px solid var(--line); background: var(--card2); display: inline-block; }
+  .dot.done { background: rgba(52,211,153,.35); border-color: rgba(52,211,153,.6); }
+  .dot.cur { background: #fff; border: 2px solid var(--yellow); }
 
-  .qcard {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
-    box-shadow: 0 14px 30px -26px rgba(11,26,19,.6); min-height: 260px;
+  /* ---------- question ---------- */
+  main { max-width: 760px; margin: 0 auto; padding: 14px 12px 110px; }
+  #loading, #err { text-align: center; font-size: 13px; font-weight: 800; padding: 40px 10px; color: var(--muted); }
+  #err { color: var(--red); }
+  #result {
+    margin: 0 0 12px; border-radius: 16px; padding: 14px; background: var(--card);
+    border: 1px solid rgba(255,197,61,.3);
   }
-  .qhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  .qcard h2 { margin: 0; font-size: 13px; font-weight: 800; color: var(--violet); }
-  .qpos { font-size: 11px; font-weight: 800; color: var(--muted); background: rgba(139,70,255,.08); border: 1px solid rgba(139,70,255,.2); border-radius: 999px; padding: 3px 9px; }
-  .qcard .stem { direction: ltr; text-align: left; font-size: 14.5px; font-weight: 700; line-height: 1.75; margin: 0 0 12px; }
-  .opt {
-    display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; direction: ltr;
-    border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 11px 12px; margin-bottom: 8px;
-    font-size: 13.5px; font-family: Almarai, sans-serif; color: var(--ink); cursor: pointer;
-  }
-  .opt b { color: var(--violet); font-weight: 900; }
-  .opt.sel { border-color: var(--violet); background: rgba(139,70,255,.10); }
-  .opt.right { border-color: var(--green); background: rgba(0,187,110,.18); font-weight: 800; }
-  .opt.wrong { border-color: #EF4444; background: rgba(239,68,68,.12); color: #B91C1C; }
-  .why { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.8; background: rgba(139,70,255,.06); border: 1px solid rgba(139,70,255,.16); border-radius: 10px; padding: 8px 10px; }
-  .verdict { font-size: 12px; font-weight: 800; margin: 0 0 8px; }
-  .verdict.ok { color: #046B45; }
-  .verdict.no { color: #B91C1C; }
-
-  .nav { display: flex; align-items: center; gap: 8px; margin: 12px 0 10px; }
-  .nav button {
-    flex: 1; appearance: none; border-radius: 12px; padding: 12px 10px; font-size: 13px; font-weight: 800;
-    font-family: Almarai, sans-serif; cursor: pointer; border: 1px solid rgba(139,70,255,.3);
-    background: #fff; color: var(--violet);
-  }
-  .nav button:disabled { opacity: .38; cursor: default; }
-  .nav .pos { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; padding: 0 4px; }
-  #submitBtn {
-    width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 14px; font-weight: 800; font-family: Almarai, sans-serif;
-    color: #04170E; background: linear-gradient(135deg, var(--green), var(--mint)); cursor: pointer;
-  }
-  #submitBtn:disabled { opacity: .6; }
-  #result { margin: 0 0 12px; border-radius: 16px; padding: 14px; background: #fff; border: 1px solid var(--line); }
-  #result h2 { margin: 0 0 6px; font-size: 15px; font-family: 'Baloo Bhaijaan 2', sans-serif; }
+  #result h2 { margin: 0 0 6px; font-size: 15px; font-family: Cairo, 'IBM Plex Sans Arabic', sans-serif; color: var(--yellow); }
   #result p { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+  .qcard { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 14px; }
+  .qcard h2 { margin: 0 0 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
+  .stem { direction: ltr; text-align: left; font-size: 17px; line-height: 1.65; font-weight: 700; margin: 4px 0 16px; color: #fff; }
+  .opt {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; direction: ltr;
+    border: 1.5px solid var(--line); background: var(--card2); border-radius: 14px; padding: 13px 12px; margin-bottom: 10px;
+    font-size: 14px; font-family: 'IBM Plex Sans Arabic', Almarai, sans-serif; color: var(--txt); cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .opt .ltr {
+    width: 26px; height: 26px; flex: 0 0 26px; border-radius: 999px; display: grid; place-items: center;
+    border: 1.5px solid var(--line); font-size: 12px; font-weight: 900; color: var(--muted); background: rgba(255,255,255,.03);
+  }
+  .opt .txt { flex: 1; min-width: 0; }
+  .opt .tick {
+    width: 22px; height: 22px; flex: 0 0 22px; border-radius: 999px; display: none; place-items: center;
+    background: var(--yellow); color: #1A1400; font-size: 13px; font-weight: 900;
+  }
+  .opt.sel { border-color: var(--yellow); background: var(--yellow-soft); }
+  .opt.sel .ltr { border-color: var(--yellow); color: var(--yellow); }
+  .opt.sel .tick { display: grid; }
+  .opt.right { border-color: rgba(52,211,153,.75); background: rgba(52,211,153,.14); }
+  .opt.right .ltr { border-color: rgba(52,211,153,.8); color: #A7F3D0; }
+  .opt.right .tick { display: grid; background: var(--green); color: #04170E; }
+  .opt.wrong { border-color: rgba(248,113,113,.75); background: rgba(248,113,113,.14); }
+  .opt.wrong .ltr { border-color: rgba(248,113,113,.8); color: #FECACA; }
+  .opt.wrong .tick { display: grid; background: var(--red); color: #2A0808; }
+  .why { font-size: 12.5px; color: #D6E2F5; margin: 12px 0 0; line-height: 1.8; background: rgba(109,139,255,.10); border: 1px solid rgba(109,139,255,.25); border-radius: 12px; padding: 10px 12px; }
+  .verdict { font-size: 12.5px; font-weight: 800; margin: 0 0 10px; }
+  .verdict.ok { color: #6EE7B7; }
+  .verdict.no { color: #FCA5A5; }
+
+  /* ---------- bottom actions ---------- */
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(10,16,32,.98), rgba(10,16,32,.86) 70%, rgba(10,16,32,0));
+  }
+  .actions .inner { display: flex; gap: 8px; width: 100%; max-width: 760px; margin: 0 auto; }
+  .ghost {
+    flex: 0 0 auto; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--txt);
+    border-radius: 14px; padding: 14px 16px; font-size: 13px; font-weight: 800; font-family: 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer;
+  }
+  .ghost:disabled { opacity: .4; }
+  #nextBtn {
+    flex: 1; border: 0; border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 800;
+    font-family: 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #1A1400; background: linear-gradient(135deg, var(--yellow), #FFE08A); cursor: pointer;
+  }
+  #submitBtn {
+    flex: 1; border: 1px solid rgba(52,211,153,.5); border-radius: 14px; padding: 15px; font-size: 14.5px; font-weight: 800;
+    font-family: 'IBM Plex Sans Arabic', Almarai, sans-serif; color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); cursor: pointer;
+  }
+  .back { font-size: 11px; font-weight: 800; color: var(--yellow); text-decoration: none; border: 1px solid rgba(255,197,61,.3); border-radius: 10px; padding: 6px 9px; background: var(--yellow-soft); }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">MT</div>
-  <div class="ttl">
-    <h1 id="examTitle">امتحان</h1>
-    <p id="examMeta">من صور السبورة</p>
+  <div class="row1">
+    <div class="brand">MT</div>
+    <div class="ttl">
+      <h1 id="examTitle">امتحان</h1>
+      <p id="examMeta">من صور السبورة</p>
+    </div>
+    <div class="timer" id="timer">⏱ <span id="timerText">00:00:00</span></div>
+    <a class="back" id="backLink" href="/">رجوع</a>
   </div>
-  <a class="back" id="backLink" href="/">رجوع للسبورة</a>
+  <div class="row2">
+    <span class="qcount" id="qcount">السؤال 1 من 10</span>
+    <span class="bar"><i id="progBar"></i></span>
+  </div>
+  <button class="pill" id="gridToggle" type="button">☰ الأسئلة <span id="pillCount">0/10</span></button>
 </header>
+
+<div id="gridPanel" class="hidden">
+  <div class="grid" id="numGrid"></div>
+  <p class="legend"><span class="dot done"></span> تمت الإجابة <span class="dot"></span> لم تتم الإجابة <span class="dot cur"></span> الحالي</p>
+</div>
+
 <main>
   <div id="loading">بجهّز الامتحان من صور السبورة...</div>
   <div id="err" class="hidden"></div>
   <section id="sheet" class="hidden">
     <div id="result" class="hidden"></div>
-    <div class="grid" id="numGrid"></div>
-    <p class="legend"><span class="dot done"></span> تمت الإجابة <span class="dot"></span> لم تتم الإجابة <span class="dot cur" style="background:#fff;border:2px solid #8B46FF"></span> الحالي <span id="answeredCount" style="margin-inline-start:auto;font-weight:800"></span></p>
     <div class="qcard" id="qcard"></div>
-    <div class="nav">
-      <button id="prevBtn" type="button">السابق</button>
-      <span class="pos" id="posText"></span>
-      <button id="nextBtn" type="button">التالي</button>
-    </div>
-    <button id="submitBtn" type="button">صحّح الامتحان</button>
   </section>
 </main>
+
+<div class="actions" id="actions">
+  <div class="inner">
+    <button class="ghost" id="prevBtn" type="button">السابق</button>
+    <button id="nextBtn" type="button">السؤال التالي</button>
+    <button id="submitBtn" class="hidden" type="button">تسليم الامتحان</button>
+  </div>
+</div>
+
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
@@ -134,10 +188,20 @@
   $('examTitle').textContent = title;
   $('examMeta').textContent = count + ' أسئلة اختيار من متعدد — من صور السبورة';
 
+  var started = Date.now();
+  setInterval(function () {
+    var s = Math.floor((Date.now() - started) / 1000);
+    var h = String(Math.floor(s / 3600)).padStart(2, '0');
+    var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    var ss = String(s % 60).padStart(2, '0');
+    $('timerText').textContent = h + ':' + m + ':' + ss;
+  }, 1000);
+
   function showErr(msg) {
     $('loading').classList.add('hidden');
     $('err').classList.remove('hidden');
     $('err').textContent = msg;
+    $('actions').classList.add('hidden');
   }
 
   if (!lessons.length) { showErr('مفيش حصص محددة للامتحان. ارجع للسبورة واختار حصة فيها صور.'); return; }
@@ -177,7 +241,11 @@
       b.className = 'cell';
       b.textContent = (i + 1);
       b.setAttribute('data-cell', i);
-      b.addEventListener('click', function () { go(i); });
+      b.addEventListener('click', function () {
+        $('gridPanel').classList.add('hidden');
+        $('gridToggle').classList.remove('on');
+        go(i);
+      });
       grid.appendChild(b);
     });
     refreshGrid();
@@ -197,16 +265,9 @@
     var card = $('qcard');
     card.innerHTML = '';
 
-    var head = document.createElement('div');
-    head.className = 'qhead';
     var h = document.createElement('h2');
-    h.textContent = 'سؤال ' + (i + 1);
-    var pos = document.createElement('span');
-    pos.className = 'qpos';
-    pos.textContent = (i + 1) + ' من ' + state.qs.length;
-    head.appendChild(h);
-    head.appendChild(pos);
-    card.appendChild(head);
+    h.textContent = 'Choose the correct answer';
+    card.appendChild(h);
 
     if (state.graded) {
       var p0 = state.picked[i];
@@ -233,10 +294,18 @@
       } else if (p === oi) {
         btn.classList.add('sel');
       }
-      var letter = document.createElement('b');
-      letter.textContent = 'abcd'.charAt(oi) + ')';
-      btn.appendChild(letter);
-      btn.appendChild(document.createTextNode(' ' + op));
+      var ltr = document.createElement('span');
+      ltr.className = 'ltr';
+      ltr.textContent = 'ABCD'.charAt(oi);
+      var txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = op;
+      var tick = document.createElement('span');
+      tick.className = 'tick';
+      tick.textContent = '✓';
+      btn.appendChild(ltr);
+      btn.appendChild(txt);
+      btn.appendChild(tick);
       btn.addEventListener('click', function () {
         if (state.graded) return;
         state.picked[i] = oi;
@@ -253,9 +322,16 @@
       card.appendChild(why);
     }
 
-    $('posText').textContent = 'سؤال ' + (i + 1) + ' من ' + state.qs.length;
+    $('qcount').textContent = 'السؤال ' + (i + 1) + ' من ' + state.qs.length;
     $('prevBtn').disabled = (i === 0);
-    $('nextBtn').disabled = (i === state.qs.length - 1);
+    var last = (i === state.qs.length - 1);
+    $('nextBtn').classList.toggle('hidden', last && !state.graded);
+    $('submitBtn').classList.toggle('hidden', !(last && !state.graded));
+    if (state.graded) {
+      $('nextBtn').classList.remove('hidden');
+      $('nextBtn').textContent = (i === state.qs.length - 1) ? 'راجع من الأول' : 'السؤال التالي';
+      $('submitBtn').classList.add('hidden');
+    }
   }
 
   function refreshGrid() {
@@ -275,21 +351,31 @@
         answered++;
       }
     });
-    $('answeredCount').textContent = answered + ' / ' + state.qs.length + ' تمت الإجابة';
+    var pct = state.qs.length ? Math.round((answered / state.qs.length) * 100) : 0;
+    $('progBar').style.width = pct + '%';
+    $('pillCount').textContent = answered + '/' + state.qs.length;
   }
 
+  $('gridToggle').addEventListener('click', function () {
+    var p = $('gridPanel');
+    p.classList.toggle('hidden');
+    $('gridToggle').classList.toggle('on', !p.classList.contains('hidden'));
+  });
+
   $('prevBtn').addEventListener('click', function () { go(state.cur - 1); });
-  $('nextBtn').addEventListener('click', function () { go(state.cur + 1); });
+  $('nextBtn').addEventListener('click', function () {
+    if (state.graded && state.cur === state.qs.length - 1) { go(0); return; }
+    go(state.cur + 1);
+  });
 
   $('submitBtn').addEventListener('click', function () {
-    if (state.graded) { go(0); return; }
     var unanswered = state.qs.length - Object.keys(state.picked).length;
     if (unanswered > 0 && !window.confirm('فاضل ' + unanswered + ' سؤال مش متجاوب. تصحّح برضه؟')) return;
     var right = 0;
     state.qs.forEach(function (q, i) { if (state.picked[i] === q.answer) right++; });
     state.graded = true;
     var pct = Math.round((right / state.qs.length) * 100);
-    var msg = right === state.qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط من الشبكة فوق.' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
+    var msg = right === state.qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط من زرار «الأسئلة».' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
     var res = $('result');
     res.innerHTML = '';
     var h = document.createElement('h2');
@@ -299,7 +385,6 @@
     res.appendChild(h);
     res.appendChild(p);
     res.classList.remove('hidden');
-    $('submitBtn').textContent = 'راجع من الأول';
     state.cur = 0;
     drawQuestion();
     refreshGrid();
