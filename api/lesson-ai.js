@@ -7,6 +7,7 @@
 const DB_URL = 'https://mr-talaat-default-rtdb.firebaseio.com';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const MAX_IMAGES = 6;
+const QUIZ_BUILD = 'single-answer-1';
 
 const rate = new Map();               // ip -> {count, ts}  (best effort, per instance)
 const summaryCache = new Map();       // lessonId -> summary object
@@ -75,6 +76,125 @@ function dedupeQuestions(list) {
   return out;
 }
 
+function stemOf(word) {
+  let w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return '';
+  if (/^(having|have|has|had|being|been|is|are|was|were|be|to)$/.test(w)) return '';
+  if (w.length > 4 && /ing$/.test(w)) w = w.slice(0, -3);
+  else if (w.length > 3 && /ied$/.test(w)) w = w.slice(0, -3) + 'y';
+  else if (w.length > 3 && /ed$/.test(w)) w = w.slice(0, -2);
+  if (w.length > 3 && /e$/.test(w)) w = w.slice(0, -1);
+  if (w.length > 3 && /([a-z])\1$/.test(w)) w = w.slice(0, -1);
+  return w;
+}
+
+function formKind(opt) {
+  const t = String(opt || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (/^having\s+[a-z]/.test(t)) return 'having';
+  if (/^(had|has|have)\s+[a-z]/.test(t)) return 'perf';
+  if (/^to\s+[a-z]/.test(t)) return 'to';
+  if (/^[a-z]+ing$/.test(t) && t.length >= 5) return 'ing';
+  if (/^[a-z]{3,}(ed|d)$/.test(t)) return 'past';
+  return 'other';
+}
+
+// أفعال شاذة: كل الأشكال بترجع لنفس الفعل
+const IRREG_GROUPS = ('go went gone|do did done|be was were been|see saw seen|eat ate eaten|write wrote written|take took taken|make made|have had|come came|run ran|give gave given|get got gotten|speak spoke spoken|break broke broken|drink drank drunk|begin began begun|drive drove driven|ride rode ridden|sing sang sung|swim swam swum|choose chose chosen|forget forgot forgotten|find found|buy bought|bring brought|think thought|teach taught|catch caught|leave left|sleep slept|keep kept|feel felt|meet met|say said|tell told|sell sold|win won|lose lost|pay paid|build built|send sent|spend spent|sit sat|stand stood|understand understood|wear wore worn|fly flew flown|grow grew grown|know knew known|throw threw thrown|fall fell fallen|wake woke woken|steal stole stolen|hide hid hidden|bite bit bitten|blow blew blown|draw drew drawn|show shown').split('|');
+const IRREG = (() => {
+  const m = {};
+  IRREG_GROUPS.forEach(g => { const w = g.split(' '); w.forEach(x => { m[x] = w[0]; }); });
+  return m;
+})();
+
+function verbId(word) {
+  const w = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return '';
+  if (IRREG[w]) return IRREG[w];
+  return stemOf(w);
+}
+
+function normOpt(o) {
+  return String(o || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// سؤال فيه أكتر من إجابة صح = خطر على الطالب. نصلّح أو نرمي السؤال.
+function sanitizeSingle(q) {
+  if (!q || !q.q || !Array.isArray(q.options) || q.options.length < 2) return null;
+  const opts = q.options.slice(0, 4).map(o => String(o == null ? '' : o).trim());
+  while (opts.length < 4) opts.push('');
+  const ans = Math.max(0, Math.min(opts.length - 1, Number(q.answer) || 0));
+  const seen = {};
+  for (let i = 0; i < opts.length; i++) {
+    const k = normOpt(opts[i]);
+    if (!k) return null;
+    if (seen[k] !== undefined) return null;      // اختيارين متطابقين
+    seen[k] = i;
+  }
+  const pre = String(q.q).toLowerCase().split(/\.{3,}|_{3,}|…/)[0] || '';
+  const subjectAfterPrep = /\b(after|before)\s+(he|she|it|they|we|i|you)\s*$/.test(pre);
+  const ansKind = formKind(opts[ans]);
+  const ansVerb = verbId(String(opts[ans]).replace(/^(having|had|has|have|to)\s+/i, ''));
+  for (let i = 0; i < opts.length; i++) {
+    if (i === ans) continue;
+    const k = formKind(opts[i]);
+    const v = verbId(String(opts[i]).replace(/^(having|had|has|have|to)\s+/i, ''));
+    if (!ansVerb || !v || v !== ansVerb) continue;
+    // After/Before + V-ing و After/Before + having + PP الاتنين صح -> نشيل التاني
+    const pair = [ansKind, k].sort().join('+');
+    const bad = pair === 'having+ing' || (subjectAfterPrep && pair === 'past+perf');
+    if (!bad) continue;
+    const cands = (k === 'ing')
+      ? [opts[i].replace(/ing$/i, 'ed'), 'was ' + opts[i], 'has ' + opts[i].replace(/ing$/i, 'ed')]
+      : (k === 'perf')
+        ? ['was ' + opts[i].replace(/^(had|has|have)\s+/i, ''), 'to ' + opts[i], opts[i].replace(/^(had|has|have)\s+/i, '')]
+        : [opts[i].replace(/^having\s+/i, 'have '), 'to ' + opts[i], 'has ' + opts[i].replace(/^having\s+/i, '')];
+    const used = opts.filter((o, j) => j !== i).map(normOpt);
+    const fixed = cands.find(c => { const k2 = normOpt(c); return k2 && k2 !== normOpt(opts[i]) && used.indexOf(k2) === -1; });
+    if (!fixed) return null;
+    opts[i] = fixed;
+  }
+  return { q: String(q.q).slice(0, 300), options: opts, answer: ans, why: String(q.why || '').slice(0, 200) };
+}
+
+const VERIFY_PROMPT = `انت مصحح إنجليزي خبير بتراجع أسئلة امتحان (Choose the correct answer).
+قدامك JSON فيه أسئلة، كل سؤال جملة فيها فراغ و4 اختيارات ورقم الإجابة الصح.
+مهمتك: تتأكد إن كل سؤال فيه إجابة صح واحدة بس.
+لكل سؤال: اقرا الجملة والفراغ، وشوف كل اختيار: ينفع نحويًا في الفراغ ده ولا لأ.
+لو لقيت اختيارين أو أكتر ينفعوا (مثال: "After ....... the car" والاختيارات فيها servicing و having serviced — الاتنين صح)، عدّل الاختيار اللي مش هو الإجابة وخليه خطأ حقيقي واضح (مثال: serviced أو have serviced أو to service)، أو غيّر الجملة نفسها لو مش قادر.
+قواعد:
+- ممنوع تغيّر عدد الأسئلة وممنوع تضيف أسئلة.
+- سيب الاختيار الصح زي ما هو وغيّر الاختيارات الغلط بس.
+- لو السؤال سليم سيبه زي ما هو بالحرف.
+- رجّع نفس الشكل: {"questions":[{"q":"...","options":["..","..","..",".."],"answer":0,"why":"..."}]}
+رد بـ JSON فقط من غير أي كلام زيادة.`;
+
+async function verifySingleAnswer(list, key) {
+  if (!list || !list.length) return null;
+  const payload = {
+    contents: [{ role: 'user', parts: [{ text: VERIFY_PROMPT + '\n' + JSON.stringify({ questions: list }) }] }],
+    generationConfig: { temperature: 0.2, maxOutputTokens: 3000 }
+  };
+  const ac = new AbortController();
+  const to = setTimeout(() => ac.abort(), 9000);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: ac.signal
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const t = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || '').join('').trim();
+    const m = t.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    const out = JSON.parse(m[0]);
+    if (!out || !Array.isArray(out.questions) || out.questions.length !== list.length) return null;
+    return out.questions;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(to);
+  }
+}
+
 function buildPrompt(lesson, mode, question, want) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
@@ -83,6 +203,9 @@ function buildPrompt(lesson, mode, question, want) {
 قواعد:
 - صيغة السؤال زي الوزارة بالإنجليزي وبأسلوب رسمي، جملة فيها فراغ ...... أو "Choose the correct answer".
 - كل سؤال 4 اختيارات a/b/c/d، واحد صح بس، والباقي أخطاء حقيقية شائعة الطالب بيعملها.
+- ممنوع خالص إن اختيارين يبقوا صح نحويًا في نفس الفراغ — الطالب بيتحسب غلط وهو صح. راجع كل سؤال قبل ما تكتبه: هل فيه اختيار تاني ينفع في الفراغ؟ لو أيوه غيّر الاختيار ده لخطأ حقيقي أو غيّر الجملة.
+- بالذات بعد After / Before: ممنوع تحط V-ing و having + PP من نفس الفعل في نفس السؤال (زي servicing و having serviced — الاتنين صح). اختار شكل واحد للصح والباقي أخطاء واضحة (serviced / have serviced / to service).
+- الاختيارات الغلط لازم تكون غلط أكيد في الفراغ ده، مش مجرد أقل شيوعًا.
 - ممنوع أي سؤال عن حاجة مش موجودة في الصور، وممنوع العامية جوه السؤال نفسه.
 - الأسئلة تغطي القاعدة اللي على السبورة (جرامر/كلمات) زي ما هي مكتوبة.
 - نوّع صيغة الأسئلة: مش كله نفس الشكل — خلي فيه سؤال اختيار على قاعدة، سؤال إكمال جملة، سؤال تصحيح جملة غلط، وسؤال على كلمة/معنى من السبورة.
@@ -118,7 +241,7 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'content-type');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only', build: QUIZ_BUILD });
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return res.status(503).json({ error: 'المساعد مش متظبط على السيرفر (مفتاح ناقص)' });
@@ -193,7 +316,13 @@ module.exports = async (req, res) => {
       let qz = null;
       if (mq) { try { qz = JSON.parse(mq[0]); } catch (e) { qz = null; } }
       if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
-      const questions = dedupeQuestions(qz.questions).slice(0, wantCount).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
+      let picked = dedupeQuestions(qz.questions).map(sanitizeSingle).filter(Boolean);
+      const checked = await verifySingleAnswer(picked, key);
+      if (checked) {
+        const merged = checked.map((x, i) => sanitizeSingle(x) || picked[i]).filter(Boolean);
+        if (merged.length === picked.length) picked = dedupeQuestions(merged).map(sanitizeSingle).filter(Boolean);
+      }
+      const questions = picked.slice(0, wantCount).map(x => ({
         q: String(x.q).slice(0, 300),
         options: x.options.slice(0, 4).map(o => String(o).slice(0, 160)),
         answer: Math.max(0, Math.min(3, Number(x.answer) || 0)),
