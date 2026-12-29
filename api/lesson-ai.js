@@ -320,12 +320,19 @@ module.exports = async (req, res) => {
       contents: [{ role: 'user', parts: good.concat([{ text: promptText }]) }],
       generationConfig: { temperature: mode === 'summary' ? 0.4 : 0.6, maxOutputTokens: mode === 'quiz' ? 4096 : 1800 }
     };
-    const g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const gj = await g.json();
+    let g = null;
+    let gj = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      gj = await g.json();
+      if (g.ok) break;
+      if (!(g.status === 429 || g.status === 500 || g.status === 503)) break;
+      await new Promise(r => setTimeout(r, 1200));
+    }
     if (!g.ok) {
       const busy = g.status === 429 || g.status === 503 || g.status === 500;
       return res.status(502).json({
@@ -340,6 +347,15 @@ module.exports = async (req, res) => {
       const mq = text.match(/\{[\s\S]*\}/);
       let qz = null;
       if (mq) { try { qz = JSON.parse(mq[0]); } catch (e) { qz = null; } }
+      if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) {
+        const g2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const j2 = await g2.json();
+        const t2 = ((j2.candidates && j2.candidates[0] && j2.candidates[0].content && j2.candidates[0].content.parts) || []).map(p => p.text || '').join('').trim();
+        const m2 = t2.match(/\{[\s\S]*\}/);
+        if (m2) { try { qz = JSON.parse(m2[0]); } catch (e) { qz = null; } }
+      }
       if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
       let picked = dedupeQuestions(qz.questions).map(sanitizeSingle).filter(Boolean);
       const checked = await verifySingleAnswer(picked, key);
