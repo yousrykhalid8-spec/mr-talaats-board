@@ -719,7 +719,7 @@
       card.appendChild(why);
     }
 
-    $('qcount').textContent = 'السؤال ' + ar(i + 1) + ' من ' + ar(state.qs.length);
+    $('qcount').textContent = state.graded ? 'خلصت الامتحان ✅' : ('السؤال ' + ar(i + 1) + ' من ' + ar(state.qs.length));
     $('prevBtn').disabled = (i === 0);
     var last = (i === state.qs.length - 1);
     $('nextBtn').classList.toggle('hidden', last && !state.graded);
