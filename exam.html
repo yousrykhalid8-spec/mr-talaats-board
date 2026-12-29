@@ -178,7 +178,7 @@
   <div class="inner">
     <button class="ghost" id="prevBtn" type="button">السابق</button>
     <button id="nextBtn" type="button">السؤال التالي</button>
-    <button id="submitBtn" class="hidden" type="button">تسليم الامتحان</button>
+    <button id="submitBtn" class="hidden" type="button">تسليم الامتحان وعرض النتيجة</button>
   </div>
 </div>
 
@@ -199,8 +199,10 @@
   $('examMeta').textContent = count + ' أسئلة اختيار من متعدد — من صور السبورة';
 
   var started = Date.now();
+  var remaining = null;   // للامتحان اليدوي: عدّ تنازلي من مدة الامتحان
   setInterval(function () {
     var s = Math.floor((Date.now() - started) / 1000);
+    if (remaining !== null) s = Math.max(0, remaining - s);
     var h = String(Math.floor(s / 3600)).padStart(2, '0');
     var m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
     var ss = String(s % 60).padStart(2, '0');
@@ -245,6 +247,7 @@
         }).filter(function (q) { return q.q && q.options.length >= 2; });
         if (!qs.length) throw new Error('الامتحان ده مفيهوش أسئلة.');
         state.qs = qs;
+        if (ex.duration) remaining = Math.max(60, Number(ex.duration) * 60);
         $('examTitle').textContent = ex.title || 'امتحان';
         $('examMeta').textContent = qs.length + ' سؤال — ' + (ex.title || 'من السبورة');
         render();
@@ -352,7 +355,7 @@
       }
       var ltr = document.createElement('span');
       ltr.className = 'ltr';
-      ltr.textContent = 'ABCD'.charAt(oi);
+      ltr.textContent = ['أ','ب','ج','د'][oi] || 'أ';
       var txt = document.createElement('span');
       txt.className = 'txt';
       txt.textContent = op;
