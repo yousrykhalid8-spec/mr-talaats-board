@@ -1751,20 +1751,20 @@ html:not(.dark) .quiz-why { color: #3F5548; }
         // --- Folder quiz (AI) ---
         let folderQuizState = null;
 
-        function folderQuizRender(data) {
-            const box = document.getElementById('folderQuizBox');
+        function folderQuizRender(data, box) {
+            box = box || document.getElementById('folderQuizBox');
             if (!box) return;
-            folderQuizState = { data: data, picked: {} };
+            folderQuizState = { data: data, picked: {}, box: box };
             let html = '<p class="ai-h">امتحان من سبورة الفولدر (' + (data.questions || []).length + ' أسئلة)</p>';
             (data.questions || []).forEach(function (item, qi) {
                 html += '<div class="quiz-q" data-q="' + qi + '"><p class="quiz-qtext">' + (qi + 1) + '. ' + item.q + '</p>';
                 (item.options || []).forEach(function (op, oi) {
-                    html += '<button type="button" class="quiz-opt" data-q="' + qi + '" data-o="' + oi + '">' + op + '</button>';
+                    html += '<button type="button" class="quiz-opt" data-q="' + qi + '" data-o="' + oi + '"><b class="quiz-letter">' + 'abcd'.charAt(oi) + ')</b> ' + op + '</button>';
                 });
                 html += '</div>';
             });
-            html += '<button type="button" id="folderQuizSubmit" class="ai-send mt-2">صحّح الامتحان</button>';
-            html += '<div id="folderQuizResult" class="hidden mt-2"></div>';
+            html += '<button type="button" class="ai-send mt-2 quiz-submit">صحّح الامتحان</button>';
+            html += '<div class="hidden mt-2 quiz-result"></div>';
             box.classList.remove('hidden');
             box.innerHTML = html;
 
@@ -1777,14 +1777,15 @@ html:not(.dark) .quiz-why { color: #3F5548; }
                     btn.classList.add('picked');
                 });
             });
-            document.getElementById('folderQuizSubmit').addEventListener('click', folderQuizGrade);
+            box.querySelector('.quiz-submit').addEventListener('click', folderQuizGrade);
         }
 
         function folderQuizGrade() {
             if (!folderQuizState) return;
             const qs = folderQuizState.data.questions || [];
             let right = 0;
-            const box = document.getElementById('folderQuizBox');
+            const box = folderQuizState.box;
+            if (!box) return;
             qs.forEach(function (item, qi) {
                 const picked = folderQuizState.picked[qi];
                 if (picked === item.answer) right++;
@@ -1795,7 +1796,7 @@ html:not(.dark) .quiz-why { color: #3F5548; }
                     b.disabled = true;
                 });
             });
-            const res = document.getElementById('folderQuizResult');
+            const res = box.querySelector('.quiz-result');
             const pct = Math.round((right / qs.length) * 100);
             let msg = right === qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط تحت.' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
             let html = '<p class="ai-h">درجتك: ' + right + ' / ' + qs.length + ' (' + pct + '%)</p><p class="ai-msg-bot quiz-msg">' + msg + '</p>';
@@ -2081,6 +2082,28 @@ html:not(.dark) .quiz-why { color: #3F5548; }
         let aiLessonId = null;
         let aiBusy = false;
 
+        function aiWantsQuiz(q) {
+            const t = String(q || '').trim();
+            if (!t) return false;
+            if (t.split(/\s+/).length > 9) return false;
+            return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|اختبار|quiz|questions|هات لي|هاتلى)/i.test(t);
+        }
+
+        async function aiQuizInChat() {
+            const bubble = aiAppend('bot', '<span class="ai-typing">بجهّز أسئلة على نمط امتحان الوزارة من صور الحصة...</span>');
+            bubble.classList.add('ai-msg-quiz');
+            try {
+                const data = await aiPost({ mode: 'quiz', lessonIds: [aiLessonId] });
+                bubble.innerHTML = '<p class="ai-h">أسئلة على نمط امتحان الوزارة</p>';
+                folderQuizRender(data, bubble);
+            } catch (e) {
+                bubble.className = 'ai-msg ai-msg-bot ai-msg-err';
+                bubble.textContent = e.message;
+            }
+            const box = document.getElementById('aiChat');
+            if (box) box.scrollTop = box.scrollHeight;
+        }
+
         function aiAppend(who, html) {
             const box = document.getElementById('aiChat');
             if (!box) return null;
@@ -2118,6 +2141,11 @@ html:not(.dark) .quiz-why { color: #3F5548; }
             aiBusy = true;
             aiAppend('me', q);
             input.value = '';
+            if (aiWantsQuiz(q)) {
+                await aiQuizInChat();
+                aiBusy = false;
+                return;
+            }
             const bubble = aiAppend('bot', '<span class="ai-typing">بفكر...</span>');
             try {
                 const data = await aiPost({ lessonId: aiLessonId, question: q });
