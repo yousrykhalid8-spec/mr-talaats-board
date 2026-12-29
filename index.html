@@ -1853,16 +1853,29 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             folderShowAttach();
             folderAppend('me', (img ? '<img class="ai-msg-img" src="' + img + '" alt="صورة"><br>' : '') + q);
             if (aiWantsQuiz(q)) {
-                if (folderLessonIds().length) folderAppend('bot', 'تمام — بفتحلك امتحان من حصص الفولدر في تاب جديد.');
-                folderQuizStart();
+                const _ids = folderLessonIds();
+                if (!_ids.length) { folderAppend('bot', 'الفولدر ده لسه مفيهوش حصص فيها صور.'); return; }
+                const _n = quizWantedCount(q);
+                if (_n) { openExamPage(_ids, folderQuizTitle(), _n); return; }
+                quizAskCount(_ids, folderQuizTitle(), 'folder');
                 return;
             }
             const ids = folderLessonIds();
             if (!ids.length) { folderAppend('bot', 'الفولدر ده لسه مفيهوش حصص فيها صور.'); return; }
+            let _fIdx = -1;
+            if (!img && aiMentionsImage(q)) {
+                const _k = aiImageIndexFromText(q);
+                if (_k) {
+                    const _one = lessons.filter(function (l) { return l.folderId === activeFolderId && (l.images || []).length; });
+                    if (_one.length === 1 && _k <= (_one[0].images || []).length) _fIdx = _k - 1;
+                    else { folderAppend('bot', 'افتح الحصة نفسها واكتب لي «صورة ' + _k + '» هناك — كده أفتح الصورة الصح وألخصها هي بالظبط.'); return; }
+                }
+            }
             const bubble = folderAppend('bot', '<span class="ai-typing">بفكر...</span>');
             btn.disabled = true;
             try {
                 const payload = { lessonIds: ids, question: q };
+                if (_fIdx >= 0) payload.imageIndex = _fIdx;
                 if (img) payload.image = img;
                 const data = await aiPost(payload);
                 bubble.className = 'ai-msg ai-msg-bot';
@@ -2365,6 +2378,55 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             return t;
         }
 
+        function quizWantedCount(txt) {
+            let s = String(txt || '');
+            s = s.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+            const m = s.match(/\b(\d{1,2})\b/);
+            if (m) { const n = parseInt(m[1], 10); if (n >= 3 && n <= 20) return n; }
+            if (/عشرين/.test(s)) return 20;
+            if (/خمستاشر|خمسة عشر/.test(s)) return 15;
+            if (/عشرة|\bعشر\b/.test(s)) return 10;
+            if (/خمسة|\bخمس\b/.test(s)) return 5;
+            return 0;
+        }
+
+        function folderQuizTitle() {
+            const f = (typeof folders !== 'undefined') ? folders.find(function (x) { return x.id === activeFolderId; }) : null;
+            return (f && f.name) || 'امتحان الفولدر';
+        }
+
+        function quizAskCount(ids, title, where) {
+            const ap = where === 'folder' ? folderAppend : aiAppend;
+            const bubble = ap('bot', 'عايز كام سؤال؟');
+            const row = document.createElement('div');
+            row.className = 'quiz-count-row';
+            [5, 10, 20].forEach(function (n) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'quiz-count-btn';
+                b.textContent = n + ' أسئلة';
+                b.addEventListener('click', function () { openExamPage(ids, title, n); });
+                row.appendChild(b);
+            });
+            bubble.appendChild(row);
+        }
+
+        function aiImageIndexFromText(txt) {
+            const s = String(txt || '');
+            const norm = s.replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+            let m = norm.match(/(?:صورة|صوره|image|photo|pic)\s*(?:رقم\s*)?(\d{1,2})/i) || norm.match(/(\d{1,2})\s*(?:صورة|صوره)/);
+            if (m) { const n = parseInt(m[1], 10); if (n >= 1) return n; }
+            if (/الأولى|الاولى|الأول|الاول/.test(s)) return 1;
+            if (/التانية|الثانية|التانيه/.test(s)) return 2;
+            if (/التالتة|الثالثة|التالت/.test(s)) return 3;
+            if (/الرابعة|الرابعه|الرابع/.test(s)) return 4;
+            if (/الخامسة|الخامسه|الخامس/.test(s)) return 5;
+            if (/السادسة|السادسه|السادس/.test(s)) return 6;
+            return 0;
+        }
+
+        function aiMentionsImage(txt) { return /صورة|صوره|image|photo|pic/i.test(String(txt || '')); }
+
         function aiWantsQuiz(q) {
             const t = String(q || '').trim();
             if (!t) return false;
@@ -2372,13 +2434,14 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحن|اختبر|اختبار|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل)/i.test(t);
         }
 
-        function examPageUrl(ids, title) {
+        function examPageUrl(ids, title, count) {
             const t = String(title || 'امتحان').replace(/\s+/g, ' ').trim() || 'امتحان';
-            return 'exam.html?lessons=' + encodeURIComponent(ids.join(',')) + '&title=' + encodeURIComponent(t) + '&n=20';
+            const n = Math.max(3, Math.min(20, Number(count) || 10));
+            return 'exam.html?lessons=' + encodeURIComponent(ids.join(',')) + '&title=' + encodeURIComponent(t) + '&n=' + n;
         }
 
-        function openExamPage(ids, title) {
-            const url = examPageUrl(ids, title);
+        function openExamPage(ids, title, count) {
+            const url = examPageUrl(ids, title, count);
             let w = null;
             try { w = window.open(url, '_blank'); } catch (e) { w = null; }
             if (w) { try { w.opener = null; } catch (e) {} return true; }
@@ -2455,14 +2518,26 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             aiShowAttach();
             input.value = '';
             if (aiWantsQuiz(q)) {
-                if (aiLessonImages().length) aiAppend('bot', 'تمام — بفتحلك امتحان من صور الحصة في تاب جديد.');
-                await aiQuizInChat();
+                if (!aiLessonImages().length) { aiAppend('bot', 'الحصة دي مفيهاش صور لسه — مش أقدر أعمل منها أسئلة. جرب حصة تانية.'); aiBusy = false; return; }
+                const _n = quizWantedCount(q);
+                const _t = (document.getElementById('galleryTitle') || {}).textContent || 'امتحان';
+                if (_n) openExamPage([aiLessonId], _t, _n);
+                else quizAskCount([aiLessonId], _t, 'lesson');
                 aiBusy = false;
                 return;
+            }
+            const _imgs = aiLessonImages();
+            let _imgIdx = -1;
+            if (!img && _imgs.length > 1 && aiMentionsImage(q)) {
+                const _k = aiImageIndexFromText(q);
+                if (!_k) { aiAppend('bot', 'قصدك صورة رقم كام؟ الحصة فيها ' + _imgs.length + ' صور — اكتب مثلاً «صورة 2».'); aiBusy = false; return; }
+                if (_k > _imgs.length) { aiAppend('bot', 'الحصة دي فيها ' + _imgs.length + ' صور بس — اكتب رقم من 1 لـ' + _imgs.length + '.'); aiBusy = false; return; }
+                _imgIdx = _k - 1;
             }
             const bubble = aiAppend('bot', '<span class="ai-typing">بفكر...</span>');
             try {
                 const payload = { lessonId: aiLessonId, question: q };
+                if (_imgIdx >= 0) payload.imageIndex = _imgIdx;
                 if (img) payload.image = img;
                 const data = await aiPost(payload);
                 bubble.className = 'ai-msg ai-msg-bot';
