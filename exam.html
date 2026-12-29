@@ -114,6 +114,16 @@
   .opt.wrong .ltr { border-color: rgba(248,113,113,.8); color: #FECACA; }
   .opt.wrong .tick { display: grid; background: var(--red); color: #2A0808; }
   .qimg { display: block; width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; border: 1px solid var(--line); background: #0B1428; margin: 4px 0 14px; }
+  .rev { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .rev-item { background: #0F1B31; border: 1px solid #22314E; border-radius: 14px; padding: 12px 13px; }
+  .rev-item.no { border-color: rgba(255,107,107,.45); }
+  .rev-item.ok { border-color: rgba(46,204,143,.4); }
+  .rev-q { margin: 0 0 8px; font-size: 13px; color: #EAF0FA; line-height: 1.7; }
+  .rev-line { margin: 0 0 4px; font-size: 12.5px; color: #9FB0CB; }
+  .rev-line b { color: #EAF0FA; font-weight: 700; }
+  .rev-line.ok b { color: #2ECC8F; }
+  .rev-line.no b { color: #FF6B6B; }
+  .rev-why { margin: 8px 0 0; font-size: 12.5px; color: #D6E2F5; line-height: 1.8; background: rgba(109,139,255,.10); border: 1px solid rgba(109,139,255,.25); border-radius: 10px; padding: 8px 10px; }
   .why { font-size: 12.5px; color: #D6E2F5; margin: 12px 0 0; line-height: 1.8; background: rgba(109,139,255,.10); border: 1px solid rgba(109,139,255,.25); border-radius: 12px; padding: 10px 12px; }
   .verdict { font-size: 12.5px; font-weight: 800; margin: 0 0 10px; }
   .verdict.ok { color: #6EE7B7; }
@@ -285,6 +295,44 @@
     p.textContent = msg;
     res.appendChild(h);
     res.appendChild(p);
+
+    // مراجعة سؤال سؤال: إجابته، الصح، وليه
+    var rev = document.createElement('ol');
+    rev.className = 'rev';
+    state.qs.forEach(function (q, qi) {
+      var picked = state.picked[qi];
+      var right = (picked === q.answer);
+      var li = document.createElement('li');
+      li.className = 'rev-item ' + (right ? 'ok' : 'no');
+      var qt = document.createElement('p');
+      qt.className = 'rev-q';
+      qt.textContent = ar(qi + 1) + '. ' + String(q.q || '').replace(/^\s*choose the correct answer\s*[:\-–]?\s*/i, '');
+      li.appendChild(qt);
+      if (!right) {
+        var mine = document.createElement('p');
+        mine.className = 'rev-line no';
+        mine.appendChild(document.createTextNode('إجابتك: '));
+        var mb = document.createElement('b');
+        mb.textContent = (typeof picked === 'number' && q.options[picked]) ? (['أ','ب','ج','د'][picked] + ') ' + q.options[picked]) : 'ماجاوبتش';
+        mine.appendChild(mb);
+        li.appendChild(mine);
+      }
+      var cor = document.createElement('p');
+      cor.className = 'rev-line ok';
+      cor.appendChild(document.createTextNode(right ? 'إجابتك صح: ' : 'الصح: '));
+      var cb = document.createElement('b');
+      cb.textContent = (['أ','ب','ج','د'][q.answer] || 'أ') + ') ' + (q.options[q.answer] || '');
+      cor.appendChild(cb);
+      li.appendChild(cor);
+      if (q.why) {
+        var w = document.createElement('p');
+        w.className = 'rev-why';
+        w.textContent = q.why;
+        li.appendChild(w);
+      }
+      rev.appendChild(li);
+    });
+    res.appendChild(rev);
     res.classList.remove('hidden');
     state.cur = 0;
     drawQuestion();
