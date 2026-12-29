@@ -56,6 +56,25 @@ function inlineFromDataUrl(u) {
   return { inlineData: { mimeType: m[1], data: m[2] } };
 }
 
+const QUIZ_STOP = new Set(('choose the correct answer after before having and to a an of in on at it was were is are be been being he she they i we you my his her our their that this which with for from had has have do does did not as by so but if when while').split(' '));
+
+function dedupeQuestions(list) {
+  const seen = new Set();
+  const out = [];
+  for (const q of (list || [])) {
+    if (!q || !q.q || !Array.isArray(q.options)) continue;
+    const words = String(q.q).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(function (w) { return w && !QUIZ_STOP.has(w) && w.length > 2; });
+    const answer = (q.options[q.answer] || '').toLowerCase().replace(/[^a-z\s]/g, '').trim();
+    const sig = words.sort().join('|') + '::' + answer;
+    const loose = words.sort().join('|');
+    if (seen.has(sig) || seen.has(loose)) continue;
+    seen.add(sig);
+    seen.add(loose);
+    out.push(q);
+  }
+  return out;
+}
+
 function buildPrompt(lesson, mode, question, want) {
   const wantCount = want || 5;
   if (mode === 'quiz') {
@@ -67,7 +86,10 @@ function buildPrompt(lesson, mode, question, want) {
 - ممنوع أي سؤال عن حاجة مش موجودة في الصور، وممنوع العامية جوه السؤال نفسه.
 - الأسئلة تغطي القاعدة اللي على السبورة (جرامر/كلمات) زي ما هي مكتوبة.
 - نوّع صيغة الأسئلة: مش كله نفس الشكل — خلي فيه سؤال اختيار على قاعدة، سؤال إكمال جملة، سؤال تصحيح جملة غلط، وسؤال على كلمة/معنى من السبورة.
-- متستخدمش نفس المثال المكتوب على السبورة في كل سؤال — اعمل أمثلة جديدة بنفس القاعدة، وخليك مختلف عن الامتحان اللي قبله.
+- متستخدمش نفس المثال المكتوب على السبورة في كل سؤال — اعمل أمثلة جديدة بنفس القاعدة.
+- ممنوع التكرار: ممنوع سؤالين بنفس الجملة أو بنفس الكلمة الأساسية (لو سؤال عن car ميتكررش car تاني، ولا نفس الفعل).
+- لو الصور مش كفاية لعدد كبير من الأسئلة المتنوعة، اعمل أسئلة أقل بكتير بدل ما تكرر — الجودة أهم من العدد.
+- حقل why: جملة واحدة قصيرة بالعربي الفصيح البسيط تشرح القاعدة (مثال: «بعد After بنستخدم V-ing لأن الفاعل واحد»). ممنوع عامية مكسّرة، وممنوع خلط كلام إنجليزي جوه الجملة العربية غير المصطلح نفسه.
 رد بـ JSON فقط بالشكل ده من غير أي كلام زيادة:
 {"questions":[{"q":"...","options":["...","...","...","..."],"answer":0,"why":"سطر واحد بالعامية يشرح ليه ده الصح"}]}`;
   }
@@ -171,7 +193,7 @@ module.exports = async (req, res) => {
       let qz = null;
       if (mq) { try { qz = JSON.parse(mq[0]); } catch (e) { qz = null; } }
       if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
-      const questions = qz.questions.slice(0, wantCount).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
+      const questions = dedupeQuestions(qz.questions).slice(0, wantCount).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
         q: String(x.q).slice(0, 300),
         options: x.options.slice(0, 4).map(o => String(o).slice(0, 160)),
         answer: Math.max(0, Math.min(3, Number(x.answer) || 0)),
