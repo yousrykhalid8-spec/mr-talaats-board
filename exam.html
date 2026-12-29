@@ -255,6 +255,41 @@
       .catch(function (e) { showErr(e.message || 'مش قادر أفتح الامتحان، جرب تاني'); });
   }
 
+  $('gridToggle').addEventListener('click', function () {
+    var p = $('gridPanel');
+    p.classList.toggle('hidden');
+    $('gridToggle').classList.toggle('on', !p.classList.contains('hidden'));
+  });
+
+  $('prevBtn').addEventListener('click', function () { go(state.cur - 1); });
+  $('nextBtn').addEventListener('click', function () {
+    if (state.graded && state.cur === state.qs.length - 1) { go(0); return; }
+    go(state.cur + 1);
+  });
+
+  $('submitBtn').addEventListener('click', function () {
+    var unanswered = state.qs.length - Object.keys(state.picked).length;
+    if (unanswered > 0 && !window.confirm('فاضل ' + unanswered + ' سؤال مش متجاوب. تصحّح برضه؟')) return;
+    var right = 0;
+    state.qs.forEach(function (q, i) { if (state.picked[i] === q.answer) right++; });
+    state.graded = true;
+    var pct = Math.round((right / state.qs.length) * 100);
+    var msg = right === state.qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط من زرار «الأسئلة».' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
+    var res = $('result');
+    res.innerHTML = '';
+    var h = document.createElement('h2');
+    h.textContent = 'درجتك: ' + right + ' / ' + state.qs.length + ' (' + pct + '%)';
+    var p = document.createElement('p');
+    p.textContent = msg;
+    res.appendChild(h);
+    res.appendChild(p);
+    res.classList.remove('hidden');
+    state.cur = 0;
+    drawQuestion();
+    refreshGrid();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   if (examId) { loadManualExam(); return; }
 
   fetch('/api/lesson-ai', {
@@ -415,40 +450,7 @@
     $('pillCount').textContent = answered + '/' + state.qs.length;
   }
 
-  $('gridToggle').addEventListener('click', function () {
-    var p = $('gridPanel');
-    p.classList.toggle('hidden');
-    $('gridToggle').classList.toggle('on', !p.classList.contains('hidden'));
-  });
 
-  $('prevBtn').addEventListener('click', function () { go(state.cur - 1); });
-  $('nextBtn').addEventListener('click', function () {
-    if (state.graded && state.cur === state.qs.length - 1) { go(0); return; }
-    go(state.cur + 1);
-  });
-
-  $('submitBtn').addEventListener('click', function () {
-    var unanswered = state.qs.length - Object.keys(state.picked).length;
-    if (unanswered > 0 && !window.confirm('فاضل ' + unanswered + ' سؤال مش متجاوب. تصحّح برضه؟')) return;
-    var right = 0;
-    state.qs.forEach(function (q, i) { if (state.picked[i] === q.answer) right++; });
-    state.graded = true;
-    var pct = Math.round((right / state.qs.length) * 100);
-    var msg = right === state.qs.length ? 'ممتاز! كل الإجابات صح 🎉' : (pct >= 60 ? 'كويس! راجع اللي غلط من زرار «الأسئلة».' : 'محتاج تراجع الحصة تاني — بص على السبورة.');
-    var res = $('result');
-    res.innerHTML = '';
-    var h = document.createElement('h2');
-    h.textContent = 'درجتك: ' + right + ' / ' + state.qs.length + ' (' + pct + '%)';
-    var p = document.createElement('p');
-    p.textContent = msg;
-    res.appendChild(h);
-    res.appendChild(p);
-    res.classList.remove('hidden');
-    state.cur = 0;
-    drawQuestion();
-    refreshGrid();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
 })();
 </script>
 </body>
