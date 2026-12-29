@@ -454,7 +454,7 @@
     var cats = [];
     var byCat = {};
     state.qs.forEach(function (q, i) {
-      var c = (q.cat && String(q.cat).trim()) || 'عام';
+      var c = (q.cat && String(q.cat).trim()) || 'General';
       if (!byCat[c]) { byCat[c] = { right: 0, wrong: 0, none: 0, items: [] }; cats.push(c); }
       if (typeof state.picked[i] !== 'number') byCat[c].none++;
       else if (state.picked[i] === q.answer) byCat[c].right++;
