@@ -20,6 +20,14 @@ function limited(ip) {
   return rec.count > 40;               // 40 requests / hour / IP
 }
 
+async function getAllLessons() {
+  const r = await fetch(`${DB_URL}/lessons.json?shallow=false`);
+  if (!r.ok) throw new Error('db ' + r.status);
+  const data = await r.json() || {};
+  const list = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+  return list.filter(Boolean);
+}
+
 async function getLesson(lessonId) {
   const r = await fetch(`${DB_URL}/lessons.json?shallow=false`);
   if (!r.ok) throw new Error('db ' + r.status);
@@ -43,6 +51,13 @@ async function fetchInline(url) {
 }
 
 function buildPrompt(lesson, mode, question) {
+  if (mode === 'quiz') {
+    return `انت مساعد مدرس إنجليزي مصري. قدامك صور سبورة حصص (${lesson.title}).
+اعمل امتحان قصير من المحتوى اللي في الصور بس: 5 أسئلة اختيار من متعدد.
+قواعد: السؤال بالعامية المصرية البسيطة والمصطلح الإنجليزي زي ما هو. كل سؤال 4 اختيارات (واحد صح و3 غلط معقولين). ممنوع أي سؤال عن حاجة مش في الصور.
+رد بـ JSON فقط بالشكل ده من غير أي كلام زيادة:
+{"questions":[{"q":"...","options":["...","...","...","..."],"answer":0,"why":"سطر واحد يشرح ليه ده الصح"}]}`;
+  }
   const head = `انت «مساعد مستر طلعت» — مساعد ذكي بيساعد الطلبة على سبورة مستر طلعت، وانت مش مستر طلعت نفسه. لو حد سأل مين انت قول بالحرف: «أنا مساعد مستر طلعت». ما تدّعيش إنك مستر طلعت، وما تعرّفش نفسك في كل رد — بس لو اتسألت.\nانت مساعد مدرس إنجليزي مصري اسمه مستر طلعت. الحصة: "${lesson.title || ''}" (${lesson.day || ''} ${lesson.date || ''}) - تصنيف: ${lesson.category || ''}.`;
   if (mode === 'summary') {
     return `${head}
@@ -74,17 +89,29 @@ module.exports = async (req, res) => {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const lessonId = (body && body.lessonId) || '';
-  const mode = (body && body.mode) === 'summary' ? 'summary' : 'qa';
+  const lessonIds = Array.isArray(body && body.lessonIds) ? body.lessonIds.slice(0, 4) : [];
+  const mode = (body && body.mode) === 'summary' ? 'summary' : ((body && body.mode) === 'quiz' ? 'quiz' : 'qa');
   const question = ((body && body.question) || '').toString().slice(0, 600);
-  if (!lessonId) return res.status(400).json({ error: 'lessonId مطلوب' });
+  if (!lessonId && !lessonIds.length) return res.status(400).json({ error: 'lessonId مطلوب' });
   if (mode === 'qa' && !question.trim()) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
 
   try {
     if (mode === 'summary' && summaryCache.has(lessonId)) return res.status(200).json(summaryCache.get(lessonId));
 
-    const lesson = await getLesson(lessonId);
-    if (!lesson) return res.status(404).json({ error: 'الحصة مش موجودة' });
-    const images = (lesson.images || []).slice(0, MAX_IMAGES);
+    let lesson = null;
+    let images = [];
+    if (mode === 'quiz') {
+      const all = await getAllLessons();
+      const picked = all.filter(l => lessonIds.indexOf(l.id) !== -1 && (l.images || []).length);
+      if (!picked.length) return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
+      lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
+      for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
+      images = images.slice(0, MAX_IMAGES);
+    } else {
+      lesson = await getLesson(lessonId);
+      if (!lesson) return res.status(404).json({ error: 'الحصة مش موجودة' });
+      images = (lesson.images || []).slice(0, MAX_IMAGES);
+    }
     if (!images.length) return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
 
     const parts = await Promise.all(images.map(fetchInline));
@@ -104,6 +131,21 @@ module.exports = async (req, res) => {
     if (!g.ok) return res.status(502).json({ error: 'الموديل رفض الطلب', detail: (gj && gj.error && gj.error.message || '').slice(0, 200) });
     const text = ((gj.candidates && gj.candidates[0] && gj.candidates[0].content && gj.candidates[0].content.parts) || [])
       .map(p => p.text || '').join('').trim();
+
+    if (mode === 'quiz') {
+      const mq = text.match(/\{[\s\S]*\}/);
+      let qz = null;
+      if (mq) { try { qz = JSON.parse(mq[0]); } catch (e) { qz = null; } }
+      if (!qz || !Array.isArray(qz.questions) || !qz.questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
+      const questions = qz.questions.slice(0, 5).filter(x => x && x.q && Array.isArray(x.options) && x.options.length >= 2).map(x => ({
+        q: String(x.q).slice(0, 300),
+        options: x.options.slice(0, 4).map(o => String(o).slice(0, 160)),
+        answer: Math.max(0, Math.min(3, Number(x.answer) || 0)),
+        why: String(x.why || '').slice(0, 200)
+      }));
+      if (!questions.length) return res.status(502).json({ error: 'الامتحان مش واضح، جرب تاني' });
+      return res.status(200).json({ title: lesson.title, questions });
+    }
 
     if (mode === 'summary') {
       const m = text.match(/\{[\s\S]*\}/);
