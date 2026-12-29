@@ -200,7 +200,8 @@
       cell.classList.remove('done', 'right', 'wrong');
       if (state.graded) {
         var p = state.picked[i];
-        if (p === q.answer) { cell.classList.add('right'); answered++; }
+        if (typeof p === 'number') answered++;
+        if (p === q.answer) cell.classList.add('right');
         else cell.classList.add('wrong');
       } else if (typeof state.picked[i] === 'number') {
         cell.classList.add('done');
