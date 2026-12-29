@@ -1852,7 +1852,11 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             folderPendingImage = null;
             folderShowAttach();
             folderAppend('me', (img ? '<img class="ai-msg-img" src="' + img + '" alt="صورة"><br>' : '') + q);
-            if (aiWantsQuiz(q)) { folderQuizStart(); return; }
+            if (aiWantsQuiz(q)) {
+                if (folderLessonIds().length) folderAppend('bot', 'تمام — بفتحلك امتحان من حصص الفولدر في تاب جديد.');
+                folderQuizStart();
+                return;
+            }
             const ids = folderLessonIds();
             if (!ids.length) { folderAppend('bot', 'الفولدر ده لسه مفيهوش حصص فيها صور.'); return; }
             const bubble = folderAppend('bot', '<span class="ai-typing">بفكر...</span>');
@@ -2368,10 +2372,19 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             return /(اسئل|أسئل|اسئلة|أسئلة|امتحان|امتحن|اختبر|اختبار|quiz|questions|هات لي|هاتلى|عايز اسئل|عايز أسئل)/i.test(t);
         }
 
-        function openExamPage(ids, title) {
+        function examPageUrl(ids, title) {
             const t = String(title || 'امتحان').replace(/\s+/g, ' ').trim() || 'امتحان';
-            const url = 'exam.html?lessons=' + encodeURIComponent(ids.join(',')) + '&title=' + encodeURIComponent(t) + '&n=20';
-            window.open(url, '_blank', 'noopener');
+            return 'exam.html?lessons=' + encodeURIComponent(ids.join(',')) + '&title=' + encodeURIComponent(t) + '&n=20';
+        }
+
+        function openExamPage(ids, title) {
+            const url = examPageUrl(ids, title);
+            let w = null;
+            try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+            if (w) { try { w.opener = null; } catch (e) {} return true; }
+            // المتصفح منع فتح تاب جديد -> نفتح الامتحان في نفس التاب
+            window.location.href = url;
+            return false;
         }
 
         function aiLessonImages() {
@@ -2442,6 +2455,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             aiShowAttach();
             input.value = '';
             if (aiWantsQuiz(q)) {
+                if (aiLessonImages().length) aiAppend('bot', 'تمام — بفتحلك امتحان من صور الحصة في تاب جديد.');
                 await aiQuizInChat();
                 aiBusy = false;
                 return;
