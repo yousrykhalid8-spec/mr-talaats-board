@@ -196,7 +196,7 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Baloo+Bhaijaan+2:wght@700;800&family=Alexandria:wght@700;800&display=swap" rel="stylesheet">
 <style id="paperTheme">
 :root{
   /* we4code real CSS tokens (read from we4code.com stylesheets) */
@@ -296,7 +296,9 @@ html:not(.dark) #tab-settings .accordion-item .w-10 { background: rgba(139,70,25
 #footerAuthorLink:hover { color: #8B46FF !important; }
 
 /* fonts + headings */
-h1, h2, h3, h4, .font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
+:root { --font-heading: 'Baloo Bhaijaan 2', 'Almarai', 'Cairo', sans-serif; }
+h1, h2, h3, h4, #galleryTitle, #heroHeading, #brandLogoBtn h1 { font-family: var(--font-heading) !important; letter-spacing: 0 !important; }
+.font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
 #heroHeading {
   background: linear-gradient(95deg, #63F2AE 0%, #A67BFF 60%, #8B46FF 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent !important;
