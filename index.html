@@ -455,6 +455,27 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
   #adminPanelModal > div { max-height: 96vh !important; }
 }
 
+/* gallery modal: clear close button + balanced grid on phones */
+#closeGalleryModalBtn {
+  background: #12201A !important; color: #fff !important;
+  width: 42px; height: 42px; min-width: 42px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 13px !important; border: 1px solid rgba(99,242,174,.35);
+  box-shadow: 0 6px 18px -10px rgba(0,0,0,.9);
+}
+#closeGalleryModalBtn svg { stroke: #fff !important; color: #fff !important; width: 20px !important; height: 20px !important; }
+#closeGalleryModalBtn:hover { background: #EF4444 !important; border-color: #EF4444 !important; }
+html:not(.dark) #closeGalleryModalBtn { background: #0B1A13 !important; }
+@media (max-width: 639px) {
+  #galleryImagesGrid > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 430px) {
+  #lessonGalleryModal .px-5 { padding-left: 14px !important; padding-right: 14px !important; }
+  #galleryTitle { font-size: 15px !important; }
+  #downloadAllBtn { font-size: 10.5px !important; padding: 7px 9px !important; }
+  #closeGalleryModalBtn { width: 38px; height: 38px; min-width: 38px; }
+}
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -1797,7 +1818,12 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
             document.getElementById('galleryCountBadge').textContent = `${imgs.length} ${imgs.length === 1 ? t('imgSingle') : t('imgPlural')}`;
             document.getElementById('galleryTitle').textContent = lesson.title;
             document.getElementById('galleryMeta').textContent = `${lesson.day} - ${lesson.date}`;
-            document.getElementById('galleryDetails').textContent = lesson.details || '—';
+            (function () {
+                const det = (lesson.details || '').trim();
+                const detEl = document.getElementById('galleryDetails');
+                detEl.textContent = det;
+                detEl.classList.toggle('hidden', !det);
+            })();
 
             const grid = document.getElementById('galleryImagesGrid');
             if (imgs.length === 0) {
