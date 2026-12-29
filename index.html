@@ -234,8 +234,8 @@ html:not(.dark) body::before {
 #paperLines i {
   position: absolute; display: block; width: 2px; border-radius: 2px;
   background: linear-gradient(180deg, transparent, var(--line-color,#A67BFF) 32%, rgba(255,255,255,.55) 50%, var(--line-color,#A67BFF) 68%, transparent);
-  opacity: .42; filter: blur(.4px) drop-shadow(0 0 7px var(--line-color,#A67BFF));
-  animation-timing-function: linear; animation-iteration-count: 1; animation-fill-mode: both;
+  opacity: .40; filter: blur(.5px) drop-shadow(0 0 8px var(--line-color,#A67BFF));
+  animation-timing-function: linear; animation-iteration-count: infinite;
 }
 #paperLines i.horiz {
   background: linear-gradient(90deg, transparent, var(--line-color,#A67BFF) 32%, rgba(255,255,255,.55) 50%, var(--line-color,#A67BFF) 68%, transparent);
@@ -292,7 +292,8 @@ html:not(.dark) #tab-settings .accordion-item .w-10 { background: rgba(139,70,25
   #tab-settings .accordion-item .w-10 { width: 34px !important; height: 34px !important; }
 }
 
-#brandLink { color: #A67BFF !important; text-decoration: none; }
+#footerAuthorLink { color: #A67BFF !important; text-decoration: none; }
+#footerAuthorLink:hover { color: #8B46FF !important; }
 
 /* fonts + headings */
 h1, h2, h3, h4, .font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
@@ -363,9 +364,9 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @media (max-width: 480px) {
   header > div { gap: 6px !important; }
   #brandLogoBtn { min-width: 0 !important; overflow: hidden; gap: 8px !important; }
-  #brandLogoBtn > div:last-child, #brandLink { min-width: 0 !important; }
+  #brandLogoBtn > div:last-child { min-width: 0 !important; }
   #brandSubtitle { display: none !important; }
-  #brandLink { font-size: 15px !important; max-width: 44vw; }
+  #brandLogoBtn h1 { font-size: 15px !important; max-width: 44vw; }
   #langToggleBtn { padding-left: 8px !important; padding-right: 8px !important; }
   #langToggleBtn span { display: none !important; }
   #favoritesToggleBtn, #themeToggleBtn { padding: 8px !important; }
@@ -373,7 +374,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* animated gradient title (like the links page) */
 @keyframes textShine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-#heroHeading {
+#brandLogoBtn h1, #heroHeading {
   background-image: linear-gradient(90deg, #63F2AE, #A67BFF, #8B46FF, #63F2AE) !important;
   background-size: 200% 100% !important;
   -webkit-background-clip: text !important; background-clip: text !important;
@@ -397,7 +398,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 #galleryImagesGrid > div { transition: transform .25s ease, box-shadow .25s ease; }
 #galleryImagesGrid > div:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -20px rgba(139,70,255,.5); }
 @media (prefers-reduced-motion: reduce) {
-  #heroHeading { animation: none; }
+  #brandLogoBtn h1, #heroHeading { animation: none; }
   #foldersSection > *, #lessonsSection > *, #examsSection > * { animation: none; }
 }
 
@@ -462,21 +463,21 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
     <header class="sticky top-0 z-40 glass border-b border-slate-200/60 dark:border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
             <!-- Brand Logo (Click 5 times to open Admin) -->
-            <div class="flex items-center gap-3 min-w-0">
-                <button id="brandLogoBtn" type="button" class="flex items-center text-start group focus:outline-none select-none shrink-0" title="Mr. Talaat's board">
-                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
-                        <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-base sm:text-lg tracking-tight">
-                            MT
-                        </div>
+            <button id="brandLogoBtn" type="button" class="flex items-center gap-3 text-start group focus:outline-none select-none" title="Mr. Talaat's board">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-base sm:text-lg tracking-tight">
+                        MT
                     </div>
-                </button>
+                </div>
                 <div class="min-w-0">
-                    <a id="brandLink" href="https://www.facebook.com/share/1FCF6m7kso/" target="_blank" rel="noopener noreferrer" class="block text-base sm:text-xl font-extrabold tracking-tight truncate hover:opacity-80 transition-opacity" style="color:#A67BFF" dir="ltr">yousrykhalid</a>
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-l from-cyan-400 via-blue-500 to-emerald-400 bg-clip-text text-transparent truncate" dir="ltr">
+                        Mr. Talaat's board
+                    </h1>
                     <p id="brandSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
                         أرشيف السبورة وملفات اللغة الإنجليزية
                     </p>
                 </div>
-            </div>
+            </button>
 
             <!-- Right Controls (No Lock Button!) -->
             <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -589,7 +590,7 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
     <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200/60 dark:border-slate-800/60 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
         <p class="font-semibold">
             <span id="footerPrefix">جميع العناصر محفوظة © 2026</span>
-            <a id="footerAuthorLink" href="#" target="_blank" rel="noopener noreferrer" class="text-cyan-500 hover:text-cyan-400 underline underline-offset-4 decoration-cyan-500/40 hover:decoration-cyan-400 transition font-extrabold mx-1">Mr. Talaat's board</a>
+            <a id="footerAuthorLink" href="https://www.facebook.com/share/1FCF6m7kso/" target="_blank" rel="noopener noreferrer" class="font-extrabold mx-1 transition hover:opacity-80" style="color:#A67BFF;text-decoration:none">يسري خالد</a>
         </p>
     </footer>
 
@@ -1508,7 +1509,6 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
             document.getElementById('emptyTitle').textContent = t('emptyTitle');
             document.getElementById('emptyDesc').textContent = t('emptyDesc');
             document.getElementById('footerPrefix').textContent = t('footerPrefix');
-            document.getElementById('footerAuthorLink').href = authorLink || '#';
 
             document.getElementById('lbDrawLabel').textContent = t('drawMode');
             document.getElementById('lbDownloadLabel').textContent = t('download');
@@ -1600,7 +1600,6 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
         // --- Main Render ---
         function render() {
             renderCategoryChips();
-            document.getElementById('footerAuthorLink').href = authorLink || '#';
 
             const favBadge = document.getElementById('favCountBadge');
             if (favorites.length > 0) {
@@ -2973,42 +2972,41 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   if (currentUser) { /* keep session; panel opens on demand */ }
 })();
 
-/* paper lines: exactly ONE line on screen at a time, cycling direction + colour */
+/* paper lines: 3-4 slow soft light lines, cycling direction + colour */
 (function makePaperLines(){
   const box = document.getElementById('paperLines');
   if (!box) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const COLORS = ['#A67BFF', '#8B46FF', '#00BB6E', '#63F2AE', '#EF4444'];
-  let lastDir = -1, lastCol = -1;
-  function spawn(){
-    const el = document.createElement('i');
-    let dir = Math.floor(Math.random() * 4);
-    if (dir === lastDir) dir = (dir + 1 + Math.floor(Math.random() * 3)) % 4;
-    lastDir = dir;
-    let col = Math.floor(Math.random() * COLORS.length);
-    if (col === lastCol) col = (col + 1) % COLORS.length;
-    lastCol = col;
-    el.style.setProperty('--line-color', COLORS[col]);
-    const dur = 6.5 + Math.random() * 4.5;
-    if (dir <= 1) {
-      el.style.left = (8 + Math.random() * 84).toFixed(2) + 'vw';
+  const COUNT = 4;
+  function place(el){
+    const dir = Math.floor(Math.random() * 4);
+    el.style.setProperty('--line-color', COLORS[Math.floor(Math.random() * COLORS.length)]);
+    if (dir < 2) {
+      el.classList.remove('horiz');
+      el.style.left = (6 + Math.random() * 86).toFixed(1) + 'vw';
       el.style.top = '0';
-      el.style.width = (1.5 + Math.random()).toFixed(1) + 'px';
-      el.style.height = (20 + Math.random() * 26).toFixed(0) + 'vh';
+      el.style.width = (1.4 + Math.random() * 1.2).toFixed(1) + 'px';
+      el.style.height = (18 + Math.random() * 24).toFixed(0) + 'vh';
       el.style.animationName = dir === 0 ? 'plRise' : 'plFall';
     } else {
       el.classList.add('horiz');
-      el.style.top = (12 + Math.random() * 70).toFixed(2) + 'vh';
+      el.style.top = (10 + Math.random() * 74).toFixed(1) + 'vh';
       el.style.left = '0';
-      el.style.height = (1.5 + Math.random()).toFixed(1) + 'px';
-      el.style.width = (18 + Math.random() * 22).toFixed(0) + 'vw';
+      el.style.height = (1.4 + Math.random() * 1.2).toFixed(1) + 'px';
+      el.style.width = (16 + Math.random() * 22).toFixed(0) + 'vw';
       el.style.animationName = dir === 2 ? 'plSweep' : 'plSweepBack';
     }
+    const dur = 17 + Math.random() * 13;
     el.style.animationDuration = dur.toFixed(1) + 's';
-    box.appendChild(el);
-    setTimeout(function () { el.remove(); spawn(); }, dur * 1000 + 350);
+    el.style.animationDelay = (-Math.random() * dur * 0.85).toFixed(1) + 's';
   }
-  spawn();
+  for (let i = 0; i < COUNT; i++) {
+    const el = document.createElement('i');
+    place(el);
+    el.addEventListener('animationiteration', function () { place(el); });
+    box.appendChild(el);
+  }
 })();
 
 /* downloads: fetch as blob so the browser really saves the file */
