@@ -119,6 +119,13 @@ module.exports = async (req, res) => {
       lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
       for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
       images = images.slice(0, MAX_IMAGES);
+    } else if (lessonIds.length) {
+      const all = await getAllLessons();
+      const picked = all.filter(l => lessonIds.indexOf(l.id) !== -1 && (l.images || []).length);
+      if (!picked.length) return res.status(400).json({ error: 'مفيش حصص فيها صور في الفولدر ده' });
+      lesson = { title: picked.map(l => l.title).join(' / ').slice(0, 80), day: '', date: '', category: picked[0].category || '' };
+      for (const l of picked) { images = images.concat(l.images || []); if (images.length >= MAX_IMAGES) break; }
+      images = images.slice(0, MAX_IMAGES);
     } else {
       lesson = await getLesson(lessonId);
       if (!lesson) return res.status(404).json({ error: 'الحصة مش موجودة' });
