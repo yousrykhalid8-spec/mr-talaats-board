@@ -377,6 +377,14 @@ html:not(.dark) .folder-tab-card h3 { color: #0B1A13 !important; }
 html:not(.dark) .folder-tab-card p { color: #24463A !important; }
 html:not(.dark) .folder-tab-card span { color: #0B1A13 !important; background: rgba(255,255,255,.72) !important; }
 
+/* light mode: modal headers and inner panels stay light (not grey) */
+html:not(.dark) [class*="bg-slate-900/7"], html:not(.dark) [class*="bg-slate-900/6"], html:not(.dark) [class*="bg-slate-950/9"] {
+  background-color: rgba(255,253,246,.96) !important;
+}
+html:not(.dark) #lessonGalleryModal h3, html:not(.dark) #adminPanelModal h3 { color: #0B1A13 !important; }
+html:not(.dark) #lessonGalleryModal p, html:not(.dark) #adminPanelModal p { color: #33544A !important; }
+html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .glass { box-shadow: 0 24px 60px -30px rgba(11,26,19,.35); }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
