@@ -478,6 +478,31 @@ html:not(.dark) #closeGalleryModalBtn { background: #0B1A13 !important; }
   #closeGalleryModalBtn { width: 38px; height: 38px; min-width: 38px; }
 }
 
+/* ---------- lesson cover art (we4code look) ---------- */
+.cover-art { background: linear-gradient(135deg, #07110D 0%, #0B1A13 52%, #16112E 100%); }
+.cover-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(99,242,174,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(99,242,174,.10) 1px, transparent 1px); background-size: 26px 26px; }
+.cover-glow { position: absolute; width: 210px; height: 210px; border-radius: 50%; filter: blur(42px); opacity: .5; }
+.cover-glow-a { background: #00BB6E; top: -70px; right: -50px; }
+.cover-glow-b { background: #8B46FF; bottom: -80px; left: -40px; opacity: .45; }
+.cover-title { font-family: var(--font-heading) !important; font-size: 15px; line-height: 1.35; color: #EAF6EF; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+.cover-meta { font-size: 10.5px; color: #A9C4B8; margin-top: 3px; }
+.cover-chip { font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; line-height: 1.5; }
+.cover-chip-violet { color: #C9B6FF; background: rgba(139,70,255,.18); border: 1px solid rgba(166,123,255,.45); }
+.cover-chip-green { color: #63F2AE; background: rgba(0,187,110,.14); border: 1px solid rgba(99,242,174,.40); }
+.cover-mark { width: 38px; height: 38px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #A67BFF; background: rgba(139,70,255,.12); border: 1px solid rgba(166,123,255,.45); font-family: var(--font-heading) !important; }
+.cover-count { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: #EAF6EF; background: rgba(5,8,7,.62); border: 1px solid rgba(99,242,174,.28); padding: 2px 7px; border-radius: 10px; }
+html:not(.dark) .cover-art { background: linear-gradient(135deg, #FFFFFF 0%, #F1FAF4 52%, #F5F0FF 100%); }
+html:not(.dark) .cover-grid { background-image: linear-gradient(rgba(0,150,90,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(0,150,90,.10) 1px, transparent 1px); }
+html:not(.dark) .cover-glow-a { opacity: .22; }
+html:not(.dark) .cover-glow-b { opacity: .22; }
+html:not(.dark) .cover-title { color: #0B1A13; }
+html:not(.dark) .cover-meta { color: #3F5548; }
+html:not(.dark) .cover-chip-violet { color: #6B21D6; background: rgba(139,70,255,.12); border-color: rgba(139,70,255,.35); }
+html:not(.dark) .cover-chip-green { color: #046B45; background: rgba(0,187,110,.12); border-color: rgba(0,150,90,.35); }
+html:not(.dark) .cover-mark { color: #7A3BE0; background: rgba(139,70,255,.10); border-color: rgba(139,70,255,.35); }
+html:not(.dark) .cover-count { color: #0B1A13; background: rgba(255,255,255,.82); border-color: rgba(0,150,90,.25); }
+@media (max-width: 430px) { .cover-title { font-size: 13.5px !important; } .cover-mark { width: 32px; height: 32px; font-size: 11.5px; border-radius: 11px; } }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -1611,19 +1636,26 @@ html:not(.dark) #closeGalleryModalBtn { background: #0B1A13 !important; }
                 </div>`;
             }
 
+            const _unit = ((folders.find(f => f.id === l.folderId) || {}).name || '').trim();
             return `
-            <div class="relative aspect-[16/10] overflow-hidden cursor-pointer group bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950 border-b border-white/5 flex flex-col items-center justify-center p-5 text-center">
-                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(rgba(34,211,238,0.6) 1px, transparent 1px); background-size: 18px 18px;"></div>
-                <div class="relative z-10 w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 mb-2.5 group-hover:scale-110 transition">
-                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-sm">MT</div>
+            <div class="relative aspect-[16/10] overflow-hidden cursor-pointer group cover-art border-b border-white/5">
+                <div class="cover-grid"></div>
+                <div class="cover-glow cover-glow-a"></div>
+                <div class="cover-glow cover-glow-b"></div>
+                <div class="relative z-10 h-full flex items-center justify-between gap-3 px-4">
+                    <div class="min-w-0 flex-1 text-start" dir="rtl">
+                        <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
+                            ${_unit ? `<span class="cover-chip cover-chip-violet">${_unit}</span>` : ''}
+                            <span class="cover-chip cover-chip-green">${l.category || ''}</span>
+                        </div>
+                        <h3 class="cover-title">${l.title}</h3>
+                        <p class="cover-meta">${l.day} • ${l.date}</p>
+                    </div>
+                    <div class="cover-mark shrink-0">MT</div>
                 </div>
-                <p class="relative z-10 text-xs font-extrabold text-cyan-300 tracking-wide uppercase" dir="ltr">Mr. Talaat's board</p>
-                <p class="relative z-10 text-[11px] text-slate-400 mt-1 line-clamp-1">${l.day} • ${l.date}</p>
-
-                ${l.pinned ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow"><i data-lucide="pin" class="w-3 h-3"></i> ${t('pinned')}</span>` : ''}
-                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl bg-cyan-500/90 text-white text-[11px] font-bold">${l.category}</span>
-                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-slate-950/80 border border-emerald-500/30 text-emerald-300 text-[11px] font-extrabold flex items-center gap-1">
-                    <i data-lucide="images" class="w-3.5 h-3.5"></i> ${count} ${imgWord}
+                ${l.pinned ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center gap-1 shadow"><i data-lucide="pin" class="w-3 h-3"></i> ${t('pinned')}</span>` : ''}
+                <span class="absolute bottom-2.5 left-2.5 cover-count">
+                    <i data-lucide="images" class="w-3 h-3"></i> ${count} ${imgWord}
                 </span>
             </div>`;
         }
