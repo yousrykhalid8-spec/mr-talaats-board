@@ -516,6 +516,35 @@ html.dark #emptyState.is-empty-folder p { color: #A9C4B8 !important; }
 @keyframes emptyFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { #emptyState.is-empty-folder #emptyIcon { animation: none; } }
 
+/* ---------- AI panel (lesson assistant + summary) ---------- */
+.ai-card { border-radius: 18px; padding: 12px; border: 1px solid rgba(166,123,255,.30);
+  background: linear-gradient(150deg, rgba(139,70,255,.10), rgba(0,187,110,.06)); }
+.ai-badge { display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+  color: #04170E; background: linear-gradient(135deg,#63F2AE,#A67BFF); padding: 2px 7px; border-radius: 8px; }
+.ai-title { color: #EAF6EF; }
+.ai-ghost { font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 10px;
+  color: #C9B6FF; background: rgba(139,70,255,.16); border: 1px solid rgba(166,123,255,.40); transition: .2s; }
+.ai-ghost:hover { background: rgba(139,70,255,.28); }
+.ai-ghost:disabled { opacity: .6; }
+.ai-send { font-size: 12px; font-weight: 800; padding: 8px 14px; border-radius: 11px; color: #04170E;
+  background: linear-gradient(135deg,#00BB6E,#63F2AE); border: 0; }
+.ai-send:hover { filter: brightness(1.06); }
+.ai-answer { font-size: 12.5px; line-height: 1.75; color: #EAF6EF; background: rgba(5,8,7,.55);
+  border: 1px solid rgba(99,242,174,.22); border-radius: 13px; padding: 10px 12px; }
+.ai-answer-err { color: #FCA5A5; border-color: rgba(239,68,68,.35); background: rgba(69,10,10,.35); font-size: 12.5px; border-radius: 13px; padding: 10px 12px; }
+.ai-h { font-size: 11px; font-weight: 800; color: #63F2AE; }
+.ai-list { list-style: decimal; padding-inline-start: 18px; margin-top: 4px; }
+.ai-list li { font-size: 12px; line-height: 1.8; color: #EAF6EF; }
+.ai-a { display: block; font-size: 11px; color: #A9C4B8; }
+.ai-muted { font-size: 11.5px; color: #A9C4B8; }
+html:not(.dark) .ai-card { background: linear-gradient(150deg, rgba(139,70,255,.08), rgba(0,187,110,.07)); border-color: rgba(139,70,255,.28); }
+html:not(.dark) .ai-title { color: #0B1A13; }
+html:not(.dark) .ai-answer { color: #0B1A13; background: #fff; border-color: rgba(0,150,90,.25); }
+html:not(.dark) .ai-list li { color: #12201A; }
+html:not(.dark) .ai-a, html:not(.dark) .ai-muted { color: #3F5548; }
+html:not(.dark) .ai-h { color: #046B45; }
+html:not(.dark) #aiQuestionInput { background: #fff !important; color: #0B1A13 !important; border-color: rgba(0,150,90,.25) !important; }
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -689,6 +718,21 @@ html.dark #emptyState.is-empty-folder p { color: #A9C4B8 !important; }
             <!-- Body -->
             <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
                 <p id="galleryDetails" class="text-xs sm:text-sm text-slate-300 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 leading-relaxed"></p>
+                <div id="aiPanel" class="ai-card">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <span class="ai-badge">AI</span>
+                            <p class="text-xs font-extrabold ai-title">مساعد السبورة</p>
+                        </div>
+                        <button id="aiSummaryBtn" type="button" class="ai-ghost">ملخص الحصة: 5 نقط + 3 أسئلة</button>
+                    </div>
+                    <div id="aiSummaryBox" class="hidden mt-2.5 space-y-2"></div>
+                    <div class="mt-3 flex items-center gap-2">
+                        <input id="aiQuestionInput" type="text" placeholder="اسأل عن أي حاجة في سبورة الحصة..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                        <button id="aiAskBtn" type="button" class="ai-send">اسأل</button>
+                    </div>
+                    <div id="aiAnswer" class="hidden mt-2.5"></div>
+                </div>
                 <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- All images rendered here -->
                 </div>
@@ -1878,10 +1922,82 @@ html.dark #emptyState.is-empty-folder p { color: #A9C4B8 !important; }
         // =========================================================
         // LESSON GALLERY MODAL (Shows ALL 5-8+ images for a lesson)
         // =========================================================
+        // --- AI helper (serverless endpoint; no key in the page) ---
+        const AI_API = (location.hostname.indexOf('vercel.app') !== -1 || location.hostname === 'localhost')
+            ? '/api/lesson-ai'
+            : 'https://mr-talaats-board.vercel.app/api/lesson-ai';
+        let aiLessonId = null;
+        let aiBusy = false;
+
+        function aiSetAnswer(html, kind) {
+            const box = document.getElementById('aiAnswer');
+            if (!box) return;
+            box.className = 'mt-2.5 ' + (kind === 'err' ? 'ai-answer ai-answer-err' : 'ai-answer');
+            box.innerHTML = html;
+            box.classList.remove('hidden');
+        }
+
+        async function aiPost(payload) {
+            const res = await fetch(AI_API, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (!res.ok) throw new Error(data.error || 'حصلت مشكلة، جرب تاني');
+            return data;
+        }
+
+        async function aiAsk() {
+            if (aiBusy || !aiLessonId) return;
+            const input = document.getElementById('aiQuestionInput');
+            const q = (input.value || '').trim();
+            if (!q) return;
+            aiBusy = true;
+            aiSetAnswer('بفكر في سؤالك...', 'ok');
+            try {
+                const data = await aiPost({ lessonId: aiLessonId, question: q });
+                aiSetAnswer((data.answer || '').replace(/
+/g, '<br>'), 'ok');
+            } catch (e) {
+                aiSetAnswer(e.message, 'err');
+            }
+            aiBusy = false;
+        }
+
+        async function aiSummary() {
+            if (aiBusy || !aiLessonId) return;
+            const box = document.getElementById('aiSummaryBox');
+            const btn = document.getElementById('aiSummaryBtn');
+            aiBusy = true;
+            box.classList.remove('hidden');
+            box.innerHTML = '<p class="ai-muted">بقرا السبورة وبجمع الملخص...</p>';
+            btn.disabled = true;
+            try {
+                const data = await aiPost({ lessonId: aiLessonId, mode: 'summary' });
+                let html = '<p class="ai-h">النقط الأساسية</p><ol class="ai-list">';
+                (data.points || []).forEach(function (pt) { html += '<li>' + pt + '</li>'; });
+                html += '</ol><p class="ai-h mt-2">أسئلة سريعة</p><ol class="ai-list ai-list-q">';
+                (data.questions || []).forEach(function (item) {
+                    html += '<li>' + (item.q || '') + '<span class="ai-a">الإجابة: ' + (item.a || '') + '</span></li>';
+                });
+                html += '</ol>';
+                box.innerHTML = html;
+            } catch (e) {
+                box.innerHTML = '<p class="ai-answer-err">' + e.message + '</p>';
+            }
+            btn.disabled = false;
+            aiBusy = false;
+        }
+
         window.openLessonGallery = function(lessonId) {
             const lesson = lessons.find(l => l.id === lessonId);
             if (!lesson) return;
             const imgs = lesson.images || [];
+            aiLessonId = lessonId;
+            const _aiQ = document.getElementById('aiQuestionInput'); if (_aiQ) _aiQ.value = '';
+            const _aiA = document.getElementById('aiAnswer'); if (_aiA) { _aiA.className = 'hidden'; _aiA.innerHTML = ''; }
+            const _aiS = document.getElementById('aiSummaryBox'); if (_aiS) { _aiS.className = 'hidden mt-2.5 space-y-2'; _aiS.innerHTML = ''; }
             document.getElementById('galleryCategoryBadge').textContent = lesson.category;
             document.getElementById('galleryCountBadge').textContent = `${imgs.length} ${imgs.length === 1 ? t('imgSingle') : t('imgPlural')}`;
             document.getElementById('galleryTitle').textContent = lesson.title;
@@ -1957,6 +2073,11 @@ html.dark #emptyState.is-empty-folder p { color: #A9C4B8 !important; }
             lucide.createIcons();
         };
 
+        document.getElementById('aiAskBtn').addEventListener('click', aiAsk);
+        document.getElementById('aiSummaryBtn').addEventListener('click', aiSummary);
+        document.getElementById('aiQuestionInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); aiAsk(); }
+        });
         document.getElementById('closeGalleryModalBtn').addEventListener('click', () => {
             document.getElementById('lessonGalleryModal').classList.add('hidden');
             document.body.style.overflow = '';
