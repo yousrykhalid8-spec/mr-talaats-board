@@ -3937,6 +3937,17 @@ window.downloadLessonImages = async function (lessonId) {
   }
 };
 
+
+window.MTBoard = {
+  get lessons() { return typeof lessons !== 'undefined' ? lessons : []; },
+  get activeFolderId() { return typeof activeFolderId !== 'undefined' ? activeFolderId : null; },
+  get aiLessonId() { return typeof aiLessonId !== 'undefined' ? aiLessonId : null; },
+  folderIds: function () { try { return typeof folderLessonIds === 'function' ? folderLessonIds() : []; } catch (e) { return []; } },
+  ask: function (p) { return aiPost(p); },
+  fmt: function (t) { return aiFormat(t); },
+  wantsQuiz: function (t) { try { return typeof aiWantsQuiz === 'function' ? aiWantsQuiz(t) : false; } catch (e) { return false; } },
+  openExam: function (ids, title, n) { try { openExamPage(ids, title, n); } catch (e) {} }
+};
     </script>
 
 <style>
@@ -4015,16 +4026,12 @@ window.downloadLessonImages = async function (lessonId) {
 
   function ids() {
     try {
-      if (typeof activeFolderId !== 'undefined' && activeFolderId && typeof folderLessonIds === 'function') {
-        var f = folderLessonIds();
-        if (f && f.length) return f;
-      }
-      if (typeof aiLessonId !== 'undefined' && aiLessonId) return [aiLessonId];
-      if (typeof lessons !== 'undefined' && lessons) {
-        return lessons.filter(function (l) { return (l.images || []).length; }).slice(0, 2).map(function (l) { return l.id; });
-      }
-    } catch (e) {}
-    return [];
+      var B = window.MTBoard;
+      if (!B) return [];
+      if (B.activeFolderId) { var f = B.folderIds(); if (f && f.length) return f; }
+      if (B.aiLessonId) return [B.aiLessonId];
+      return (B.lessons || []).filter(function (l) { return (l.images || []).length; }).slice(0, 2).map(function (l) { return l.id; });
+    } catch (e) { return []; }
   }
 
   function newConvo() {
@@ -4079,7 +4086,7 @@ window.downloadLessonImages = async function (lessonId) {
       return;
     }
     try {
-      if (typeof aiWantsQuiz === 'function' && aiWantsQuiz(text)) {
+      if (window.MTBoard && window.MTBoard.wantsQuiz(text)) {
         thinking.classList.remove('fa-typing');
         thinking.textContent = 'عايز كام سؤال؟';
         var row = el('div', '');
@@ -4088,7 +4095,7 @@ window.downloadLessonImages = async function (lessonId) {
           var b = el('button', 'fa-chip', n + ' أسئلة');
           b.type = 'button';
           b.addEventListener('click', function () {
-            if (typeof openExamPage === 'function') openExamPage(use, 'امتحان', n);
+            if (window.MTBoard) window.MTBoard.openExam(use, 'امتحان', n);
           });
           row.appendChild(b);
         });
@@ -4097,9 +4104,9 @@ window.downloadLessonImages = async function (lessonId) {
         save();
         return;
       }
-      var data = await aiPost({ lessonIds: use, question: text, history: historyList() });
+      var data = await window.MTBoard.ask({ lessonIds: use, question: text, history: historyList() });
       thinking.classList.remove('fa-typing');
-      thinking.innerHTML = aiFormat(data.answer || 'مفيش إجابة، جرب تسأل بطريقة تانية.');
+      thinking.innerHTML = window.MTBoard.fmt(data.answer || 'مفيش إجابة، جرب تسأل بطريقة تانية.');
       cur.msgs.push({ r: 'bot', t: data.answer || '' });
       save();
     } catch (e) {
