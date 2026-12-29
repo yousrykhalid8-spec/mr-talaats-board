@@ -6,7 +6,8 @@
  */
 const DB_URL = 'https://mr-talaat-default-rtdb.firebaseio.com';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const MAX_IMAGES = 6;
+const MAX_IMAGES = 10;
+const SUMMARY_TTL = 15 * 60 * 1000;
 const QUIZ_BUILD = 'single-answer-1';
 
 const rate = new Map();               // ip -> {count, ts}  (best effort, per instance)
@@ -37,18 +38,26 @@ async function getLesson(lessonId) {
   return list.find(l => l && l.id === lessonId) || null;
 }
 
-function thumb(url) {
+function thumb(url, w) {
   if (!url || url.indexOf('res.cloudinary.com') === -1) return url;
-  return url.replace('/upload/', '/upload/w_1100,q_65,f_jpg/');
+  return url.replace('/upload/', '/upload/w_' + (w || 1100) + ',q_65,f_jpg/');
 }
 
 async function fetchInline(url) {
-  const r = await fetch(thumb(url));
-  if (!r.ok) return null;
-  const buf = Buffer.from(await r.arrayBuffer());
-  if (buf.length > 3.5 * 1024 * 1024) return null;
-  const mime = r.headers.get('content-type') || 'image/jpeg';
-  return { inline_data: { mime_type: mime.split(';')[0], data: buf.toString('base64') } };
+  // لو الصورة كبيرة على الموديل، نجرب نسخة أصغر قبل ما نستسلم
+  const tries = [thumb(url, 1100), thumb(url, 800)];
+  for (let i = 0; i < tries.length; i++) {
+    const u = tries[i];
+    if (i && u === tries[0]) break;
+    let r;
+    try { r = await fetch(u); } catch (e) { continue; }
+    if (!r.ok) continue;
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > 3.5 * 1024 * 1024) continue;
+    const mime = r.headers.get('content-type') || 'image/jpeg';
+    return { inline_data: { mime_type: mime.split(';')[0], data: buf.toString('base64') } };
+  }
+  return null;
 }
 
 function inlineFromDataUrl(u) {
@@ -242,6 +251,8 @@ function buildPrompt(lesson, mode, question, want) {
 جاوب سؤال الطالب ده بالاعتماد على صور السبورة المرفقة بس: "${question}"
 انت شايف صور السبورة المرفقة وبتقراها عادي — اقراها كويس وفسّر اللي فيها بالتفصيل.
 مصدر إجابتك الوحيد هو صور السبورة دي.
+لو السؤال اختيار من متعدد في الجرامر: قول الاختيار الصح واحد بس، وبعده سطر قصير بالسبب.
+لو مش متأكد من حاجة في السبورة قول إنها مش واضحة — ممنوع تخمّن أو تجاوب من معرفة عامة بره السبورة.
 لو السؤال عن حاجة مش واضحة في السبورة، قول بصراحة إنها مش واضحة في سبورة الحصة دي واقترح عليه يفتح حصة تانية فيها الشرح.
 ممنوع تمامًا إنك تقول «مش قادر أقرا الصور» أو «مش شايف الصور» — الصور قدامك وانت بتقراها.
 لو الطالب طلب تلخيص/شرح الحصة أو سمّى حصة (زي «الحصة nn» أو «حصة قاعدة after») أو طلب من غير ما يحدد صورة، اكتب ردك صورة صورة بالترتيب: «صورة ١: ملخص قصير لمحتواها (القاعدة والأمثلة اللي فيها) في سطرين-تلاتة»، وهكذا لكل صورة مرفقة (الصورة الأولى المرفقة = صورة ١)، وبعدين سطر أخير «الملخص: ...» فيه ملخص عام قصير للحصة.
@@ -277,8 +288,6 @@ module.exports = async (req, res) => {
   if (mode === 'qa' && !question.trim() && !userImage) return res.status(400).json({ error: 'اكتب سؤالك الأول' });
 
   try {
-    if (mode === 'summary' && summaryCache.has(lessonId)) return res.status(200).json(summaryCache.get(lessonId));
-
     let lesson = null;
     let images = [];
     if (mode === 'quiz' || lessonIds.length) {
@@ -296,6 +305,11 @@ module.exports = async (req, res) => {
       images = (lesson.images || []).slice(0, MAX_IMAGES);
     }
     if (!images.length) return res.status(400).json({ error: 'الحصة دي مفيهاش صور' });
+    const sumKey = (lessonId || lessonIds.join(',')) + '|' + images.length;
+    if (mode === 'summary') {
+      const cached = summaryCache.get(sumKey);
+      if (cached && Date.now() - cached.ts < SUMMARY_TTL) return res.status(200).json(cached.data);
+    }
     const wantImage = (typeof body.imageIndex === 'number' && body.imageIndex >= 0) ? Math.floor(body.imageIndex) : -1;
     if (wantImage >= 0) {
       if (wantImage >= images.length) return res.status(400).json({ error: 'الصورة رقم ' + (wantImage + 1) + ' مش موجودة في الحصة دي' });
@@ -313,7 +327,12 @@ module.exports = async (req, res) => {
       promptText = 'الصورة المرفقة دي هي صورة رقم ' + (wantImage + 1) + ' من صور السبورة بالترتيب. الطالب طلب الصورة دي بالذات — اشرح/لخص الصورة دي بس ومتتكلمش عن غيرها.\n' + promptText;
     }
     if (userPart && mode === 'qa') {
-      promptText = 'الطالب بعت صورة (آخر صورة في الرسالة). اقراها كويس ورد على سؤاله عنها: ' + (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي');
+      promptText += '\n\nالطالب بعت صورة كمان (آخر صورة في الرسالة). اقراها كويس وجاوب على ده: ' +
+        (question.trim() || 'اشرح لي اللي في الصورة دي وقولي لو فيه غلط في حلي') +
+        '\nلو الصورة فيها حل الطالب، صحّحه وقول له الصح فين وليه، بالاعتماد على السبورة.';
+    }
+    if (good.length < images.length) {
+      promptText += '\n\nتنبيه: ' + (images.length - good.length) + ' صورة من صور الحصة مش وصلت معايا. متخمّنش اللي فيها — لو السؤال محتاجها قول للطالب يرفعها تاني.';
     }
 
     const payload = {
@@ -379,7 +398,7 @@ module.exports = async (req, res) => {
       if (m) { try { out = JSON.parse(m[0]); } catch (e) { out = null; } }
       if (!out || !Array.isArray(out.points)) return res.status(502).json({ error: 'الملخص مش واضح، جرب تاني' });
       const result = { points: out.points.slice(0, 5), questions: (out.questions || []).slice(0, 3) };
-      summaryCache.set(lessonId, result);
+      summaryCache.set(sumKey, { ts: Date.now(), data: result });
       return res.status(200).json(result);
     }
     return res.status(200).json({ answer: text || 'مقدرتش أطلع إجابة، جرب تسأل بطريقة تانية.' });
