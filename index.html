@@ -627,6 +627,23 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
 .ai-attach-x { margin-right: auto; width: 24px; height: 24px; border-radius: 8px; border: 1px solid rgba(239,68,68,.4); color: #EF4444; font-size: 12px; }
 .ai-msg-img { max-width: 170px; border-radius: 10px; display: block; }
 .ai-badge svg { width: 14px; height: 14px; display: block; }
+/* composer contrast for the folder chat + recording bar */
+html:not(.dark) #folderQuestionInput { background: #fff !important; color: #0B1A13 !important; border-color: rgba(0,150,90,.25) !important; }
+#folderQuestionInput { background: rgba(5,8,7,.92) !important; color: #EAF6EF !important; border: 1px solid rgba(99,242,174,.22) !important; }
+#folderQuestionInput::placeholder { color: #7E9C8E !important; }
+html:not(.dark) #folderQuestionInput::placeholder { color: #6B8A7C !important; }
+html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-color: #00BB6E !important; font-weight: 700; }
+#aiQuestionInput, #folderQuestionInput { font-weight: 700; }
+.rec-bar {
+  display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: 12px;
+  border: 1px solid rgba(239,68,68,.45); background: rgba(239,68,68,.10);
+}
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #EF4444; animation: recPulse 1s infinite; flex: 0 0 10px; }
+@keyframes recPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .45; } }
+.rec-txt { font-size: 11px; font-weight: 800; color: #B91C1C; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-time { font-size: 11px; font-weight: 800; color: #B91C1C; direction: ltr; }
+.rec-cancel, .rec-send { font-size: 11px; font-weight: 800; border-radius: 9px; padding: 5px 9px; border: 1px solid rgba(239,68,68,.5); color: #B91C1C; background: #fff; }
+.rec-send { background: linear-gradient(135deg,#00BB6E,#63F2AE); color: #04170E; border-color: transparent; }
 
 </style>
 </head>
@@ -2270,6 +2287,69 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             try { rec.start(); } catch (e) { btn.classList.remove('rec'); }
         }
 
+        let aiRec = null;
+
+        function aiRecStop(cancel) {
+            if (!aiRec) return;
+            const st = aiRec;
+            aiRec = null;
+            try { if (cancel) st.rec.abort(); else st.rec.stop(); } catch (e) {}
+            if (st.btn) st.btn.classList.remove('rec');
+            if (st.timer) clearInterval(st.timer);
+            if (st.bar && st.bar.parentNode) st.bar.parentNode.removeChild(st.bar);
+        }
+
+        function aiVoiceStart(btnId, inputId, appendFn, askFn) {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const btn = document.getElementById(btnId);
+            const input = document.getElementById(inputId);
+            if (!btn || !input) return;
+            if (aiRec) { aiRecStop(true); return; }
+            if (!SR) { appendFn('الفويس مش مدعوم في المتصفح ده — اكتب سؤالك أو ابعت صورة.'); return; }
+            const rec = new SR();
+            rec.lang = 'en-US';
+            rec.interimResults = true;
+            rec.continuous = true;
+            const bar = document.createElement('div');
+            bar.className = 'rec-bar';
+            bar.innerHTML = '<span class="rec-dot"></span><span class="rec-txt">بسمعك... اتكلم</span><span class="rec-time">0:00</span>' +
+                '<button type="button" class="rec-cancel">إلغاء</button><button type="button" class="rec-send">إرسال</button>';
+            const row = input.parentElement;
+            row.parentElement.insertBefore(bar, row);
+            const timeEl = bar.querySelector('.rec-time');
+            const txtEl = bar.querySelector('.rec-txt');
+            const started = Date.now();
+            let finalText = '';
+            const timer = setInterval(function () {
+                const sec = Math.floor((Date.now() - started) / 1000);
+                timeEl.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+            }, 500);
+            aiRec = { rec: rec, btn: btn, bar: bar, timer: timer };
+            btn.classList.add('rec');
+            rec.onresult = function (ev) {
+                let t = '';
+                for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + ' ';
+                finalText = t.trim();
+                txtEl.textContent = finalText || 'بسمعك... اتكلم';
+            };
+            rec.onerror = function () { txtEl.textContent = 'مسمعتش حاجة — جرب تاني أو اكتب'; };
+            rec.onend = function () {
+                if (!aiRec) return;
+                btn.classList.remove('rec');
+                clearInterval(timer);
+                txtEl.textContent = finalText ? ('جاهز: ' + finalText) : 'مفيش كلام مسموع — جرب تاني';
+            };
+            bar.querySelector('.rec-cancel').addEventListener('click', function () { aiRecStop(true); });
+            bar.querySelector('.rec-send').addEventListener('click', function () {
+                const text = (finalText || '').trim();
+                aiRecStop(false);
+                if (!text) { appendFn('مسمعتش حاجة — جرب تاني أو اكتب سؤالك.'); return; }
+                input.value = text;
+                askFn();
+            });
+            try { rec.start(); } catch (e) { aiRecStop(true); }
+        }
+
         function aiFormat(txt) {
             let t = String(txt || '');
             t = t.replace(/^\s*#{1,6}\s*/gm, '');
@@ -2498,7 +2578,9 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
         document.getElementById('folderQuizBtn').addEventListener('click', folderQuizStart);
         document.getElementById('folderAskBtn').addEventListener('click', folderAsk);
         document.getElementById('folderQuestionInput').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); folderAsk(); } });
-        document.getElementById('folderVoiceBtn').addEventListener('click', folderStartVoice);
+        document.getElementById('folderVoiceBtn').addEventListener('click', function () {
+            aiVoiceStart('folderVoiceBtn', 'folderQuestionInput', function (m) { folderAppend('bot', m); }, folderAsk);
+        });
         document.getElementById('folderPhotoBtn').addEventListener('click', function () { document.getElementById('folderPhotoInput').click(); });
         document.getElementById('folderPhotoInput').addEventListener('change', async function (ev) {
             const f = ev.target.files && ev.target.files[0];
@@ -2514,7 +2596,9 @@ html:not(.dark) .ai-attach span { color: #3F5548; }
             aiBusy = false;
         });
         document.getElementById('aiPhotoBtn').addEventListener('click', function () { document.getElementById('aiPhotoInput').click(); });
-        document.getElementById('aiVoiceBtn').addEventListener('click', aiStartVoice);
+        document.getElementById('aiVoiceBtn').addEventListener('click', function () {
+            aiVoiceStart('aiVoiceBtn', 'aiQuestionInput', function (m) { aiAppend('bot', m); }, aiAsk);
+        });
         document.getElementById('aiPhotoInput').addEventListener('change', async function (ev) {
             const f = ev.target.files && ev.target.files[0];
             ev.target.value = '';
