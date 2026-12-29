@@ -198,6 +198,12 @@
     </style>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
 <style id="paperTheme">
+:root{
+  /* we4code real CSS tokens (read from we4code.com stylesheets) */
+  --w4-violet-500: #8B46FF;   /* electric-violet-500 */
+  --w4-violet-400: #A67BFF;   /* electric-violet-400 (the light violet used for headings/icons) */
+  --w4-violet-soft: rgba(166,123,255,.30);
+}
 /* ===== «ورق كراسة» theme — palette from we4code.com ===== */
 html { background: #050807; }
 body { background: transparent !important; font-family: 'Almarai','Cairo',sans-serif !important; color: #EAF6EF; overflow-x: hidden; }
@@ -227,7 +233,7 @@ html:not(.dark) body::before {
 #paperLines { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 #paperLines i {
   position: absolute; display: block; width: 2px; border-radius: 2px;
-  background: linear-gradient(180deg, transparent, #8B46FF 35%, #C9A9FF 50%, #8B46FF 65%, transparent);
+  background: linear-gradient(180deg, transparent, #8B46FF 35%, #A67BFF 50%, #8B46FF 65%, transparent);
   opacity: .38; filter: blur(.3px);
   animation: plRise linear infinite;
 }
@@ -239,7 +245,7 @@ html:not(.dark) body::before {
 /* fonts + headings */
 h1, h2, h3, h4, .font-extrabold { font-family: 'Almarai','Cairo',sans-serif !important; }
 #heroHeading {
-  background: linear-gradient(95deg, #63F2AE 0%, #C9A9FF 60%, #8B46FF 100%);
+  background: linear-gradient(95deg, #63F2AE 0%, #A67BFF 60%, #8B46FF 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent !important;
 }
 
@@ -266,7 +272,10 @@ html:not(.dark) .glass { background: rgba(255,253,246,.94) !important; border-co
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 .bg-blue-600, .bg-violet-600 { background-color: #8B46FF !important; }
-.text-blue-400, .text-violet-400 { color: #C9A9FF !important; }
+.text-blue-400, .text-violet-400, .text-violet-300 { color: #A67BFF !important; }
+.bg-violet-500\/20 { background-color: rgba(139,70,255,.20) !important; }
+.border-violet-500, .border-violet-500\/30 { border-color: rgba(139,70,255,.30) !important; }
+.ring-violet-500\/30 { --tw-ring-color: rgba(139,70,255,.30) !important; }
 
 /* balanced layout: no dead space beside cards */
 #foldersSection { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; }
@@ -313,7 +322,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 /* animated gradient title (like the links page) */
 @keyframes textShine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
 #brandLogoBtn h1, #heroHeading {
-  background-image: linear-gradient(90deg, #63F2AE, #DCD0FF, #8B46FF, #63F2AE) !important;
+  background-image: linear-gradient(90deg, #63F2AE, #A67BFF, #8B46FF, #63F2AE) !important;
   background-size: 200% 100% !important;
   -webkit-background-clip: text !important; background-clip: text !important;
   color: transparent !important;
@@ -346,16 +355,16 @@ html, body { max-width: 100%; overflow-x: hidden; }
   border-color: rgba(99,242,174,.34) !important;
 }
 .folder-theme-cyan .folder-tab-lip, .folder-theme-cyan .folder-tab-body {
-  background: linear-gradient(135deg, rgba(99,242,174,.34) 0%, rgba(5,12,9,.92) 55%, rgba(220,208,255,.20) 100%) !important;
+  background: linear-gradient(135deg, rgba(99,242,174,.34) 0%, rgba(5,12,9,.92) 55%, rgba(166,123,255,.20) 100%) !important;
   border-color: rgba(99,242,174,.30) !important;
 }
 .folder-theme-violet .folder-tab-lip, .folder-theme-violet .folder-tab-body {
-  background: linear-gradient(135deg, rgba(139,70,255,.44) 0%, rgba(6,6,12,.92) 55%, rgba(220,208,255,.22) 100%) !important;
+  background: linear-gradient(135deg, rgba(139,70,255,.44) 0%, rgba(6,6,12,.92) 55%, rgba(166,123,255,.22) 100%) !important;
   border-color: rgba(139,70,255,.42) !important;
 }
 .folder-theme-amber .folder-tab-lip, .folder-theme-amber .folder-tab-body {
-  background: linear-gradient(135deg, rgba(220,208,255,.26) 0%, rgba(6,6,12,.92) 55%, rgba(139,70,255,.28) 100%) !important;
-  border-color: rgba(220,208,255,.30) !important;
+  background: linear-gradient(135deg, rgba(166,123,255,.26) 0%, rgba(6,6,12,.92) 55%, rgba(139,70,255,.28) 100%) !important;
+  border-color: rgba(166,123,255,.30) !important;
 }
 html:not(.dark) .folder-theme-emerald .folder-tab-lip, html:not(.dark) .folder-theme-emerald .folder-tab-body {
   background: linear-gradient(135deg, rgba(0,187,110,.22) 0%, rgba(255,253,246,.97) 58%, rgba(99,242,174,.26) 100%) !important;
@@ -366,11 +375,11 @@ html:not(.dark) .folder-theme-cyan .folder-tab-lip, html:not(.dark) .folder-them
   border-color: rgba(0,150,90,.30) !important;
 }
 html:not(.dark) .folder-theme-violet .folder-tab-lip, html:not(.dark) .folder-theme-violet .folder-tab-body {
-  background: linear-gradient(135deg, rgba(139,70,255,.24) 0%, rgba(255,253,246,.97) 58%, rgba(220,208,255,.42) 100%) !important;
+  background: linear-gradient(135deg, rgba(139,70,255,.24) 0%, rgba(255,253,246,.97) 58%, rgba(166,123,255,0.34) 100%) !important;
   border-color: rgba(139,70,255,.38) !important;
 }
 html:not(.dark) .folder-theme-amber .folder-tab-lip, html:not(.dark) .folder-theme-amber .folder-tab-body {
-  background: linear-gradient(135deg, rgba(220,208,255,.55) 0%, rgba(255,253,246,.97) 58%, rgba(139,70,255,.18) 100%) !important;
+  background: linear-gradient(135deg, rgba(166,123,255,0.30) 0%, rgba(255,253,246,.97) 58%, rgba(139,70,255,.18) 100%) !important;
   border-color: rgba(139,70,255,.30) !important;
 }
 html:not(.dark) .folder-tab-card h3 { color: #0B1A13 !important; }
@@ -408,7 +417,7 @@ html:not(.dark) #lessonGalleryModal .glass, html:not(.dark) #adminPanelModal .gl
                     </div>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-l from-cyan-400 via-blue-500 to-emerald-400 bg-clip-text text-transparent truncate" dir="ltr">
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate" style="color:#A67BFF" dir="ltr">
                         yousrykhalid
                     </h1>
                     <p id="brandSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
