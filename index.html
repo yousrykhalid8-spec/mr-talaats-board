@@ -615,6 +615,17 @@ html:not(.dark) .quiz-opt.picked, .quiz-opt.picked { border-color: #8B46FF; back
 html:not(.dark) .quiz-opt.right, .quiz-opt.right { border-color: #00BB6E; background: rgba(0,187,110,.22); color: #04170E; font-weight: 800; }
 html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; background: rgba(239,68,68,.16); color: #B91C1C; }
 .quiz-result { border-top: 1px dashed rgba(139,70,255,.35); padding-top: 8px; }
+/* assistant: photo + voice buttons */
+.ai-tool { width: 36px; height: 36px; flex: 0 0 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; font-size: 16px; line-height: 1; border: 1px solid rgba(139,70,255,.35); background: rgba(139,70,255,.10); transition: .18s; }
+.ai-tool:hover { border-color: #8B46FF; background: rgba(139,70,255,.20); }
+.ai-tool.rec { border-color: #EF4444; background: rgba(239,68,68,.20); animation: aiRec 1s infinite; }
+@keyframes aiRec { 50% { opacity: .45; } }
+.ai-attach { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 12px; border: 1px solid rgba(139,70,255,.35); background: rgba(139,70,255,.08); }
+.ai-attach img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+.ai-attach span { font-size: 11px; color: #A9C4B8; }
+html:not(.dark) .ai-attach span { color: #3F5548; }
+.ai-attach-x { margin-right: auto; width: 24px; height: 24px; border-radius: 8px; border: 1px solid rgba(239,68,68,.4); color: #EF4444; font-size: 12px; }
+.ai-msg-img { max-width: 170px; border-radius: 10px; display: block; }
 
 </style>
 </head>
@@ -810,10 +821,14 @@ html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; backgr
                         <button id="aiSummaryBtn" type="button" class="ai-ghost">ملخص الحصة: 5 نقط + 3 أسئلة</button>
                     </div>
                     <div id="aiChat" class="ai-chat"></div>
+                    <div id="aiAttachPreview" class="hidden mt-2.5"></div>
                     <div class="mt-2.5 flex items-center gap-2">
+                        <button id="aiPhotoBtn" type="button" class="ai-tool" title="ابعت صورة" aria-label="ابعت صورة">📷</button>
+                        <button id="aiVoiceBtn" type="button" class="ai-tool" title="اتكلم" aria-label="اتكلم">🎤</button>
                         <input id="aiQuestionInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
                         <button id="aiAskBtn" type="button" class="ai-send">ابعت</button>
                     </div>
+                    <input id="aiPhotoInput" type="file" accept="image/*" class="hidden">
                     <div id="aiSummaryBox" class="hidden mt-2.5 space-y-2"></div>
                 </div>
                 <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2092,6 +2107,58 @@ html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; backgr
         let aiLessonId = null;
         let aiBusy = false;
 
+        let aiPendingImage = null;
+
+        function aiShowAttach() {
+            const p = document.getElementById('aiAttachPreview');
+            if (!p) return;
+            if (!aiPendingImage) { p.classList.add('hidden'); p.innerHTML = ''; return; }
+            p.classList.remove('hidden');
+            p.innerHTML = '<div class="ai-attach"><img src="' + aiPendingImage + '" alt="صورة"><span>هتبعت مع سؤالك</span><button type="button" id="aiAttachClear" class="ai-attach-x">✕</button></div>';
+            document.getElementById('aiAttachClear').addEventListener('click', function () { aiPendingImage = null; aiShowAttach(); });
+        }
+
+        function aiDownscale(file) {
+            return new Promise(function (resolve, reject) {
+                const fr = new FileReader();
+                fr.onload = function () {
+                    const img = new Image();
+                    img.onload = function () {
+                        const max = 900;
+                        let w = img.width, h = img.height;
+                        if (w > max || h > max) { const k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+                        const c = document.createElement('canvas');
+                        c.width = w; c.height = h;
+                        c.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(c.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.onerror = function () { reject(new Error('الصورة مش مقروءة')); };
+                    img.src = fr.result;
+                };
+                fr.onerror = function () { reject(new Error('الصورة مش مقروءة')); };
+                fr.readAsDataURL(file);
+            });
+        }
+
+        function aiStartVoice() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const btn = document.getElementById('aiVoiceBtn');
+            if (!SR) { aiAppend('bot', 'الفويس مش مدعوم في المتصفح ده — اكتب سؤالك أو ابعت صورة.'); return; }
+            const rec = new SR();
+            rec.lang = 'en-US';
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            btn.classList.add('rec');
+            rec.onresult = function (ev) {
+                const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || '';
+                btn.classList.remove('rec');
+                if (txt.trim()) { document.getElementById('aiQuestionInput').value = txt.trim(); aiAsk(); }
+            };
+            rec.onerror = function () { btn.classList.remove('rec'); aiAppend('bot', 'مسمعتش حاجة — جرب تاني أو اكتب سؤالك.'); };
+            rec.onend = function () { btn.classList.remove('rec'); };
+            try { rec.start(); } catch (e) { btn.classList.remove('rec'); }
+        }
+
         function aiWantsQuiz(q) {
             const t = String(q || '').trim();
             if (!t) return false;
@@ -2146,10 +2213,14 @@ html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; backgr
         async function aiAsk() {
             if (aiBusy || !aiLessonId) return;
             const input = document.getElementById('aiQuestionInput');
-            const q = (input.value || '').trim();
-            if (!q) return;
+            let q = (input.value || '').trim();
+            const img = aiPendingImage;
+            if (!q && !img) return;
+            if (!q && img) q = 'اشرح لي الصورة دي';
             aiBusy = true;
-            aiAppend('me', q);
+            aiAppend('me', (img ? '<img class="ai-msg-img" src="' + img + '" alt="صورة"><br>' : '') + q);
+            aiPendingImage = null;
+            aiShowAttach();
             input.value = '';
             if (aiWantsQuiz(q)) {
                 await aiQuizInChat();
@@ -2158,7 +2229,9 @@ html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; backgr
             }
             const bubble = aiAppend('bot', '<span class="ai-typing">بفكر...</span>');
             try {
-                const data = await aiPost({ lessonId: aiLessonId, question: q });
+                const payload = { lessonId: aiLessonId, question: q };
+                if (img) payload.image = img;
+                const data = await aiPost(payload);
                 bubble.className = 'ai-msg ai-msg-bot';
                 bubble.innerHTML = (data.answer || '').split(String.fromCharCode(10)).join('<br>');
             } catch (e) {
@@ -2280,6 +2353,14 @@ html:not(.dark) .quiz-opt.wrong, .quiz-opt.wrong { border-color: #EF4444; backgr
 
         document.getElementById('folderQuizBtn').addEventListener('click', folderQuizStart);
         document.getElementById('aiAskBtn').addEventListener('click', aiAsk);
+        document.getElementById('aiPhotoBtn').addEventListener('click', function () { document.getElementById('aiPhotoInput').click(); });
+        document.getElementById('aiVoiceBtn').addEventListener('click', aiStartVoice);
+        document.getElementById('aiPhotoInput').addEventListener('change', async function (ev) {
+            const f = ev.target.files && ev.target.files[0];
+            ev.target.value = '';
+            if (!f) return;
+            try { aiPendingImage = await aiDownscale(f); aiShowAttach(); } catch (e) { aiAppend('bot', 'الصورة مش مقروءة، جرب صورة تانية.'); }
+        });
         document.getElementById('aiSummaryBtn').addEventListener('click', aiSummary);
         document.getElementById('aiQuestionInput').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') { e.preventDefault(); aiAsk(); }
