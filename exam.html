@@ -118,7 +118,7 @@
   .res-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .res-card { background: #0F1B31; border: 1px solid #22314E; border-radius: 13px; padding: 10px 8px; text-align: center; }
   .res-card span { display: block; font-size: 10.5px; color: #93A6C2; margin-bottom: 4px; }
-  .res-card b { font-size: 16px; white-space: nowrap; letter-spacing: -.5px; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: #EAF0FA; }
+  .res-card b { font-size: 16px; white-space: nowrap; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: #EAF0FA; }
   .res-card.good b { color: #2ECC8F; }
   .res-card.bad b { color: #FF6B6B; }
   .res-card.mid b { color: #FFC53D; }
@@ -393,7 +393,10 @@
     var sec = Math.max(0, Math.round(ms / 1000));
     var m = Math.floor(sec / 60);
     var r = sec % 60;
-    return ar(m) + ' دقيقة و' + ar(r) + ' ثانية';
+    if (sec < 60) return 'أقل من دقيقة';
+    if (m < 60 && r === 0) return ar(m) + ' دقيقة';
+    if (m < 60) return ar(m) + ' دقيقة و ' + ar(r) + ' ثانية';
+    return ar(Math.floor(m / 60)) + ' ساعة و ' + ar(m % 60) + ' دقيقة';
   }
 
   function gradeNow() {
@@ -416,7 +419,7 @@
 
     var cards = [
       ['عدد الأسئلة', ar(state.qs.length), ''],
-      ['النتيجة %', ar(pct), pct >= 60 ? 'good' : 'bad'],
+      ['النتيجة', pct + '%', pct >= 60 ? 'good' : 'bad'],
       ['صحيحة', ar(right), 'good'],
       ['بخطأ', ar(state.qs.length - right - unanswered), 'bad'],
       ['غير محلولة', ar(unanswered), 'mid']
