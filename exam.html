@@ -280,7 +280,7 @@
 
     var stem = document.createElement('p');
     stem.className = 'stem';
-    stem.textContent = q.q;
+    stem.textContent = String(q.q || '').replace(/^\s*choose the correct answer\s*[:\-–]?\s*/i, '');
     card.appendChild(stem);
 
     (q.options || []).forEach(function (op, oi) {
