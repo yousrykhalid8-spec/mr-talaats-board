@@ -165,9 +165,10 @@
   #confirmBox { width: 100%; max-width: 360px; background: #0F1B31; border: 1px solid #2A3B5C; border-radius: 18px; padding: 18px; text-align: center; box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); }
   #confirmBox h3 { margin: 0 0 8px; font-size: 15px; font-family: 'TalaatFont', Alexandria, Cairo, sans-serif; color: #EAF0FA; }
   #confirmBox p { margin: 0 0 16px; font-size: 12.5px; line-height: 1.8; color: #A9BAD3; }
-  #confirmBox .cbtn { display: block; width: 100%; border: 0; border-radius: 13px; padding: 13px; font-size: 13.5px; font-weight: 800; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer; margin-bottom: 8px; }
+  #confirmBox .row { display: flex; gap: 10px; }
+  #confirmBox .cbtn { flex: 1; border: 0; border-radius: 13px; padding: 13px; font-size: 13.5px; font-weight: 800; font-family: 'TalaatText', 'IBM Plex Sans Arabic', Almarai, sans-serif; cursor: pointer; }
   #confirmBox .cbtn.go { color: #04170E; background: linear-gradient(135deg, var(--green), #6EE7B7); }
-  #confirmBox .cbtn.back2 { color: #EAF0FA; background: #1B2A45; border: 1px solid #33456A; margin-bottom: 0; }
+  #confirmBox .cbtn.back2 { color: #FFF0F0; background: linear-gradient(135deg, #E0483F, #FF6B6B); }
   .back { font-size: 11px; font-weight: 800; color: var(--yellow); text-decoration: none; border: 1px solid rgba(255,197,61,.3); border-radius: 10px; padding: 6px 9px; background: var(--yellow-soft); }
 </style>
 </head>
@@ -206,13 +207,8 @@
 <div id="startWrap" class="hidden">
   <div id="startBox">
     <h2>تأكيد بدء الامتحان!</h2>
-    <p class="lead">اقرا السطور دي قبل ما تبدأ</p>
-    <ol id="startLines">
-      <li>الامتحان فيه أسئلة اختيار من متعدد، وإجابة واحدة صح في كل سؤال.</li>
-      <li>اختار إجابتك، وتقدر ترجع لأي سؤال وتغيّرها قبل التسليم.</li>
-      <li>التصحيح والنتيجة بيظهروا بعد ما تدوس «تسليم» بس — مفيش تصحيح في النص.</li>
-    </ol>
-    <p class="bye">بالتوفيق يا صديقي 🤍</p>
+    <p class="lead" id="startLine1">الامتحان فيه ٢ سؤال.</p>
+    <p class="bye" id="startLine2">النتيجة والتصحيح في الآخر بعد التسليم — بالتوفيق 🤍</p>
     <div class="row">
       <button id="startGo" type="button">بدأ الامتحان</button>
       <button id="startBack" type="button">الرجوع</button>
@@ -222,10 +218,12 @@
 
 <div id="confirmWrap" class="hidden">
   <div id="confirmBox">
-    <h3>متأكد؟ تحب تراجع إجاباتك الأول؟</h3>
-    <p id="confirmMsg">لسه فيه أسئلة ماجاوبتهاش. تقدر ترجع تراجعهم قبل التسليم.</p>
-    <button class="cbtn go" id="confirmGo" type="button">أيوه، سلّم واعرض النتيجة</button>
-    <button class="cbtn back2" id="confirmBack" type="button">راجع إجاباتي الأول</button>
+    <h3>متأكد إنك خلصت؟</h3>
+    <p id="confirmMsg">تقدر تراجع إجاباتك الأول قبل التسليم.</p>
+    <div class="row">
+      <button class="cbtn go" id="confirmGo" type="button">متأكد، سلّم</button>
+      <button class="cbtn back2" id="confirmBack" type="button">راجع إجاباتك</button>
+    </div>
   </div>
 </div>
 
@@ -332,8 +330,8 @@
   $('submitBtn').addEventListener('click', function () {
     var unanswered = state.qs.length - Object.keys(state.picked).length;
     $('confirmMsg').textContent = unanswered > 0
-      ? ('لسه فاضل ' + ar(unanswered) + ' سؤال ماجاوبتهم. تراجعهم الأول؟')
-      : 'جاوبت كل الأسئلة. تحب تراجعهم تاني قبل ما تسلّم؟';
+      ? ('لسه فاضل ' + ar(unanswered) + ' سؤال ماجاوبتهم — تقدر تراجعهم الأول.')
+      : 'جاوبت كل الأسئلة. تقدر تراجعهم تاني قبل ما تسلّم.';
     $('confirmWrap').classList.remove('hidden');
   });
 
@@ -432,14 +430,12 @@
   function render() {
     $('loading').classList.add('hidden');
     $('sheet').classList.remove('hidden');
-    var lines = $('startLines');
-    if (lines) {
+    var l1 = $('startLine1');
+    if (l1) {
       var mins = (remaining !== null) ? Math.round(remaining / 60) : 0;
-      lines.children[0].textContent = mins
-        ? ('الامتحان فيه ' + ar(state.qs.length) + ' سؤال، ووقته ' + ar(mins) + ' دقيقة — الساعة بتبدأ لما تدوس «بدأ الامتحان».')
-        : ('الامتحان فيه ' + ar(state.qs.length) + ' سؤال، ومفيش وقت محدد — خد وقتك.');
-      lines.children[1].textContent = 'اختار إجابة واحدة في كل سؤال، وتقدر ترجع لأي سؤال وتغيّرها قبل التسليم.';
-      lines.children[2].textContent = 'التصحيح والنتيجة بيظهروا بعد ما تدوس «تسليم» بس — مفيش تصحيح في النص.';
+      l1.textContent = mins
+        ? ('الامتحان فيه ' + ar(state.qs.length) + ' سؤال — وقته ' + ar(mins) + ' دقيقة.')
+        : ('الامتحان فيه ' + ar(state.qs.length) + ' سؤال.');
     }
     buildGrid();
     drawQuestion();
