@@ -630,7 +630,7 @@
     state.qs = qs;
     if (ex.duration) remaining = Math.max(60, Number(ex.duration) * 60);
     $('examTitle').textContent = ex.title || 'امتحان';
-    $('examMeta').textContent = qs.length + ' سؤال — ' + (ex.source || 'من مساعد السبورة');
+    $('examMeta').textContent = ar(qs.length) + ' ' + ((qs.length >= 3 && qs.length <= 10) ? 'أسئلة' : 'سؤال') + ' — ' + (ex.source || 'من مساعد السبورة');
     render();
   }
 
@@ -650,7 +650,7 @@
     state.qs = (data.questions || []);
     if (!state.qs.length) throw new Error('الامتحان مش واضح، جرب تاني');
     if (data.title) $('examTitle').textContent = data.title;
-    $('examMeta').textContent = state.qs.length + ' أسئلة اختيار من متعدد — من صور السبورة';
+    $('examMeta').textContent = ar(state.qs.length) + ' ' + ((state.qs.length >= 3 && state.qs.length <= 10) ? 'أسئلة' : 'سؤال') + ' اختيار من متعدد — من صور السبورة';
     render();
   }).catch(function (e) {
     showErr(e.message || 'حصلت مشكلة، جرب تاني');
