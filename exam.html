@@ -154,10 +154,10 @@
     <a class="back" id="backLink" href="/">رجوع</a>
   </div>
   <div class="row2">
-    <span class="qcount" id="qcount">السؤال 1 من 10</span>
+    <span class="qcount" id="qcount">السؤال ١ من ١٠</span>
     <span class="bar"><i id="progBar"></i></span>
   </div>
-  <button class="pill" id="gridToggle" type="button">☰ الأسئلة <span id="pillCount">0/10</span></button>
+  <button class="pill" id="gridToggle" type="button">☰ الأسئلة <span id="pillCount">٠/١٠</span></button>
 </header>
 
 <div id="gridPanel" class="hidden">
@@ -193,6 +193,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var state = { qs: [], picked: {}, graded: false, cur: 0 };
+
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
 
   document.title = "Mr. Talaat's board — " + title;
   $('examTitle').textContent = title;
@@ -278,7 +280,7 @@
     var res = $('result');
     res.innerHTML = '';
     var h = document.createElement('h2');
-    h.textContent = 'درجتك: ' + right + ' / ' + state.qs.length + ' (' + pct + '%)';
+    h.textContent = 'درجتك: ' + ar(right) + ' / ' + ar(state.qs.length) + ' (' + ar(pct) + '%)';
     var p = document.createElement('p');
     p.textContent = msg;
     res.appendChild(h);
@@ -325,7 +327,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'cell';
-      b.textContent = (i + 1);
+      b.textContent = ar(i + 1);
       b.setAttribute('data-cell', i);
       b.addEventListener('click', function () {
         $('gridPanel').classList.add('hidden');
@@ -416,7 +418,7 @@
       card.appendChild(why);
     }
 
-    $('qcount').textContent = 'السؤال ' + (i + 1) + ' من ' + state.qs.length;
+    $('qcount').textContent = 'السؤال ' + ar(i + 1) + ' من ' + ar(state.qs.length);
     $('prevBtn').disabled = (i === 0);
     var last = (i === state.qs.length - 1);
     $('nextBtn').classList.toggle('hidden', last && !state.graded);
@@ -447,7 +449,7 @@
     });
     var pct = state.qs.length ? Math.round((answered / state.qs.length) * 100) : 0;
     $('progBar').style.width = pct + '%';
-    $('pillCount').textContent = answered + '/' + state.qs.length;
+    $('pillCount').textContent = ar(answered) + '/' + ar(state.qs.length);
   }
 
 
