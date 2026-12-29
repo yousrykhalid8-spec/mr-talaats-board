@@ -671,8 +671,9 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
 #aiQuestionInput, #folderQuestionInput { font-weight: 700; }
 .rec-bar {
   display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: 12px;
-  border: 1px solid rgba(239,68,68,.45); background: rgba(239,68,68,.10);
+  border: 1px solid rgba(239,68,68,.45); background: rgba(239,68,68,.10); flex: 0 0 auto;
 }
+.composer.rec-hide { display: none !important; }
 .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #EF4444; animation: recPulse 1s infinite; flex: 0 0 10px; }
 @keyframes recPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: .45; } }
 .rec-txt { font-size: 11px; font-weight: 800; color: #B91C1C; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2352,6 +2353,7 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
             aiRec = null;
             try { if (cancel) st.rec.abort(); else st.rec.stop(); } catch (e) {}
             if (st.btn) st.btn.classList.remove('rec');
+            if (st.row) st.row.classList.remove('rec-hide');
             if (st.timer) clearInterval(st.timer);
             if (st.bar && st.bar.parentNode) st.bar.parentNode.removeChild(st.bar);
         }
@@ -2381,7 +2383,8 @@ html:not(.dark) #aiQuestionInput, html:not(.dark) #folderQuestionInput { caret-c
                 const sec = Math.floor((Date.now() - started) / 1000);
                 timeEl.textContent = Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
             }, 500);
-            aiRec = { rec: rec, btn: btn, bar: bar, timer: timer };
+            row.classList.add('rec-hide');
+            aiRec = { rec: rec, btn: btn, bar: bar, timer: timer, row: row };
             btn.classList.add('rec');
             rec.onresult = function (ev) {
                 let t = '';
@@ -3994,7 +3997,7 @@ window.MTBoard = {
 #faPanel .composer { flex-wrap: nowrap; gap: 6px; padding: 7px; }
 #faPanel .composer input { flex: 1 1 auto; min-width: 0; padding: 9px 10px; font-size: 12.5px; }
 #faPanel .composer .ai-send { min-width: 56px; padding: 9px 12px; font-size: 12px; }
-#faPanel .rec-bar { margin: 0 12px 8px; }
+#faPanel .rec-bar { margin: 0 12px 10px; flex: 0 0 auto; }
 #faPanel .ai-msg-img { max-width: 140px; }
 </style>
 
