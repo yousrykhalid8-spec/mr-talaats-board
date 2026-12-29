@@ -310,6 +310,36 @@ html, body { max-width: 100%; overflow-x: hidden; }
   #favoritesToggleBtn, #themeToggleBtn { padding: 8px !important; }
 }
 
+/* animated gradient title (like the links page) */
+@keyframes textShine { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+#brandLogoBtn h1, #heroHeading {
+  background-image: linear-gradient(90deg, #63F2AE, #DCD0FF, #8B46FF, #63F2AE) !important;
+  background-size: 200% 100% !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  color: transparent !important;
+  animation: textShine 4.5s linear infinite;
+}
+
+/* cards: gentle entrance + hover lift */
+@keyframes cardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+#foldersSection > *, #lessonsSection > *, #examsSection > * { animation: cardIn .55s cubic-bezier(.22,1,.36,1) both; }
+#foldersSection > *:nth-child(2), #lessonsSection > *:nth-child(2), #examsSection > *:nth-child(2) { animation-delay: .06s; }
+#foldersSection > *:nth-child(3), #lessonsSection > *:nth-child(3), #examsSection > *:nth-child(3) { animation-delay: .12s; }
+#foldersSection > *:nth-child(4), #lessonsSection > *:nth-child(4), #examsSection > *:nth-child(4) { animation-delay: .18s; }
+#foldersSection > *:nth-child(5), #lessonsSection > *:nth-child(5), #examsSection > *:nth-child(5) { animation-delay: .24s; }
+#lessonsSection > *, #examsSection > * { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+#lessonsSection > *:hover, #examsSection > *:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -22px rgba(99,242,174,.45);
+  border-color: rgba(99,242,174,.35) !important;
+}
+#galleryImagesGrid > div { transition: transform .25s ease, box-shadow .25s ease; }
+#galleryImagesGrid > div:hover { transform: translateY(-3px); box-shadow: 0 16px 34px -20px rgba(139,70,255,.5); }
+@media (prefers-reduced-motion: reduce) {
+  #brandLogoBtn h1, #heroHeading { animation: none; }
+  #foldersSection > *, #lessonsSection > *, #examsSection > * { animation: none; }
+}
+
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
