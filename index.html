@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سبورة الإنجليزي (Mr Talaat)</title>
+
+    <!-- Open Graph / Link Preview Meta Tags -->
+    <meta property="og:title" content="سبورة الإنجليزي (Mr Talaat)">
+    <meta property="og:description" content="أرشيف السبورة وملفات اللغة الإنجليزية والامتحانات - Mr. Talaat's board">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#06b6d4">
+
+    <!-- Custom SVG Favicon ("MT" badge) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2306b6d4'/%3E%3Cstop offset='50%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='%23020617'/%3E%3Ctext x='32' y='41' font-family='Arial, sans-serif' font-weight='900' font-size='26' fill='%2322d3ee' text-anchor='middle'%3EMT%3C/text%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        neon: {
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            emerald: '#10b981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        html[lang="en"] body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        html:not(.dark) .glass {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Reference-Inspired Tabbed Folder Card Design */
+        .folder-tab-card {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+        }
+        .folder-tab-card:hover {
+            transform: translateY(-6px);
+            filter: brightness(1.06);
+        }
+
+        .folder-tab-lip {
+            position: relative;
+            width: 60%;
+            max-width: 245px;
+            padding: 0.65rem 1.25rem 0.5rem 1.25rem;
+            border-radius: 18px 26px 0 0;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: none;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        html[dir="ltr"] .folder-tab-lip {
+            border-radius: 26px 18px 0 0;
+        }
+
+        .folder-tab-body {
+            position: relative;
+            margin-top: -1px;
+            padding: 1.5rem 1.5rem 1.65rem 1.5rem;
+            border-radius: 0 22px 24px 24px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.45);
+        }
+        html[dir="rtl"] .folder-tab-body {
+            border-radius: 22px 0 24px 24px;
+        }
+        html:not(.dark) .folder-tab-lip,
+        html:not(.dark) .folder-tab-body {
+            border-color: rgba(15, 23, 42, 0.12);
+        }
+        html:not(.dark) .folder-tab-body {
+            box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.14);
+        }
+
+        /* Folder diagonal gradient color themes */
+        .folder-theme-emerald .folder-tab-lip,
+        .folder-theme-emerald .folder-tab-body {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(15, 23, 42, 0.85) 55%, rgba(16, 185, 129, 0.12) 100%);
+        }
+        .folder-theme-amber .folder-tab-lip,
+        .folder-theme-amber .folder-tab-body {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28) 0%, rgba(15, 23, 42, 0.85) 55%, rgba(168, 85, 247, 0.16) 100%);
+        }
+        .folder-theme-cyan .folder-tab-lip,
+        .folder-theme-cyan .folder-tab-body {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.30) 0%, rgba(15, 23, 42, 0.85) 55%, rgba(59, 130, 246, 0.18) 100%);
+        }
+        .folder-theme-violet .folder-tab-lip,
+        .folder-theme-violet .folder-tab-body {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.30) 0%, rgba(15, 23, 42, 0.85) 55%, rgba(236, 72, 153, 0.16) 100%);
+        }
+
+        html:not(.dark) .folder-theme-emerald .folder-tab-lip,
+        html:not(.dark) .folder-theme-emerald .folder-tab-body {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(6, 182, 212, 0.14) 100%);
+        }
+        html:not(.dark) .folder-theme-amber .folder-tab-lip,
+        html:not(.dark) .folder-theme-amber .folder-tab-body {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(168, 85, 247, 0.12) 100%);
+        }
+        html:not(.dark) .folder-theme-cyan .folder-tab-lip,
+        html:not(.dark) .folder-theme-cyan .folder-tab-body {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(59, 130, 246, 0.14) 100%);
+        }
+        html:not(.dark) .folder-theme-violet .folder-tab-lip,
+        html:not(.dark) .folder-theme-violet .folder-tab-body {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.22) 0%, rgba(255, 255, 255, 0.92) 60%, rgba(236, 72, 153, 0.12) 100%);
+        }
+
+        /* Neon Card Hover */
+        .neon-card {
+            position: relative;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .neon-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px -8px rgba(6, 182, 212, 0.22);
+        }
+        .dark .neon-card:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+
+        /* Accordion Smooth Styling */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.28s ease;
+        }
+        .accordion-item.open .accordion-content {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        .accordion-item.open .accordion-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Background Pattern */
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.7); }
+
+        /* Lightbox Cursors */
+        .grab-cursor { cursor: grab; }
+        .grabbing-cursor { cursor: grabbing; }
+        .draw-cursor { cursor: crosshair !important; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-grid-pattern overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Ambient Glow Orbs -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-32 -right-32 w-96 h-96 bg-cyan-500/15 dark:bg-cyan-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 -left-32 w-96 h-96 bg-emerald-500/10 dark:bg-emerald-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 right-1/3 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200/60 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand Logo (Click 5 times to open Admin) -->
+            <button id="brandLogoBtn" type="button" class="flex items-center gap-3 text-start group focus:outline-none select-none" title="Mr. Talaat's board">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 shrink-0">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-base sm:text-lg tracking-tight">
+                        MT
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-l from-cyan-400 via-blue-500 to-emerald-400 bg-clip-text text-transparent truncate" dir="ltr">
+                        Mr. Talaat's board
+                    </h1>
+                    <p id="brandSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium truncate">
+                        أرشيف السبورة وملفات اللغة الإنجليزية
+                    </p>
+                </div>
+            </button>
+
+            <!-- Right Controls (No Lock Button!) -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <!-- Favorites Filter Toggle -->
+                <button id="favoritesToggleBtn" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 hover:border-amber-400/60 text-slate-600 dark:text-slate-300 flex items-center gap-2 transition text-sm font-semibold" title="Favorites">
+                    <i data-lucide="star" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    <span id="favBtnLabel" class="hidden sm:inline">المفضلة</span>
+                    <span id="favCountBadge" class="hidden text-[11px] bg-amber-500/20 text-amber-500 px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- Language Toggle (AR / EN) -->
+                <button id="langToggleBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400/60 text-slate-700 dark:text-cyan-300 flex items-center gap-1.5 transition text-xs sm:text-sm font-extrabold" title="تغيير اللغة / Switch Language">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                    <span id="langToggleLabel">EN</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggleBtn" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 hover:border-cyan-400/60 text-slate-600 dark:text-slate-300 transition" title="Theme">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-blue-600"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        <!-- Hero / Search & Filter Bar -->
+        <section class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg sm:text-2xl font-bold flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                        <span id="heroHeading">الفولدرات الرئيسية للحصص</span>
+                    </h2>
+                    <p id="heroSubheading" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        اختر الفولدر (مثلاً يوم 1، يوم 2...) لاستعراض صور السبورة وتكبيرها وتنزيلها بسهولة.
+                    </p>
+                </div>
+
+                <!-- Search Box -->
+                <div class="relative w-full md:w-80 lg:w-96">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 right-3.5" id="searchIcon"></i>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="ابحث باسم الدرس، التاريخ، أو الامتحان..."
+                        class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm transition pr-10 pl-4"
+                    >
+                </div>
+            </div>
+
+            <!-- View Tabs & Category Chips -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-slate-800/70">
+                <!-- Category Filter Chips -->
+                <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- View Mode Switch -->
+                <div class="flex items-center gap-1.5 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-xl self-start sm:self-auto shrink-0">
+                    <button id="viewFoldersBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-white shadow">
+                        الفولدرات
+                    </button>
+                    <button id="viewAllLessonsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        كل الحصص
+                    </button>
+                    <button id="viewExamsBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1">
+                        <span id="viewExamsLabel">الامتحانات</span>
+                        <span id="examCountBadge" class="hidden text-[10px] bg-emerald-500/20 text-emerald-500 px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Breadcrumb (shown when inside a folder) -->
+        <div id="breadcrumbBar" class="hidden flex items-center justify-between gap-3 flex-wrap">
+            <button id="backToFoldersBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass hover:border-cyan-400/60 text-sm font-bold text-cyan-600 dark:text-cyan-400 transition">
+                <i data-lucide="arrow-right" class="w-4 h-4" id="backArrowIcon"></i>
+                <span id="backToFoldersLabel">رجوع للفولدرات</span>
+            </button>
+            <div id="currentFolderBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-300 text-sm font-bold">
+                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Folders Grid Section (Tabbed Folder Design) -->
+        <section id="foldersSection" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 pt-1"></section>
+
+        <!-- Lessons Grid Section (Unified Cover Cards) -->
+        <section id="lessonsSection" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></section>
+
+        <!-- Exams Grid Section -->
+        <section id="examsSection" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"></section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden glass rounded-3xl p-10 text-center space-y-3">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-400">
+                <i data-lucide="folder-search" class="w-8 h-8"></i>
+            </div>
+            <h3 id="emptyTitle" class="text-lg font-bold">لا توجد نتائج مطابقة</h3>
+            <p id="emptyDesc" class="text-sm text-slate-500 dark:text-slate-400">جرب تغيير كلمة البحث أو اختيار تصنيف آخر.</p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200/60 dark:border-slate-800/60 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        <p class="font-semibold">
+            <span id="footerPrefix">جميع العناصر محفوظة © 2026</span>
+            <a id="footerAuthorLink" href="#" target="_blank" rel="noopener noreferrer" class="text-cyan-500 hover:text-cyan-400 underline underline-offset-4 decoration-cyan-500/40 hover:decoration-cyan-400 transition font-extrabold mx-1">Mr. Talaat's board</a>
+        </p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LESSON DETAIL GALLERY MODAL (Shows all 5-8+ photos)       -->
+    <!-- ========================================================= -->
+    <div id="lessonGalleryModal" class="fixed inset-0 z-40 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+        <div class="glass w-full max-w-5xl rounded-3xl shadow-2xl border border-cyan-500/25 flex flex-col max-h-[92vh] overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3 bg-slate-900/70">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="galleryCategoryBadge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold"></span>
+                        <span id="galleryCountBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold"></span>
+                    </div>
+                    <h3 id="galleryTitle" class="text-base sm:text-xl font-extrabold text-white mt-1.5">عنوان الحصة</h3>
+                    <p id="galleryMeta" class="text-xs text-slate-400 mt-0.5">التاريخ واليوم</p>
+                </div>
+                <button id="closeGalleryModalBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white transition shrink-0">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
+                <p id="galleryDetails" class="text-xs sm:text-sm text-slate-300 bg-slate-900/60 border border-slate-800 rounded-2xl p-4 leading-relaxed"></p>
+                <div id="galleryImagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- All images rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TRUE FULLSCREEN LIGHTBOX + ANNOTATION / STUDY MARKUP      -->
+    <!-- ========================================================= -->
+    <div id="lightboxModal" class="fixed inset-0 w-screen h-screen z-50 hidden bg-black flex flex-col">
+        <!-- Top Toolbar -->
+        <div class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 border-b border-slate-800 bg-slate-950/95 shrink-0">
+            <div class="min-w-0 flex items-center gap-2">
+                <span id="lightboxCounter" class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-extrabold shrink-0">1 / 1</span>
+                <div class="min-w-0">
+                    <h3 id="lightboxTitle" class="text-xs sm:text-sm font-bold text-white truncate">عنوان الصورة</h3>
+                    <p id="lightboxMeta" class="text-[11px] text-slate-400 truncate hidden sm:block">التفاصيل</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Toggle Study Markup / Annotation Mode -->
+                <button id="toggleDrawModeBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-400 border border-slate-700 text-xs font-extrabold flex items-center gap-1.5 transition" title="وضع العلامات والمذاكرة">
+                    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+                    <span id="lbDrawLabel" class="hidden sm:inline">وضع العلامات</span>
+                </button>
+
+                <!-- Browser Fullscreen Lock Button -->
+                <button id="toggleFullscreenBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-cyan-600 text-white border border-slate-700 transition" title="ملء الشاشة بالكامل">
+                    <i data-lucide="fullscreen" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+
+                <!-- Download Button (merges annotations if present) -->
+                <button id="lightboxDownloadBtn" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition" title="تنزيل الصورة">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span id="lbDownloadLabel" class="hidden sm:inline">تنزيل</span>
+                </button>
+
+                <!-- Close -->
+                <button id="lightboxCloseBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white transition" title="إغلاق">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Annotation / Study Toolbar (Visible when Draw Mode is active) -->
+        <div id="drawToolbar" class="hidden px-3 py-2 border-b border-slate-800 bg-slate-900/95 flex items-center justify-center gap-2 flex-wrap shrink-0">
+            <!-- Tools -->
+            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button data-tool="pen" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500 text-white flex items-center gap-1">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">قلم</span>
+                </button>
+                <button data-tool="highlighter" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1">
+                    <i data-lucide="highlighter" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">تظليل</span>
+                </button>
+                <button data-tool="eraser" class="draw-tool-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white flex items-center gap-1">
+                    <i data-lucide="eraser" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">ممحاة</span>
+                </button>
+            </div>
+
+            <!-- Colors -->
+            <div class="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800">
+                <button data-color="#06b6d4" class="draw-color-btn w-5 h-5 rounded-full bg-cyan-500 ring-2 ring-white ring-offset-1 ring-offset-slate-950" title="Cyan"></button>
+                <button data-color="#facc15" class="draw-color-btn w-5 h-5 rounded-full bg-yellow-400" title="Yellow"></button>
+                <button data-color="#ef4444" class="draw-color-btn w-5 h-5 rounded-full bg-red-500" title="Red"></button>
+                <button data-color="#22c55e" class="draw-color-btn w-5 h-5 rounded-full bg-green-500" title="Green"></button>
+            </div>
+
+            <!-- Stroke Size -->
+            <div class="flex items-center gap-2 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs text-slate-300">
+                <span class="font-bold">الحجم</span>
+                <input id="drawSizeInput" type="range" min="2" max="24" value="4" class="w-20 accent-cyan-500">
+            </div>
+
+            <!-- Undo & Clear -->
+            <div class="flex items-center gap-1">
+                <button id="drawUndoBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">تراجع</span>
+                </button>
+                <button id="drawClearBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold flex items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">مسح الكل</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Viewport Area -->
+        <div id="lightboxViewport" class="relative flex-1 overflow-hidden flex items-center justify-center grab-cursor select-none bg-black">
+            <!-- Transformable Wrapper containing BOTH image and annotation canvas -->
+            <div id="lightboxStage" class="relative inline-flex items-center justify-center transition-transform duration-150 ease-out">
+                <img id="lightboxImage" src="" alt="Board image" class="max-w-[95vw] max-h-[80vh] rounded-lg shadow-2xl pointer-events-none select-none" draggable="false">
+                <canvas id="annotationCanvas" class="absolute inset-0 w-full h-full pointer-events-none touch-none rounded-lg"></canvas>
+            </div>
+
+            <!-- Navigation Arrows -->
+            <button id="lightboxPrevBtn" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-slate-900/80 hover:bg-cyan-600 text-white border border-slate-700 transition shadow-lg z-10" title="Prev">
+                <i data-lucide="chevron-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            </button>
+            <button id="lightboxNextBtn" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-slate-900/80 hover:bg-cyan-600 text-white border border-slate-700 transition shadow-lg z-10" title="Next">
+                <i data-lucide="chevron-left" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+            </button>
+        </div>
+
+        <!-- Bottom Zoom/Rotate Controls Bar -->
+        <div class="px-4 py-2.5 border-t border-slate-800 bg-slate-950/95 flex items-center justify-center gap-2 sm:gap-3 flex-wrap shrink-0">
+            <button id="zoomOutBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition" title="Zoom Out">
+                <i data-lucide="zoom-out" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+            <span id="zoomLevelText" class="text-xs font-bold text-cyan-400 min-w-[48px] text-center">100%</span>
+            <button id="zoomInBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition" title="Zoom In">
+                <i data-lucide="zoom-in" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+            </button>
+            <div class="w-px h-5 bg-slate-700 mx-1"></div>
+            <button id="rotateBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition flex items-center gap-1.5 text-xs font-bold" title="Rotate">
+                <i data-lucide="rotate-cw" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span id="lbRotateLabel" class="hidden sm:inline">تدوير</span>
+            </button>
+            <button id="resetZoomBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition flex items-center gap-1.5 text-xs font-bold" title="Reset">
+                <i data-lucide="maximize-2" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                <span id="lbResetLabel" class="hidden sm:inline">إعادة ضبط</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STUDENT EXAM TAKING MODAL                                 -->
+    <!-- ========================================================= -->
+    <div id="examRunnerModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+        <div class="glass w-full max-w-3xl rounded-3xl shadow-2xl border border-emerald-500/25 flex flex-col max-h-[92vh] overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-800 bg-slate-900/80 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="runnerExamTitle" class="text-base sm:text-lg font-extrabold text-white truncate">الامتحان</h3>
+                    <p id="runnerExamMeta" class="text-xs text-slate-400">معلومات الامتحان</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <div id="examTimerBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 font-extrabold text-sm flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span id="examTimerText">00:00</span>
+                    </div>
+                    <button id="closeExamRunnerBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div id="examRunnerBody" class="p-5 overflow-y-auto flex-1 space-y-5">
+                <!-- Questions & Result rendered dynamically -->
+            </div>
+
+            <!-- Footer -->
+            <div id="examRunnerFooter" class="px-5 py-3.5 border-t border-slate-800 bg-slate-900/70 flex items-center justify-between gap-3">
+                <p id="examProgressText" class="text-xs text-slate-400 font-bold"></p>
+                <button id="submitExamBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-extrabold text-sm shadow-lg transition">
+                    تسليم الامتحان وعرض النتيجة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ADMIN LOGIN MODAL                                         -->
+    <!-- ========================================================= -->
+    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass w-full max-w-md rounded-3xl p-6 sm:p-8 space-y-5 shadow-2xl border border-cyan-500/20">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 id="loginModalTitle" class="text-lg font-extrabold">دخول المشرف</h3>
+                        <p id="loginModalSub" class="text-xs text-slate-400">لرفع الصور وإدارة الفولدرات والامتحانات والإعدادات</p>
+                    </div>
+                </div>
+                <button id="closeLoginModalBtn" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="adminLoginForm" class="space-y-4">
+                <div>
+                    <label id="loginPwdLabel" class="block text-xs font-bold mb-1.5 text-slate-300">كلمة مرور المشرف</label>
+                    <input
+                        id="adminPasswordInput"
+                        type="password"
+                        required
+                        placeholder="أدخل رمز المشرف..."
+                        class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none text-sm text-white"
+                    >
+                    <p id="loginHintText" class="text-[11px] text-slate-400 mt-2">
+                        الدخول بكود المشرف بس. لو نسيت كودك كلّم مستر طلعت.
+                    </p>
+                </div>
+                <p id="loginErrorMsg" class="hidden text-xs text-rose-400 font-bold"></p>
+                <button id="loginSubmitBtn" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-l from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/25 transition">
+                    دخول للوحة التحكم
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ADMIN DASHBOARD MODAL (Accordion-Organized!)              -->
+    <!-- ========================================================= -->
+    <div id="adminPanelModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="glass w-full max-w-4xl rounded-3xl shadow-2xl border border-cyan-500/25 flex flex-col max-h-[92vh] overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 id="adminTitle" class="text-base sm:text-lg font-extrabold text-white">لوحة تحكم المشرف</h3>
+                        <p id="activeSupervisorLabel" class="text-xs text-emerald-400">مرحباً، المشرف الرئيسي</p>
+                    </div>
+                </div>
+                <button id="closeAdminPanelBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex items-center gap-2 px-5 pt-3 border-b border-slate-800 overflow-x-auto no-scrollbar shrink-0">
+                <button data-tab="uploadLesson" id="tabBtn-uploadLesson" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-cyan-500 text-cyan-400 whitespace-nowrap">
+                    + رفع حصة / صور
+                </button>
+                <button data-tab="manageFolders" id="tabBtn-manageFolders" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+                    إدارة الفولدرات
+                </button>
+                <button data-tab="manageLessons" id="tabBtn-manageLessons" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+                    إدارة الحصص
+                </button>
+                <button data-tab="manageSupervisors" id="tabBtn-manageSupervisors" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap">
+                    المشرفين
+                </button>
+                <button data-tab="settings" id="tabBtn-settings" class="admin-tab px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-white whitespace-nowrap flex items-center gap-1.5">
+                    <span>⚙️</span><span id="tabLabel-settings">الإعدادات والامتحانات</span>
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-6">
+
+                <!-- TAB 1: Upload Lesson (MULTIPLE IMAGES SUPPORT!) -->
+                <div id="tab-uploadLesson" class="admin-tab-content space-y-4">
+                    <form id="lessonForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-1 text-slate-300">الفولدر الرئيسي *</label>
+                            <select id="lessonFolderSelect" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500"></select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1 text-slate-300">التصنيف *</label>
+                            <select id="lessonCategorySelect" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500"></select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold mb-1 text-slate-300">عنوان الحصة / السبورة *</label>
+                            <input id="lessonTitleInput" type="text" required placeholder="مثال: Unit 3 - Grammar: Present Perfect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1 text-slate-300">اليوم *</label>
+                            <input id="lessonDayInput" type="text" required placeholder="مثال: الخميس" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold mb-1 text-slate-300">التاريخ *</label>
+                            <input id="lessonDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold mb-1 text-slate-300">التفاصيل / الملاحظات</label>
+                            <textarea id="lessonDetailsInput" rows="2" placeholder="اكتب ملاحظات الحصة أو أرقام الصفحات..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500"></textarea>
+                        </div>
+
+                        <!-- Multi-Image Upload OR Multiple URLs -->
+                        <div class="sm:col-span-2 space-y-3 p-4 rounded-2xl bg-slate-900/70 border border-slate-800">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <label class="block text-xs font-bold text-cyan-400">رفع صور السبورة (يدعم 5، 6، 7، 8 صور أو أكثر دفعة واحدة)</label>
+                                <span id="pendingImagesCount" class="text-[11px] font-bold text-emerald-400">0 صور مضافة</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <span class="block text-[11px] text-slate-400 mb-1">اختر عدة صور من جهازك معاً</span>
+                                    <input id="lessonFileInput" type="file" multiple accept="image/*" class="w-full text-xs text-slate-300 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cyan-600 file:text-white file:font-bold hover:file:bg-cyan-500 cursor-pointer">
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] text-slate-400 mb-1">أو أضف رابط صورة ثم اضغط (+)</span>
+                                    <div class="flex gap-1.5">
+                                        <input id="lessonUrlInput" type="url" dir="ltr" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-cyan-500">
+                                        <button type="button" id="addLessonUrlBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shrink-0">+</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Live Preview Strip -->
+                            <div id="pendingImagesPreview" class="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-2"></div>
+
+                            <div class="pt-3 mt-1 border-t border-slate-800 space-y-2">
+                                <label class="block text-xs font-bold text-emerald-400">ملفات PDF / Word / أي مرفق (اختياري)</label>
+                                <input id="lessonDocsInput" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,application/pdf" class="w-full text-xs text-slate-300 file:ml-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-bold hover:file:bg-emerald-500 cursor-pointer">
+                                <div id="pendingDocsList" class="space-y-1.5"></div>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-2 flex items-center gap-2">
+                            <input id="lessonPinnedInput" type="checkbox" class="w-4 h-4 rounded accent-cyan-500">
+                            <label for="lessonPinnedInput" class="text-xs font-bold text-slate-300">تثبيت الحصة في الأعلى (مهمة للامتحان)</label>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <button type="submit" id="saveLessonBtn" class="w-full py-3 rounded-xl bg-gradient-to-l from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-white font-bold text-sm transition shadow-lg">
+                                حفظ ونشر الحصة بجميع الصور
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TAB 2: Manage Folders -->
+                <div id="tab-manageFolders" class="admin-tab-content hidden space-y-5">
+                    <form id="folderForm" class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold mb-1 text-slate-300">اسم الفولدر *</label>
+                            <input id="folderNameInput" type="text" required placeholder="مثال: يوم 4 - الوحدة الرابعة" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1 text-slate-300">وصف مختصر</label>
+                            <input id="folderDescInput" type="text" placeholder="شرح وحل تمارين..." class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                        </div>
+                        <button type="submit" class="py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm transition">
+                            + إضافة فولدر
+                        </button>
+                    </form>
+                    <div id="adminFoldersList" class="space-y-2"></div>
+                </div>
+
+                <!-- TAB 3: Manage Lessons -->
+                <div id="tab-manageLessons" class="admin-tab-content hidden space-y-3">
+                    <div id="adminLessonsList" class="space-y-2"></div>
+                </div>
+
+                <!-- TAB 4: Accounts (super admin only) -->
+                <div id="tab-manageSupervisors" class="admin-tab-content hidden space-y-5">
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30 space-y-3">
+                        <p class="text-xs font-bold text-cyan-300">إضافة مشرف / مساعد مشرف</p>
+                        <form id="accountForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-300">الاسم *</label>
+                                <input id="accLabelInput" type="text" required placeholder="مثال: أحمد" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-300">الدور</label>
+                                <select id="accRoleSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                                    <option value="admin">مشرف (يرفع ويعدّل)</option>
+                                    <option value="assistant">مساعد مشرف</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-300">الكود السري * (6+)</label>
+                                <input id="accCodeInput" type="text" required minlength="6" placeholder="مثال: 556677" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                            </div>
+                            <button type="submit" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">+ إضافة</button>
+                        </form>
+                        <p class="text-[11px] text-slate-400">الكود مش بيتكتب في الصفحة ولا في الكود — بيتحول لحساب في القاعدة، وأنت اللي بتغيّره في أي وقت.</p>
+                    </div>
+
+                    <div id="adminAccountsList" class="space-y-2"></div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+                        <p class="text-xs font-bold text-slate-300">كودي أنا (المشرف الكبير)</p>
+                        <form id="changeCodeForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-300">الكود الحالي</label>
+                                <input id="myOldCodeInput" type="password" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1 text-slate-300">الكود الجديد (6+)</label>
+                                <input id="myNewCodeInput" type="password" required minlength="6" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                            </div>
+                            <button type="submit" class="py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm transition">تغيير الكود</button>
+                        </form>
+                        <button id="logoutBtn" type="button" class="text-xs font-bold text-rose-400 hover:text-rose-300">خروج من لوحة التحكم</button>
+                    </div>
+                </div>
+
+                <!-- TAB 5: Settings & Exam Creator (Organized Accordion Folders!) -->
+                <div id="tab-settings" class="admin-tab-content hidden space-y-3">
+
+                    <!-- ACCORDION FOLDER 1: Exam Creator ("إنشاء امتحان") -->
+                    <div class="accordion-item rounded-2xl bg-slate-900/75 border border-emerald-500/30 overflow-hidden" data-acc="exam">
+                        <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-start hover:bg-slate-800/50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="file-question" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-white">📁 إضافة / إنشاء امتحان جديد</h4>
+                                    <p class="text-[11px] text-slate-400">حدد عدد الأسئلة، المدة بالدقائق، المرفقات، وأضف أسئلة اختيار من متعدد</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5 text-emerald-400 transition-transform duration-300 shrink-0"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="p-5 pt-2 border-t border-slate-800 space-y-4">
+                                    <form id="examCreatorForm" class="space-y-4">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-xs font-bold mb-1 text-slate-300">عنوان الامتحان *</label>
+                                                <input id="examTitleInput" type="text" required placeholder="مثال: امتحان شامل الوحدة الأولى والثانية" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1 text-slate-300">مدة الامتحان (بالدقائق) *</label>
+                                                <input id="examDurationInput" type="number" min="1" value="15" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1 text-slate-300">درجة النجاح (%) *</label>
+                                                <input id="examPassScoreInput" type="number" min="1" max="100" value="50" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1 text-slate-300">الفولدر</label>
+                                                <select id="examFolderSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500"></select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-bold mb-1 text-slate-300">مرفق / صورة للامتحان (اختياري)</label>
+                                                <input id="examFileInput" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-600 file:text-white file:font-bold cursor-pointer">
+                                            </div>
+                                            <div class="sm:col-span-2">
+                                                <label class="block text-xs font-bold mb-1 text-slate-300">ملاحظات / تعليمات للطالب</label>
+                                                <input id="examNotesInput" type="text" placeholder="مثال: أجب عن جميع الأسئلة بدقة قبل انتهاء الوقت..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                            </div>
+                                        </div>
+
+                                        <!-- Dynamic Questions Builder -->
+                                        <div class="space-y-3 pt-2 border-t border-slate-800">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-extrabold text-emerald-400">أسئلة الامتحان (اختيار من متعدد)</span>
+                                                <button type="button" id="addQuestionRowBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white border border-emerald-500/30 text-xs font-bold transition">
+                                                    + إضافة سؤال
+                                                </button>
+                                            </div>
+                                            <div id="examQuestionsBuilder" class="space-y-3"></div>
+                                        </div>
+
+                                        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-extrabold text-sm shadow-lg transition">
+                                            حفظ ونشر الامتحان للطلاب
+                                        </button>
+                                    </form>
+
+                                    <!-- Existing Exams List -->
+                                    <div class="pt-3 border-t border-slate-800 space-y-2">
+                                        <p class="text-xs font-bold text-slate-400">الامتحانات المنشورة حالياً:</p>
+                                        <div id="adminExamsList" class="space-y-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCORDION FOLDER 2: Unified Lesson Cover Image -->
+                    <div class="accordion-item rounded-2xl bg-slate-900/75 border border-cyan-500/30 overflow-hidden">
+                        <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-start hover:bg-slate-800/50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="image" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-white">📁 الصورة الموحدة للحصص (Cover Image)</h4>
+                                    <p class="text-[11px] text-slate-400">اختر غلافاً موحداً وأنيقاً يظهر على جميع بطاقات الحصص بدل الصور العشوائية</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5 text-cyan-400 transition-transform duration-300 shrink-0"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="p-5 pt-2 border-t border-slate-800 space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold mb-1 text-slate-300">رفع صورة غلاف موحدة</label>
+                                            <input id="unifiedCoverFileInput" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:ml-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-cyan-600 file:text-white file:font-bold cursor-pointer">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold mb-1 text-slate-300">أو ضع رابط صورة الغلاف</label>
+                                            <div class="flex gap-2">
+                                                <input id="unifiedCoverUrlInput" type="url" dir="ltr" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none focus:border-cyan-500">
+                                                <button type="button" id="saveUnifiedCoverBtn" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">حفظ</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2 pt-1">
+                                        <span class="text-xs text-slate-400">يمكنك العودة للغلاف الافتراضي الأنيق للمنصة في أي وقت.</span>
+                                        <button type="button" id="resetUnifiedCoverBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">استعادة الافتراضي</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCORDION FOLDER 3: Author Copyright Link -->
+                    <div class="accordion-item rounded-2xl bg-slate-900/75 border border-slate-700/80 overflow-hidden">
+                        <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-start hover:bg-slate-800/50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="link" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-white">📁 رابط حقوق الملكية (الفوتر)</h4>
+                                    <p class="text-[11px] text-slate-400">تعديل الموقع الذي يُفتح عند الضغط على اسمك في الفوتر</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5 text-blue-400 transition-transform duration-300 shrink-0"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <form id="authorLinkForm" class="p-5 pt-3 border-t border-slate-800 flex flex-col sm:flex-row gap-2.5">
+                                    <input id="authorLinkInput" type="text" dir="ltr" placeholder="https://example.com" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                                    <p id="footerSuperNote" class="hidden text-[11px] text-amber-400">الفوتر بيتعدّل من المشرف الكبير بس.</p>
+                                    <button id="saveAuthorLinkBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm transition shrink-0">
+                                        حفظ الرابط
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACCORDION FOLDER 4: Filters & Categories -->
+                    <div class="accordion-item rounded-2xl bg-slate-900/75 border border-slate-700/80 overflow-hidden">
+                        <button type="button" onclick="toggleAccordion(this)" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-start hover:bg-slate-800/50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-violet-500/20 text-violet-400 flex items-center justify-center shrink-0">
+                                    <i data-lucide="filter" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-sm sm:text-base text-white">📁 إدارة الفلاتر والتصنيفات</h4>
+                                    <p class="text-[11px] text-slate-400">إضافة أو حذف فلاتر البحث (جرامر، كلمات، حل، واجب...)</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-down" class="accordion-chevron w-5 h-5 text-violet-400 transition-transform duration-300 shrink-0"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="p-5 pt-3 border-t border-slate-800 space-y-4">
+                                    <form id="addCategoryForm" class="flex flex-col sm:flex-row gap-2.5">
+                                        <input id="newCategoryInput" type="text" required placeholder="أضف فلتر جديد (مثلاً: واجب، مذكرة، تسميع)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white outline-none focus:border-emerald-500">
+                                        <button id="addCategoryBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition shrink-0">
+                                            + إضافة فلتر
+                                        </button>
+                                    </form>
+                                    <div id="adminCategoriesList" class="flex flex-wrap gap-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC (JAVASCRIPT)                            -->
+    <!-- ========================================================= -->
+    <script>
+        // --- Helper: Generate crisp Whiteboard SVG Data URLs ---
+        function makeBoardSvg(title, subtitle, bullets, bgColor = '#0f2d24') {
+            const items = bullets.map((b, i) =>
+                `<text x="760" y="${210 + i * 52}" font-family="Cairo, Arial, sans-serif" font-size="24" fill="#e2f7f0" text-anchor="end">• ${b}</text>`
+            ).join('');
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="820" height="520" viewBox="0 0 820 520">
+                <rect width="820" height="520" rx="18" fill="${bgColor}" stroke="#10b981" stroke-width="6"/>
+                <rect x="24" y="24" width="772" height="472" rx="12" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-dasharray="8 6"/>
+                <text x="410" y="85" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="bold" fill="#67e8f9" text-anchor="middle">${title}</text>
+                <text x="410" y="130" font-family="Cairo, Arial, sans-serif" font-size="20" fill="#a7f3d0" text-anchor="middle">${subtitle}</text>
+                <line x1="60" y1="155" x2="760" y2="155" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+                ${items}
+                <text x="40" y="476" font-family="Inter, Arial, sans-serif" font-size="16" fill="rgba(255,255,255,0.45)">Mr. Talaat's board</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // --- Accordion Toggle ---
+        window.toggleAccordion = function(btn) {
+            const item = btn.closest('.accordion-item');
+            item.classList.toggle('open');
+        };
+
+        // --- Translations ---
+        const I18N = {
+            ar: {
+                subtitle: 'أرشيف السبورة وملفات اللغة الإنجليزية',
+                favBtn: 'المفضلة',
+                langToggle: 'EN',
+                heroFoldersTitle: 'الفولدرات الرئيسية للحصص',
+                heroFoldersSub: 'اختر الفولدر (مثلاً يوم 1، يوم 2...) لاستعراض الحصص وجميع صور السبورة.',
+                heroAllTitle: 'جميع الحصص وصور السبورة',
+                heroAllSub: 'تصفح كل الحصص المرفوعة عبر المنصة مع غلاف موحد وتصفح كامل للصور.',
+                heroExamsTitle: 'الامتحانات التفاعلية 📝',
+                heroExamsSub: 'اختر الامتحان لبدء الحل بمؤقت زمني مباشر ومعرفة نتيجتك فوراً.',
+                heroFavTitle: 'الحصص المفضلة ⭐',
+                heroFavSub: 'جميع الحصص التي قمت بحفظها للرجوع إليها سريعاً.',
+                searchPlaceholder: 'ابحث باسم الدرس، التاريخ، أو الامتحان...',
+                viewFolders: 'الفولدرات',
+                viewAll: 'كل الحصص',
+                viewExams: 'الامتحانات',
+                backToFolders: 'رجوع للفولدرات',
+                allCat: 'الكل',
+                filesSingle: 'حصة',
+                filesPlural: 'حصص',
+                imgSingle: 'صورة',
+                imgPlural: 'صور',
+                emptyTitle: 'لا توجد نتائج مطابقة',
+                emptyDesc: 'جرب تغيير كلمة البحث أو اختيار تصنيف آخر.',
+                footerPrefix: 'جميع العناصر محفوظة © 2026',
+                openLesson: 'فتح الصور',
+                pinned: 'مثبت',
+                drawMode: 'وضع العلامات',
+                rotate: 'تدوير',
+                reset: 'إعادة ضبط',
+                download: 'تنزيل',
+                startExam: 'ابدأ الامتحان',
+                minutes: 'دقيقة',
+                questions: 'سؤال',
+                loginTitle: 'دخول المشرف',
+                loginSub: 'لرفع الصور وإدارة الفولدرات والامتحانات والإعدادات',
+                loginPwd: 'كلمة مرور المشرف',
+                loginPwdPh: 'أدخل رمز المشرف...',
+                loginHint: 'رمز التجربة الافتراضي:',
+                loginSubmit: 'دخول للوحة التحكم',
+                loginErr: 'الرمز غير صحيح! تأكد من صلاحية المشرف.',
+                adminTitle: 'لوحة تحكم المشرف'
+            },
+            en: {
+                subtitle: 'English Board Archive & Exams',
+                favBtn: 'Favorites',
+                langToggle: 'عربي',
+                heroFoldersTitle: 'Main Lesson Folders',
+                heroFoldersSub: 'Pick a folder (e.g., Day 1, Day 2...) to explore lessons and all board photos.',
+                heroAllTitle: 'All Lessons & Board Images',
+                heroAllSub: 'Browse all uploaded lessons with a unified cover and multi-image gallery.',
+                heroExamsTitle: 'Interactive Exams 📝',
+                heroExamsSub: 'Pick an exam to start with a live countdown timer and instant grading.',
+                heroFavTitle: 'Favorite Lessons ⭐',
+                heroFavSub: 'All lessons you saved for quick revision.',
+                searchPlaceholder: 'Search by lesson, date, or exam...',
+                viewFolders: 'Folders',
+                viewAll: 'All Lessons',
+                viewExams: 'Exams',
+                backToFolders: 'Back to Folders',
+                allCat: 'All',
+                filesSingle: 'lesson',
+                filesPlural: 'lessons',
+                imgSingle: 'photo',
+                imgPlural: 'photos',
+                emptyTitle: 'No matching results',
+                emptyDesc: 'Try changing your search keyword or selecting another filter.',
+                footerPrefix: 'All rights reserved © 2026',
+                openLesson: 'Open Photos',
+                pinned: 'Pinned',
+                drawMode: 'Markup',
+                rotate: 'Rotate',
+                reset: 'Reset',
+                download: 'Download',
+                startExam: 'Start Exam',
+                minutes: 'min',
+                questions: 'questions',
+                loginTitle: 'Admin Login',
+                loginSub: 'Upload photos, manage folders, exams & settings',
+                loginPwd: 'Admin Passcode',
+                loginPwdPh: 'Enter passcode...',
+                loginHint: 'Default demo code:',
+                loginSubmit: 'Sign In to Dashboard',
+                loginErr: 'Incorrect passcode! Please try again.',
+                adminTitle: 'Admin Dashboard'
+            }
+        };
+
+        // --- Default Seed Data ---
+        const DEFAULT_FOLDERS = [
+            { id: 'f1', name: 'يوم 1 - بداية المنهج', desc: 'أساسيات الجرامر وكلمات الوحدة الأولى', theme: 'emerald' },
+            { id: 'f2', name: 'يوم 2 - مراجعة الجرامر', desc: 'المضارع التام والمبني للمجهول وأهم التركات', theme: 'amber' },
+            { id: 'f3', name: 'يوم 3 - حل امتحانات', desc: 'حل امتحانات شاملة وملاحظات التراجم والمقال', theme: 'cyan' }
+        ];
+
+        const DEFAULT_LESSONS = [
+            {
+                id: 'l1',
+                folderId: 'f1',
+                title: 'Unit 1 - Grammar: Past Simple & Continuous',
+                day: 'الخميس',
+                date: '2026-12-24',
+                category: 'جرامر',
+                details: 'شرح قاعدة while / when / as والتفريق بين الحدث المستمر والحدث القاطع (تحتوي الحصة على 3 صور سبورة).',
+                images: [
+                    makeBoardSvg('Past Simple vs Continuous (1/3)', 'الجزء الأول - القاعدة الأساسية', [
+                        'While + Past Continuous , Past Simple',
+                        'When + Past Simple , Past Continuous',
+                        'During + Noun (NOT verb-ing)'
+                    ], '#0f2922'),
+                    makeBoardSvg('Past Simple vs Continuous (2/3)', 'الجزء الثاني - أمثلة محلولة', [
+                        'While I was studying, he called me.',
+                        'When the phone rang, I was sleeping.',
+                        'Used to + inf. (عادة في الماضي)'
+                    ], '#13263a'),
+                    makeBoardSvg('Past Simple vs Continuous (3/3)', 'الجزء الثالث - واجب الحصة', [
+                        'Solve exercises page 12 - 15',
+                        'Memorize irregular verbs table',
+                        'Prepare for next quiz!'
+                    ], '#1e1b38')
+                ],
+                pinned: true
+            },
+            {
+                id: 'l2',
+                folderId: 'f1',
+                title: 'Unit 1 - Key Vocabulary & Synonyms',
+                day: 'الخميس',
+                date: '2026-12-24',
+                category: 'كلمات',
+                details: 'أهم المرادفات والمتضادات المطلوبة في امتحان الشهر.',
+                images: [
+                    makeBoardSvg('Unit 1 Vocabulary', 'ملاحظات الكلمات والتعبيرات', [
+                        'Achieve = Accomplish (يحقق)',
+                        'Bias ≠ Fairness (تحيز ≠ عدل)',
+                        'Publish = Bring out (ينشر)',
+                        'Check page 14 - 18 in the booklet'
+                    ], '#0c2d36')
+                ],
+                pinned: false
+            }
+        ];
+
+        const DEFAULT_EXAMS = [
+            {
+                id: 'ex1',
+                folderId: 'f1',
+                title: 'امتحان سريع - Unit 1 Grammar',
+                duration: 5,
+                passScore: 50,
+                notes: 'اختبار تدريبي على الماضي البسيط والمستمر.',
+                attachmentUrl: '',
+                questions: [
+                    {
+                        text: 'While I ________ to school, I saw my old friend.',
+                        options: ['walked', 'was walking', 'walk', 'am walking'],
+                        correct: 1
+                    },
+                    {
+                        text: 'She ________ her homework before she went to bed.',
+                        options: ['finishing', 'finished', 'was finish', 'finishes'],
+                        correct: 1
+                    }
+                ]
+            }
+        ];
+
+        const DEFAULT_SUPERVISORS = [{ id: 's1', name: 'المشرف الرئيسي (مستر طلعت)', code: '1234' }];
+        const DEFAULT_CATEGORIES = ['جرامر', 'كلمات', 'حل', 'امتحان', 'مراجعة'];
+        const FOLDER_THEMES = ['emerald', 'amber', 'cyan', 'violet'];
+        const FOLDER_ARROW_COLORS = {
+            emerald: 'text-emerald-400',
+            amber: 'text-amber-300',
+            cyan: 'text-cyan-300',
+            violet: 'text-violet-300'
+        };
+
+        // --- App State ---
+        const STORAGE_KEYS = {
+            folders: 'mt_folders_v3',
+            lessons: 'mt_lessons_v3',
+            exams: 'mt_exams_v3',
+            favs: 'mt_favs_v3',
+            supervisors: 'mt_supervisors_v3',
+            categories: 'mt_categories_v3',
+            authorLink: 'mt_author_link_v3',
+            unifiedCover: 'mt_unified_cover_v3',
+            lang: 'mt_lang_v3',
+            theme: 'mt_theme_v3'
+        };
+
+        // Cloud-first: state is loaded from Firebase on boot (see cloud layer at end of file)
+        let folders = [];
+        let lessons = [];
+        let exams = [];
+        let favorites = JSON.parse(localStorage.getItem(STORAGE_KEYS.favs)) || [];
+        let supervisors = [];
+        let categories = [];
+        let authorLink = '#';
+        let unifiedCover = '';
+        let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'ar';
+        let currentUser = null;
+        let pendingLessonDocs = [];
+
+        // Normalize older single-image lessons if any
+        lessons = lessons.map(l => ({
+            ...l,
+            images: Array.isArray(l.images) && l.images.length ? l.images : (l.imageUrl ? [l.imageUrl] : [])
+        }));
+
+        let activeFolderId = null;
+        let viewMode = 'folders'; // 'folders' | 'lessons' | 'exams'
+        let selectedCategory = 'ALL';
+        let showOnlyFavorites = false;
+        let searchQuery = '';
+        let currentSupervisor = null;
+
+        // Pending images during Admin Upload
+        let pendingLessonImages = [];
+
+        // Lightbox State
+        let lightboxList = []; // array of { url, title, meta }
+        let lightboxIndex = 0;
+        let zoomLevel = 1;
+        let rotation = 0;
+        let panX = 0, panY = 0;
+        let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+        // Annotation / Study Markup State
+        let drawModeActive = false;
+        let drawTool = 'pen'; // 'pen' | 'highlighter' | 'eraser'
+        let drawColor = '#06b6d4';
+        let drawSize = 4;
+        let isDrawing = false;
+        let drawHistory = []; // undo stack (dataURLs) per current image
+        let annotationsByUrl = {}; // persist drawings in session per image
+
+        // Exam Runner State
+        let activeExam = null;
+        let examTimerInterval = null;
+        let examRemainingSec = 0;
+        let examAnswers = {};
+
+        // Logo Secret Click Counter
+        let logoClicks = 0;
+        let logoClickTimer = null;
+
+        // --- Persistence ---
+        function saveData() {
+            localStorage.setItem(STORAGE_KEYS.folders, JSON.stringify(folders));
+            localStorage.setItem(STORAGE_KEYS.lessons, JSON.stringify(lessons));
+            localStorage.setItem(STORAGE_KEYS.exams, JSON.stringify(exams));
+            localStorage.setItem(STORAGE_KEYS.favs, JSON.stringify(favorites));
+            localStorage.setItem(STORAGE_KEYS.supervisors, JSON.stringify(supervisors));
+            localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories));
+            localStorage.setItem(STORAGE_KEYS.authorLink, authorLink);
+            localStorage.setItem(STORAGE_KEYS.unifiedCover, unifiedCover);
+            localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+        }
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || key;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const color = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-cyan-600' : 'bg-emerald-600';
+            toast.className = `${color} text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold transition-all duration-300 opacity-0 translate-y-3`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-3'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // --- Theme ---
+        function initTheme() {
+            const saved = localStorage.getItem(STORAGE_KEYS.theme);
+            if (saved === 'light') document.documentElement.classList.remove('dark');
+            else document.documentElement.classList.add('dark');
+        }
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+        });
+
+        // --- Language ---
+        function applyLanguage() {
+            const isAr = currentLang === 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+
+            document.getElementById('brandSubtitle').textContent = t('subtitle');
+            document.getElementById('favBtnLabel').textContent = t('favBtn');
+            document.getElementById('langToggleLabel').textContent = t('langToggle');
+            document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+
+            const sIcon = document.getElementById('searchIcon');
+            const sInput = document.getElementById('searchInput');
+            if (isAr) {
+                sIcon.classList.add('right-3.5'); sIcon.classList.remove('left-3.5');
+                sInput.classList.add('pr-10', 'pl-4'); sInput.classList.remove('pl-10', 'pr-4');
+            } else {
+                sIcon.classList.add('left-3.5'); sIcon.classList.remove('right-3.5');
+                sInput.classList.add('pl-10', 'pr-4'); sInput.classList.remove('pr-10', 'pl-4');
+            }
+
+            document.getElementById('viewFoldersBtn').textContent = t('viewFolders');
+            document.getElementById('viewAllLessonsBtn').textContent = t('viewAll');
+            document.getElementById('viewExamsLabel').textContent = t('viewExams');
+            document.getElementById('backToFoldersLabel').textContent = t('backToFolders');
+            document.getElementById('backArrowIcon').setAttribute('data-lucide', isAr ? 'arrow-right' : 'arrow-left');
+
+            document.getElementById('emptyTitle').textContent = t('emptyTitle');
+            document.getElementById('emptyDesc').textContent = t('emptyDesc');
+            document.getElementById('footerPrefix').textContent = t('footerPrefix');
+            document.getElementById('footerAuthorLink').href = authorLink || '#';
+
+            document.getElementById('lbDrawLabel').textContent = t('drawMode');
+            document.getElementById('lbDownloadLabel').textContent = t('download');
+            document.getElementById('lbRotateLabel').textContent = t('rotate');
+            document.getElementById('lbResetLabel').textContent = t('reset');
+
+            render();
+        }
+
+        document.getElementById('langToggleBtn').addEventListener('click', () => {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            saveData();
+            applyLanguage();
+        });
+
+        // --- Category Chips ---
+        function renderCategoryChips() {
+            const container = document.getElementById('categoryChips');
+            const allItems = [{ value: 'ALL', label: t('allCat') }, ...categories.map(c => ({ value: c, label: c }))];
+            container.innerHTML = allItems.map(item => {
+                const active = selectedCategory === item.value;
+                return `<button onclick="selectCategory('${item.value.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition border ${
+                    active
+                        ? 'bg-cyan-500 text-white border-cyan-400 shadow-md shadow-cyan-500/20'
+                        : 'bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-cyan-400/50'
+                }">${item.label}</button>`;
+            }).join('');
+        }
+
+        window.selectCategory = function(cat) {
+            selectedCategory = cat;
+            if (cat !== 'ALL' && viewMode !== 'lessons' && !activeFolderId) viewMode = 'lessons';
+            render();
+        };
+
+        function getFilteredLessons() {
+            return lessons
+                .filter(l => {
+                    if (activeFolderId && l.folderId !== activeFolderId) return false;
+                    if (selectedCategory !== 'ALL' && l.category !== selectedCategory) return false;
+                    if (showOnlyFavorites && !favorites.includes(l.id)) return false;
+                    if (searchQuery) {
+                        const q = searchQuery.toLowerCase();
+                        return l.title.toLowerCase().includes(q) ||
+                               (l.details || '').toLowerCase().includes(q) ||
+                               (l.day || '').toLowerCase().includes(q) ||
+                               (l.date || '').includes(q);
+                    }
+                    return true;
+                })
+                .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        }
+
+        // --- Unified Cover Card HTML Generator ---
+        function renderUnifiedLessonCover(l) {
+            const count = (l.images || []).length;
+            const imgWord = count === 1 ? t('imgSingle') : t('imgPlural');
+
+            if (unifiedCover) {
+                return `
+                <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden cursor-pointer group">
+                    <img src="${unifiedCover}" alt="${l.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
+                    ${l.pinned ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow"><i data-lucide="pin" class="w-3 h-3"></i> ${t('pinned')}</span>` : ''}
+                    <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl bg-cyan-500/90 text-white text-[11px] font-bold">${l.category}</span>
+                    <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-slate-950/80 border border-white/15 text-emerald-300 text-[11px] font-extrabold flex items-center gap-1">
+                        <i data-lucide="images" class="w-3.5 h-3.5"></i> ${count} ${imgWord}
+                    </span>
+                </div>`;
+            }
+
+            return `
+            <div class="relative aspect-[16/10] overflow-hidden cursor-pointer group bg-gradient-to-br from-slate-900 via-slate-950 to-cyan-950 border-b border-white/5 flex flex-col items-center justify-center p-5 text-center">
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(rgba(34,211,238,0.6) 1px, transparent 1px); background-size: 18px 18px;"></div>
+                <div class="relative z-10 w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] shadow-lg shadow-cyan-500/20 mb-2.5 group-hover:scale-110 transition">
+                    <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-sm">MT</div>
+                </div>
+                <p class="relative z-10 text-xs font-extrabold text-cyan-300 tracking-wide uppercase" dir="ltr">Mr. Talaat's board</p>
+                <p class="relative z-10 text-[11px] text-slate-400 mt-1 line-clamp-1">${l.day} • ${l.date}</p>
+
+                ${l.pinned ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow"><i data-lucide="pin" class="w-3 h-3"></i> ${t('pinned')}</span>` : ''}
+                <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl bg-cyan-500/90 text-white text-[11px] font-bold">${l.category}</span>
+                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-slate-950/80 border border-emerald-500/30 text-emerald-300 text-[11px] font-extrabold flex items-center gap-1">
+                    <i data-lucide="images" class="w-3.5 h-3.5"></i> ${count} ${imgWord}
+                </span>
+            </div>`;
+        }
+
+        // --- Main Render ---
+        function render() {
+            renderCategoryChips();
+            document.getElementById('footerAuthorLink').href = authorLink || '#';
+
+            const favBadge = document.getElementById('favCountBadge');
+            if (favorites.length > 0) {
+                favBadge.textContent = favorites.length;
+                favBadge.classList.remove('hidden');
+            } else favBadge.classList.add('hidden');
+
+            const examBadge = document.getElementById('examCountBadge');
+            if (exams.length > 0) {
+                examBadge.textContent = exams.length;
+                examBadge.classList.remove('hidden');
+            } else examBadge.classList.add('hidden');
+
+            const foldersSection = document.getElementById('foldersSection');
+            const lessonsSection = document.getElementById('lessonsSection');
+            const examsSection = document.getElementById('examsSection');
+            const breadcrumbBar = document.getElementById('breadcrumbBar');
+            const emptyState = document.getElementById('emptyState');
+            const heroHeading = document.getElementById('heroHeading');
+            const heroSubheading = document.getElementById('heroSubheading');
+
+            // Reset view buttons
+            const btnBase = 'px-3 py-1.5 rounded-lg text-xs font-bold transition';
+            const btnActive = `${btnBase} bg-cyan-500 text-white shadow`;
+            const btnIdle = `${btnBase} text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white`;
+            document.getElementById('viewFoldersBtn').className = (viewMode === 'folders' && !activeFolderId && !showOnlyFavorites) ? btnActive : btnIdle;
+            document.getElementById('viewAllLessonsBtn').className = (viewMode === 'lessons' || activeFolderId || showOnlyFavorites) ? btnActive : btnIdle;
+            document.getElementById('viewExamsBtn').className = (viewMode === 'exams' && !activeFolderId && !showOnlyFavorites) ? `${btnActive} flex items-center gap-1` : `${btnIdle} flex items-center gap-1`;
+
+            foldersSection.classList.add('hidden');
+            lessonsSection.classList.add('hidden');
+            examsSection.classList.add('hidden');
+            emptyState.classList.add('hidden');
+
+            if (activeFolderId) {
+                const f = folders.find(item => item.id === activeFolderId);
+                breadcrumbBar.classList.remove('hidden');
+                document.querySelector('#currentFolderBadge span').textContent = f ? f.name : '';
+                heroHeading.textContent = f ? f.name : '';
+                heroSubheading.textContent = f ? f.desc : '';
+            } else {
+                breadcrumbBar.classList.add('hidden');
+                if (showOnlyFavorites) {
+                    heroHeading.textContent = t('heroFavTitle');
+                    heroSubheading.textContent = t('heroFavSub');
+                } else if (viewMode === 'exams') {
+                    heroHeading.textContent = t('heroExamsTitle');
+                    heroSubheading.textContent = t('heroExamsSub');
+                } else if (viewMode === 'folders') {
+                    heroHeading.textContent = t('heroFoldersTitle');
+                    heroSubheading.textContent = t('heroFoldersSub');
+                } else {
+                    heroHeading.textContent = t('heroAllTitle');
+                    heroSubheading.textContent = t('heroAllSub');
+                }
+            }
+
+            if (viewMode === 'exams' && !activeFolderId && !showOnlyFavorites) {
+                const filteredExams = exams.filter(e => !searchQuery || e.title.toLowerCase().includes(searchQuery.toLowerCase()));
+                if (filteredExams.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    examsSection.classList.remove('hidden');
+                    examsSection.innerHTML = filteredExams.map(ex => {
+                        const qCount = (ex.questions || []).length;
+                        return `
+                        <div class="glass neon-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border border-emerald-500/20">
+                            <div class="space-y-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-lg">
+                                        <i data-lucide="file-check-2" class="w-6 h-6"></i>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/25 text-[11px] font-extrabold flex items-center gap-1">
+                                        <i data-lucide="clock" class="w-3 h-3"></i> ${ex.duration} ${t('minutes')}
+                                    </span>
+                                </div>
+                                <div>
+                                    <h3 class="text-base sm:text-lg font-extrabold">${ex.title}</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${ex.notes || ''}</p>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-bold text-emerald-500">
+                                    <span>${qCount} ${t('questions')}</span>
+                                    <span>•</span>
+                                    <span>${ex.passScore || 50}% pass</span>
+                                </div>
+                            </div>
+                            <button onclick="openExamRunner('${ex.id}')" class="w-full py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-white font-extrabold text-sm shadow-lg transition">
+                                ${t('startExam')}
+                            </button>
+                        </div>`;
+                    }).join('');
+                }
+            } else if (viewMode === 'folders' && !activeFolderId && !showOnlyFavorites && !searchQuery) {
+                if (folders.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    foldersSection.classList.remove('hidden');
+                    const arrowIcon = currentLang === 'ar' ? 'arrow-up-left' : 'arrow-up-right';
+                    foldersSection.innerHTML = folders.map((f, idx) => {
+                        const count = lessons.filter(l => l.folderId === f.id).length;
+                        const theme = f.theme || FOLDER_THEMES[idx % FOLDER_THEMES.length];
+                        const arrowColor = FOLDER_ARROW_COLORS[theme] || 'text-emerald-400';
+                        const fileWord = count === 1 ? t('filesSingle') : t('filesPlural');
+                        return `
+                        <div onclick="openFolder('${f.id}')" class="folder-tab-card folder-theme-${theme} group select-none">
+                            <div class="folder-tab-lip">
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">${f.name}</h3>
+                            </div>
+                            <div class="folder-tab-body min-h-[155px] flex flex-col justify-between gap-4">
+                                <div class="flex items-start justify-between gap-3">
+                                    <i data-lucide="${arrowIcon}" class="w-8 h-8 ${arrowColor} transition-transform duration-300 group-hover:scale-110"></i>
+                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-950/35 dark:bg-white/10 text-slate-800 dark:text-slate-100 border border-white/15 backdrop-blur-sm">
+                                        ${count} ${fileWord}
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200/90 leading-relaxed line-clamp-2">
+                                    ${f.desc || ''}
+                                </p>
+                            </div>
+                        </div>`;
+                    }).join('');
+                }
+            } else {
+                const filtered = getFilteredLessons();
+                if (filtered.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    lessonsSection.classList.remove('hidden');
+                    lessonsSection.innerHTML = filtered.map(l => {
+                        const isFav = favorites.includes(l.id);
+                        const folderName = (folders.find(f => f.id === l.folderId) || {}).name || '';
+                        return `
+                        <article class="glass neon-card rounded-3xl overflow-hidden flex flex-col">
+                            <div onclick="openLessonGallery('${l.id}')">
+                                ${renderUnifiedLessonCover(l)}
+                            </div>
+                            <div class="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-cyan-500"></i> ${l.day} - ${l.date}</span>
+                                    ${!activeFolderId && folderName ? `<span class="truncate max-w-[120px] text-emerald-500">${folderName}</span>` : ''}
+                                </div>
+                                <h3 onclick="openLessonGallery('${l.id}')" class="font-extrabold text-sm sm:text-base cursor-pointer hover:text-cyan-500 transition leading-snug">${l.title}</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 flex-1">${l.details || ''}</p>
+                                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200/60 dark:border-slate-800/70">
+                                    <button onclick="openLessonGallery('${l.id}')" class="px-4 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-600 dark:text-cyan-400 hover:text-white text-xs font-extrabold transition flex items-center gap-1.5">
+                                        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> ${t('openLesson')}
+                                    </button>
+                                    <button onclick="toggleFavorite('${l.id}')" class="p-2 rounded-xl hover:bg-amber-500/15 transition ${isFav ? 'text-amber-400' : 'text-slate-400'}" title="Favorite">
+                                        <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>`;
+                    }).join('');
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        // --- Navigation Events ---
+        window.openFolder = function(folderId) {
+            activeFolderId = folderId; viewMode = 'lessons'; showOnlyFavorites = false; render();
+        };
+        document.getElementById('backToFoldersBtn').addEventListener('click', () => { activeFolderId = null; viewMode = 'folders'; render(); });
+        document.getElementById('viewFoldersBtn').addEventListener('click', () => { activeFolderId = null; viewMode = 'folders'; showOnlyFavorites = false; render(); });
+        document.getElementById('viewAllLessonsBtn').addEventListener('click', () => { activeFolderId = null; viewMode = 'lessons'; showOnlyFavorites = false; render(); });
+        document.getElementById('viewExamsBtn').addEventListener('click', () => { activeFolderId = null; viewMode = 'exams'; showOnlyFavorites = false; render(); });
+        document.getElementById('favoritesToggleBtn').addEventListener('click', () => {
+            showOnlyFavorites = !showOnlyFavorites; activeFolderId = null; if (showOnlyFavorites) viewMode = 'lessons'; render();
+        });
+        document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value.trim(); render(); });
+        window.toggleFavorite = function(id) {
+            if (favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+            else favorites.push(id);
+            saveData(); render();
+        };
+
+        // =========================================================
+        // LESSON GALLERY MODAL (Shows ALL 5-8+ images for a lesson)
+        // =========================================================
+        window.openLessonGallery = function(lessonId) {
+            const lesson = lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            const imgs = lesson.images || [];
+            document.getElementById('galleryCategoryBadge').textContent = lesson.category;
+            document.getElementById('galleryCountBadge').textContent = `${imgs.length} ${imgs.length === 1 ? t('imgSingle') : t('imgPlural')}`;
+            document.getElementById('galleryTitle').textContent = lesson.title;
+            document.getElementById('galleryMeta').textContent = `${lesson.day} - ${lesson.date}`;
+            document.getElementById('galleryDetails').textContent = lesson.details || '—';
+
+            const grid = document.getElementById('galleryImagesGrid');
+            if (imgs.length === 0) {
+                grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full text-center py-8">لا توجد صور مرفوعة لهذه الحصة.</p>`;
+            } else {
+                grid.innerHTML = imgs.map((url, idx) => `
+                    <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 group flex flex-col">
+                        <div onclick="openLightboxForLesson('${lesson.id}', ${idx})" class="relative aspect-[16/10] cursor-pointer overflow-hidden bg-black">
+                            <img src="${url}" alt="Photo ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                            <span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-slate-950/80 text-cyan-300 text-[11px] font-extrabold">#${idx + 1}</span>
+                            <div class="absolute inset-0 bg-cyan-500/0 group-hover:bg-cyan-500/15 transition flex items-center justify-center">
+                                <span class="opacity-0 group-hover:opacity-100 p-2.5 rounded-full bg-slate-950/80 text-white transition">
+                                    <i data-lucide="fullscreen" class="w-5 h-5"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 flex items-center justify-between gap-2 bg-slate-950/60">
+                            <button onclick="openLightboxForLesson('${lesson.id}', ${idx})" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> تكبير ومذاكرة
+                            </button>
+                            <a href="${url}" download="${lesson.title}-${idx + 1}.png" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> تنزيل
+                            </a>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('lessonGalleryModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        };
+
+        document.getElementById('closeGalleryModalBtn').addEventListener('click', () => {
+            document.getElementById('lessonGalleryModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        });
+
+        // =========================================================
+        // TRUE FULLSCREEN LIGHTBOX + ANNOTATION / STUDY MARKUP
+        // =========================================================
+        const annCanvas = document.getElementById('annotationCanvas');
+        const annCtx = annCanvas.getContext('2d');
+        const lbImg = document.getElementById('lightboxImage');
+        const lbStage = document.getElementById('lightboxStage');
+        const lbViewport = document.getElementById('lightboxViewport');
+
+        function syncCanvasSize() {
+            const rect = lbImg.getBoundingClientRect();
+            const w = lbImg.naturalWidth || rect.width || 800;
+            const h = lbImg.naturalHeight || rect.height || 600;
+            annCanvas.width = w;
+            annCanvas.height = h;
+            const currentUrl = lightboxList[lightboxIndex]?.url;
+            annCtx.clearRect(0, 0, w, h);
+            if (currentUrl && annotationsByUrl[currentUrl]) {
+                const savedImg = new Image();
+                savedImg.onload = () => annCtx.drawImage(savedImg, 0, 0, w, h);
+                savedImg.src = annotationsByUrl[currentUrl];
+            }
+        }
+
+        function saveCurrentAnnotation() {
+            const currentUrl = lightboxList[lightboxIndex]?.url;
+            if (currentUrl) annotationsByUrl[currentUrl] = annCanvas.toDataURL('image/png');
+        }
+
+        function updateLightboxTransform() {
+            lbStage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel}) rotate(${rotation}deg)`;
+            document.getElementById('zoomLevelText').textContent = Math.round(zoomLevel * 100) + '%';
+        }
+
+        function resetLightboxView() {
+            zoomLevel = 1; rotation = 0; panX = 0; panY = 0;
+            updateLightboxTransform();
+        }
+
+        function showLightboxCurrent() {
+            const item = lightboxList[lightboxIndex];
+            if (!item) return;
+            drawHistory = [];
+            lbImg.onload = () => syncCanvasSize();
+            lbImg.src = item.url;
+            document.getElementById('lightboxCounter').textContent = `${lightboxIndex + 1} / ${lightboxList.length}`;
+            document.getElementById('lightboxTitle').textContent = item.title;
+            document.getElementById('lightboxMeta').textContent = item.meta || '';
+            resetLightboxView();
+        }
+
+        window.openLightboxForLesson = function(lessonId, imgIndex = 0) {
+            const lesson = lessons.find(l => l.id === lessonId);
+            if (!lesson || !(lesson.images || []).length) return;
+            lightboxList = lesson.images.map((url, i) => ({
+                url,
+                title: `${lesson.title} (${i + 1})`,
+                meta: `${lesson.day} - ${lesson.date}`
+            }));
+            lightboxIndex = Math.max(0, Math.min(imgIndex, lightboxList.length - 1));
+            document.getElementById('lightboxModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            showLightboxCurrent();
+            lucide.createIcons();
+        };
+
+        function closeLightbox() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            document.getElementById('lightboxModal').classList.add('hidden');
+            if (document.getElementById('lessonGalleryModal').classList.contains('hidden')) {
+                document.body.style.overflow = '';
+            }
+            setDrawMode(false);
+        }
+
+        document.getElementById('lightboxCloseBtn').addEventListener('click', closeLightbox);
+        document.getElementById('zoomInBtn').addEventListener('click', () => { zoomLevel = Math.min(4, zoomLevel + 0.25); updateLightboxTransform(); });
+        document.getElementById('zoomOutBtn').addEventListener('click', () => { zoomLevel = Math.max(0.5, zoomLevel - 0.25); updateLightboxTransform(); });
+        document.getElementById('rotateBtn').addEventListener('click', () => { rotation = (rotation + 90) % 360; updateLightboxTransform(); });
+        document.getElementById('resetZoomBtn').addEventListener('click', resetLightboxView);
+        document.getElementById('lightboxPrevBtn').addEventListener('click', () => {
+            if (!lightboxList.length) return;
+            saveCurrentAnnotation();
+            lightboxIndex = (lightboxIndex - 1 + lightboxList.length) % lightboxList.length;
+            showLightboxCurrent();
+        });
+        document.getElementById('lightboxNextBtn').addEventListener('click', () => {
+            if (!lightboxList.length) return;
+            saveCurrentAnnotation();
+            lightboxIndex = (lightboxIndex + 1) % lightboxList.length;
+            showLightboxCurrent();
+        });
+
+        // True Browser Fullscreen Toggle
+        document.getElementById('toggleFullscreenBtn').addEventListener('click', () => {
+            const modal = document.getElementById('lightboxModal');
+            if (!document.fullscreenElement) {
+                if (modal.requestFullscreen) modal.requestFullscreen().catch(() => showToast('المتصفح لا يدعم ملء الشاشة هنا', 'info'));
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        // Download image (with annotations merged!)
+        document.getElementById('lightboxDownloadBtn').addEventListener('click', () => {
+            const item = lightboxList[lightboxIndex];
+            if (!item) return;
+            try {
+                const out = document.createElement('canvas');
+                out.width = annCanvas.width || lbImg.naturalWidth || 800;
+                out.height = annCanvas.height || lbImg.naturalHeight || 600;
+                const ctx = out.getContext('2d');
+                ctx.drawImage(lbImg, 0, 0, out.width, out.height);
+                ctx.drawImage(annCanvas, 0, 0, out.width, out.height);
+                const a = document.createElement('a');
+                a.href = out.toDataURL('image/png');
+                a.download = `${item.title}.png`;
+                a.click();
+            } catch (err) {
+                const a = document.createElement('a');
+                a.href = item.url;
+                a.download = `${item.title}.png`;
+                a.click();
+            }
+        });
+
+        // Draw / Markup Mode Toggle
+        function setDrawMode(active) {
+            drawModeActive = active;
+            const btn = document.getElementById('toggleDrawModeBtn');
+            const bar = document.getElementById('drawToolbar');
+            if (active) {
+                bar.classList.remove('hidden');
+                annCanvas.classList.remove('pointer-events-none');
+                annCanvas.classList.add('draw-cursor');
+                lbViewport.classList.remove('grab-cursor');
+                btn.classList.add('bg-amber-500', 'text-slate-950');
+                btn.classList.remove('bg-slate-800', 'text-amber-400');
+            } else {
+                bar.classList.add('hidden');
+                annCanvas.classList.add('pointer-events-none');
+                annCanvas.classList.remove('draw-cursor');
+                lbViewport.classList.add('grab-cursor');
+                btn.classList.remove('bg-amber-500', 'text-slate-950');
+                btn.classList.add('bg-slate-800', 'text-amber-400');
+            }
+        }
+        document.getElementById('toggleDrawModeBtn').addEventListener('click', () => setDrawMode(!drawModeActive));
+
+        // Draw Tool & Color Listeners
+        document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                drawTool = btn.dataset.tool;
+                document.querySelectorAll('.draw-tool-btn').forEach(b => {
+                    b.classList.remove('bg-cyan-500', 'text-white');
+                    b.classList.add('text-slate-300');
+                });
+                btn.classList.add('bg-cyan-500', 'text-white');
+                btn.classList.remove('text-slate-300');
+            });
+        });
+        document.querySelectorAll('.draw-color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                drawColor = btn.dataset.color;
+                document.querySelectorAll('.draw-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-white', 'ring-offset-1', 'ring-offset-slate-950'));
+                btn.classList.add('ring-2', 'ring-white', 'ring-offset-1', 'ring-offset-slate-950');
+            });
+        });
+        document.getElementById('drawSizeInput').addEventListener('input', (e) => { drawSize = parseInt(e.target.value, 10) || 4; });
+
+        function getCanvasPoint(e) {
+            const rect = annCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (annCanvas.width / rect.width),
+                y: (clientY - rect.top) * (annCanvas.height / rect.height)
+            };
+        }
+
+        function startDraw(e) {
+            if (!drawModeActive) return;
+            e.preventDefault();
+            drawHistory.push(annCanvas.toDataURL('image/png'));
+            if (drawHistory.length > 20) drawHistory.shift();
+            isDrawing = true;
+            const pt = getCanvasPoint(e);
+            annCtx.beginPath();
+            annCtx.moveTo(pt.x, pt.y);
+            annCtx.lineCap = 'round';
+            annCtx.lineJoin = 'round';
+            if (drawTool === 'eraser') {
+                annCtx.globalCompositeOperation = 'destination-out';
+                annCtx.globalAlpha = 1;
+                annCtx.lineWidth = drawSize * 3;
+            } else if (drawTool === 'highlighter') {
+                annCtx.globalCompositeOperation = 'source-over';
+                annCtx.strokeStyle = drawColor;
+                annCtx.globalAlpha = 0.35;
+                annCtx.lineWidth = drawSize * 3.5;
+            } else {
+                annCtx.globalCompositeOperation = 'source-over';
+                annCtx.strokeStyle = drawColor;
+                annCtx.globalAlpha = 1;
+                annCtx.lineWidth = drawSize;
+            }
+        }
+        function moveDraw(e) {
+            if (!isDrawing || !drawModeActive) return;
+            e.preventDefault();
+            const pt = getCanvasPoint(e);
+            annCtx.lineTo(pt.x, pt.y);
+            annCtx.stroke();
+        }
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            annCtx.closePath();
+            annCtx.globalCompositeOperation = 'source-over';
+            annCtx.globalAlpha = 1;
+            saveCurrentAnnotation();
+        }
+
+        annCanvas.addEventListener('mousedown', startDraw);
+        annCanvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        annCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        annCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        document.getElementById('drawUndoBtn').addEventListener('click', () => {
+            if (!drawHistory.length) return;
+            const prev = drawHistory.pop();
+            const img = new Image();
+            img.onload = () => {
+                annCtx.clearRect(0, 0, annCanvas.width, annCanvas.height);
+                annCtx.drawImage(img, 0, 0, annCanvas.width, annCanvas.height);
+                saveCurrentAnnotation();
+            };
+            img.src = prev;
+        });
+        document.getElementById('drawClearBtn').addEventListener('click', () => {
+            drawHistory.push(annCanvas.toDataURL('image/png'));
+            annCtx.clearRect(0, 0, annCanvas.width, annCanvas.height);
+            saveCurrentAnnotation();
+        });
+
+        // Mouse Wheel Zoom & Pan (only when NOT drawing)
+        lbViewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.15 : -0.15;
+            zoomLevel = Math.min(4, Math.max(0.5, zoomLevel + delta));
+            updateLightboxTransform();
+        }, { passive: false });
+
+        lbViewport.addEventListener('mousedown', (e) => {
+            if (drawModeActive || e.target.closest('button')) return;
+            isDragging = true;
+            dragStartX = e.clientX - panX;
+            dragStartY = e.clientY - panY;
+            lbViewport.classList.add('grabbing-cursor');
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging || drawModeActive) return;
+            panX = e.clientX - dragStartX;
+            panY = e.clientY - dragStartY;
+            updateLightboxTransform();
+        });
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+            lbViewport.classList.remove('grabbing-cursor');
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('lightboxModal').classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') document.getElementById('lightboxNextBtn').click();
+            if (e.key === 'ArrowRight') document.getElementById('lightboxPrevBtn').click();
+        });
+
+        // =========================================================
+        // STUDENT EXAM RUNNER (Live Timer + Instant Grading)
+        // =========================================================
+        window.openExamRunner = function(examId) {
+            const ex = exams.find(item => item.id === examId);
+            if (!ex) return;
+            activeExam = ex;
+            examAnswers = {};
+            examRemainingSec = Math.max(60, (ex.duration || 10) * 60);
+
+            document.getElementById('runnerExamTitle').textContent = ex.title;
+            document.getElementById('runnerExamMeta').textContent = `${(ex.questions || []).length} سؤال • درجة النجاح ${ex.passScore || 50}%`;
+            document.getElementById('examRunnerFooter').classList.remove('hidden');
+
+            const body = document.getElementById('examRunnerBody');
+            body.innerHTML = (ex.notes ? `<div class="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-200">${ex.notes}</div>` : '') +
+                (ex.attachmentUrl ? `<img src="${ex.attachmentUrl}" class="w-full max-h-60 object-contain rounded-2xl bg-black border border-slate-800">` : '') +
+                (ex.questions || []).map((q, qi) => `
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-3">
+                        <p class="font-bold text-sm text-white">${qi + 1}. ${q.text}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${(q.options || []).map((opt, oi) => `
+                                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/60 cursor-pointer text-xs sm:text-sm text-slate-200 transition">
+                                    <input type="radio" name="exam_q_${qi}" value="${oi}" onchange="examAnswers[${qi}] = ${oi}; updateExamProgress();" class="accent-cyan-500">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `).join('');
+
+            updateExamProgress();
+            updateTimerText();
+            clearInterval(examTimerInterval);
+            examTimerInterval = setInterval(() => {
+                examRemainingSec--;
+                updateTimerText();
+                if (examRemainingSec <= 0) {
+                    clearInterval(examTimerInterval);
+                    gradeExam();
+                }
+            }, 1000);
+
+            document.getElementById('examRunnerModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        };
+
+        function updateTimerText() {
+            const m = String(Math.floor(Math.max(0, examRemainingSec) / 60)).padStart(2, '0');
+            const s = String(Math.max(0, examRemainingSec) % 60).padStart(2, '0');
+            document.getElementById('examTimerText').textContent = `${m}:${s}`;
+        }
+        window.updateExamProgress = function() {
+            if (!activeExam) return;
+            const total = (activeExam.questions || []).length;
+            const answered = Object.keys(examAnswers).length;
+            document.getElementById('examProgressText').textContent = `تمت الإجابة على ${answered} من ${total}`;
+        };
+        function gradeExam() {
+            if (!activeExam) return;
+            clearInterval(examTimerInterval);
+            const qs = activeExam.questions || [];
+            let score = 0;
+            qs.forEach((q, i) => { if (examAnswers[i] === q.correct) score++; });
+            const pct = qs.length ? Math.round((score / qs.length) * 100) : 0;
+            const passed = pct >= (activeExam.passScore || 50);
+
+            document.getElementById('examRunnerFooter').classList.add('hidden');
+            document.getElementById('examRunnerBody').innerHTML = `
+                <div class="text-center p-6 rounded-3xl ${passed ? 'bg-emerald-500/15 border border-emerald-500/30' : 'bg-rose-500/15 border border-rose-500/30'} space-y-2">
+                    <div class="text-4xl font-extrabold ${passed ? 'text-emerald-400' : 'text-rose-400'}">${pct}%</div>
+                    <p class="font-extrabold text-lg text-white">${passed ? 'مبروك! نجحت في الامتحان 🎉' : 'حاول مرة أخرى 💪'}</p>
+                    <p class="text-xs text-slate-300">إجابات صحيحة: ${score} من ${qs.length}</p>
+                </div>
+                <div class="space-y-3">
+                    ${qs.map((q, i) => {
+                        const ok = examAnswers[i] === q.correct;
+                        return `
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border ${ok ? 'border-emerald-500/30' : 'border-rose-500/30'} space-y-1.5">
+                            <p class="text-sm font-bold text-white">${i + 1}. ${q.text}</p>
+                            <p class="text-xs ${ok ? 'text-emerald-400' : 'text-rose-400'} font-bold">
+                                إجابتك: ${examAnswers[i] !== undefined ? q.options[examAnswers[i]] : 'لم تُجب'}
+                            </p>
+                            ${!ok ? `<p class="text-xs text-emerald-300 font-bold">الإجابة الصحيحة: ${q.options[q.correct]}</p>` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>
+            `;
+        }
+        document.getElementById('submitExamBtn').addEventListener('click', gradeExam);
+        document.getElementById('closeExamRunnerBtn').addEventListener('click', () => {
+            clearInterval(examTimerInterval);
+            document.getElementById('examRunnerModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        });
+
+        // =========================================================
+        // ADMIN PANEL & SECRET ACCESS
+        // =========================================================
+        function openAdminLogin() {
+            if (currentSupervisor) { openAdminPanel(); return; }
+            document.getElementById('loginErrorMsg').classList.add('hidden');
+            document.getElementById('adminPasswordInput').value = '';
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+        }
+        document.getElementById('closeLoginModalBtn').addEventListener('click', () => document.getElementById('adminLoginModal').classList.add('hidden'));
+
+        // Secret 5 clicks on Logo
+        document.getElementById('brandLogoBtn').addEventListener('click', () => {
+            logoClicks++;
+            clearTimeout(logoClickTimer);
+            logoClickTimer = setTimeout(() => { logoClicks = 0; }, 1400);
+            if (logoClicks >= 5) { logoClicks = 0; openAdminLogin(); }
+        });
+
+        function checkAdminHash() {
+            if (window.location.hash.toLowerCase() === '#admin') setTimeout(openAdminLogin, 250);
+        }
+        window.addEventListener('hashchange', checkAdminHash);
+
+        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const code = document.getElementById('adminPasswordInput').value.trim();
+            const found = supervisors.find(s => s.code === code);
+            if (found) {
+                currentSupervisor = found;
+                document.getElementById('adminLoginModal').classList.add('hidden');
+                openAdminPanel();
+                showToast(`مرحباً ${found.name}`);
+            } else {
+                const err = document.getElementById('loginErrorMsg');
+                err.textContent = t('loginErr');
+                err.classList.remove('hidden');
+            }
+        });
+
+        function openAdminPanel() {
+            document.getElementById('activeSupervisorLabel').textContent = `${currentSupervisor?.name || 'Admin'}`;
+            document.getElementById('adminPanelModal').classList.remove('hidden');
+            refreshAdminUI();
+            if (!document.querySelector('#examQuestionsBuilder .exam-q-row')) addExamQuestionRow();
+            lucide.createIcons();
+        }
+        document.getElementById('closeAdminPanelBtn').addEventListener('click', () => document.getElementById('adminPanelModal').classList.add('hidden'));
+
+        // Admin Tabs
+        document.querySelectorAll('.admin-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab').forEach(b => {
+                    b.classList.remove('border-cyan-500', 'text-cyan-400');
+                    b.classList.add('border-transparent', 'text-slate-400');
+                });
+                btn.classList.add('border-cyan-500', 'text-cyan-400');
+                btn.classList.remove('border-transparent', 'text-slate-400');
+                document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+                refreshAdminUI();
+            });
+        });
+
+        // Multi-Image Pending Preview Logic
+        function renderPendingImages() {
+            document.getElementById('pendingImagesCount').textContent = `${pendingLessonImages.length} صور مضافة`;
+            document.getElementById('pendingImagesPreview').innerHTML = pendingLessonImages.map((url, idx) => `
+                <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-700">
+                    <img src="${url}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removePendingImage(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">×</button>
+                </div>
+            `).join('');
+        }
+        window.removePendingImage = function(idx) {
+            pendingLessonImages.splice(idx, 1);
+            renderPendingImages();
+        };
+
+        document.getElementById('lessonFileInput').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            e.target.value = '';
+            for (const file of files) {
+                try {
+                    showToast('بنرفع الصورة...', 'info');
+                    const up = await FB.upload(file);
+                    pendingLessonImages.push(up.url);
+                    renderPendingImages();
+                } catch (err) {
+                    console.error(err);
+                    showToast('فشل رفع الصورة: ' + (err.message || err), 'error');
+                }
+            }
+            showToast('خلص رفع الصور ✅');
+        });
+
+        document.getElementById('lessonDocsInput').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            e.target.value = '';
+            for (const file of files) {
+                try {
+                    showToast('بنرفع الملف...', 'info');
+                    const up = await FB.upload(file);
+                    pendingLessonDocs.push(up);
+                    renderPendingDocs();
+                } catch (err) {
+                    console.error(err);
+                    showToast('فشل رفع الملف: ' + (err.message || err), 'error');
+                }
+            }
+        });
+
+        function renderPendingDocs() {
+            const box = document.getElementById('pendingDocsList');
+            if (!box) return;
+            box.innerHTML = pendingLessonDocs.map((d, i) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs">
+                    <a href="${d.url}" target="_blank" rel="noopener" class="text-emerald-400 font-bold truncate">${d.name}</a>
+                    <button type="button" onclick="removePendingDoc(${i})" class="text-rose-400 font-bold">×</button>
+                </div>`).join('');
+        }
+        window.removePendingDoc = function (i) { pendingLessonDocs.splice(i, 1); renderPendingDocs(); };
+
+        document.getElementById('addLessonUrlBtn').addEventListener('click', () => {
+            const input = document.getElementById('lessonUrlInput');
+            const url = input.value.trim();
+            if (!url) return;
+            pendingLessonImages.push(url);
+            input.value = '';
+            renderPendingImages();
+        });
+
+        // Lesson Submit
+        document.getElementById('lessonForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('lessonTitleInput').value.trim();
+            const day = document.getElementById('lessonDayInput').value.trim();
+            const details = document.getElementById('lessonDetailsInput').value.trim();
+            const imgs = [...pendingLessonImages];
+            const docs = [...pendingLessonDocs];
+
+            lessons.unshift({
+                id: 'l_' + Date.now(),
+                folderId: document.getElementById('lessonFolderSelect').value,
+                category: document.getElementById('lessonCategorySelect').value,
+                title, day,
+                date: document.getElementById('lessonDateInput').value,
+                details,
+                pinned: document.getElementById('lessonPinnedInput').checked,
+                images: imgs,
+                files: docs,
+                by: currentUser ? currentUser.label : ''
+            });
+            pendingLessonImages = [];
+            pendingLessonDocs = [];
+            renderPendingImages();
+            renderPendingDocs();
+            saveData();
+            e.target.reset();
+            refreshAdminUI();
+            render();
+            showToast(`تم نشر الحصة مع ${imgs.length} صور 🎉`);
+        });
+
+        // Dynamic Exam Questions Builder
+        function addExamQuestionRow() {
+            const wrap = document.getElementById('examQuestionsBuilder');
+            const rowIdx = wrap.querySelectorAll('.exam-q-row').length;
+            const div = document.createElement('div');
+            div.className = 'exam-q-row p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2.5';
+            div.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold text-cyan-400">سؤال #${rowIdx + 1}</span>
+                    <button type="button" onclick="this.closest('.exam-q-row').remove()" class="text-rose-400 hover:text-rose-300 text-xs font-bold">حذف</button>
+                </div>
+                <input type="text" required placeholder="اكتب نص السؤال..." class="eq-text w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-emerald-500">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" required placeholder="اختيار 1" class="eq-opt px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <input type="text" required placeholder="اختيار 2" class="eq-opt px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <input type="text" required placeholder="اختيار 3" class="eq-opt px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                    <input type="text" required placeholder="اختيار 4" class="eq-opt px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-300">
+                    <span class="font-bold">الإجابة الصحيحة:</span>
+                    <select class="eq-correct px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-400 font-bold">
+                        <option value="0">اختيار 1</option>
+                        <option value="1">اختيار 2</option>
+                        <option value="2">اختيار 3</option>
+                        <option value="3">اختيار 4</option>
+                    </select>
+                </div>
+            `;
+            wrap.appendChild(div);
+        }
+        document.getElementById('addQuestionRowBtn').addEventListener('click', addExamQuestionRow);
+
+        document.getElementById('examCreatorForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const qRows = Array.from(document.querySelectorAll('#examQuestionsBuilder .exam-q-row'));
+            const questions = qRows.map(row => ({
+                text: row.querySelector('.eq-text').value.trim(),
+                options: Array.from(row.querySelectorAll('.eq-opt')).map(i => i.value.trim()),
+                correct: parseInt(row.querySelector('.eq-correct').value, 10) || 0
+            })).filter(q => q.text);
+
+            if (!questions.length) {
+                showToast('أضف سؤالاً واحداً على الأقل', 'error');
+                return;
+            }
+
+            const finalizeExam = (attachmentUrl = '') => {
+                exams.unshift({
+                    id: 'ex_' + Date.now(),
+                    folderId: document.getElementById('examFolderSelect').value,
+                    title: document.getElementById('examTitleInput').value.trim(),
+                    duration: parseInt(document.getElementById('examDurationInput').value, 10) || 15,
+                    passScore: parseInt(document.getElementById('examPassScoreInput').value, 10) || 50,
+                    notes: document.getElementById('examNotesInput').value.trim(),
+                    attachmentUrl,
+                    questions
+                });
+                saveData();
+                e.target.reset();
+                document.getElementById('examQuestionsBuilder').innerHTML = '';
+                addExamQuestionRow();
+                refreshAdminUI();
+                render();
+                showToast('تم إنشاء الامتحان ونشره للطلاب 📝');
+            };
+
+            const fileInput = document.getElementById('examFileInput');
+            if (fileInput.files && fileInput.files[0]) {
+                showToast('بنرفع المرفق...', 'info');
+                FB.upload(fileInput.files[0]).then(up => finalizeExam(up.url))
+                    .catch(err => { console.error(err); showToast('فشل رفع المرفق', 'error'); });
+            } else finalizeExam('');
+        });
+
+        window.deleteExam = function(id) {
+            exams = exams.filter(ex => ex.id !== id);
+            saveData(); refreshAdminUI(); render(); showToast('تم حذف الامتحان', 'info');
+        };
+
+        // Unified Cover Image Settings
+        document.getElementById('unifiedCoverFileInput').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+                showToast('بنرفع الصورة...', 'info');
+                const up = await FB.upload(file);
+                unifiedCover = up.url;
+                saveData(); render(); showToast('تم تحديث الصورة الموحدة لكل الحصص');
+            } catch (err) { console.error(err); showToast('فشل رفع الصورة', 'error'); }
+        });
+        document.getElementById('saveUnifiedCoverBtn').addEventListener('click', () => {
+            const url = document.getElementById('unifiedCoverUrlInput').value.trim();
+            if (!url) return;
+            unifiedCover = url;
+            saveData(); render(); showToast('تم حفظ رابط الصورة الموحدة');
+        });
+        document.getElementById('resetUnifiedCoverBtn').addEventListener('click', () => {
+            unifiedCover = '';
+            document.getElementById('unifiedCoverUrlInput').value = '';
+            saveData(); render(); showToast('تمت استعادة الغلاف الافتراضي الموحد', 'info');
+        });
+
+        // Refresh Admin UI Lists
+        function refreshAdminUI() {
+            const folderOpts = folders.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+            document.getElementById('lessonFolderSelect').innerHTML = folderOpts;
+            document.getElementById('examFolderSelect').innerHTML = folderOpts;
+            document.getElementById('lessonCategorySelect').innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            document.getElementById('authorLinkInput').value = authorLink;
+            document.getElementById('unifiedCoverUrlInput').value = unifiedCover && !unifiedCover.startsWith('data:') ? unifiedCover : '';
+
+            document.getElementById('adminCategoriesList').innerHTML = categories.map(c => `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+                    <span>${c}</span>
+                    <button type="button" onclick="deleteCategory('${c.replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-300"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                </div>
+            `).join('');
+
+            document.getElementById('adminFoldersList').innerHTML = folders.map(f => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/60 border border-slate-800">
+                    <div><p class="font-bold text-sm text-white">${f.name}</p><p class="text-xs text-slate-400">${f.desc || ''}</p></div>
+                    <button onclick="deleteFolder('${f.id}')" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-400 hover:text-white transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `).join('');
+
+            document.getElementById('adminLessonsList').innerHTML = lessons.map(l => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-900/60 border border-slate-800">
+                    <div class="min-w-0">
+                        <p class="font-bold text-sm text-white truncate">${l.title}</p>
+                        <p class="text-xs text-slate-400">${l.day} - ${l.date} | ${(l.images || []).length} صور</p>
+                    </div>
+                    <button onclick="deleteLesson('${l.id}')" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-400 hover:text-white transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `).join('');
+
+            document.getElementById('adminExamsList').innerHTML = exams.map(ex => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950 border border-slate-800">
+                    <div class="min-w-0">
+                        <p class="font-bold text-xs sm:text-sm text-white truncate">${ex.title}</p>
+                        <p class="text-[11px] text-emerald-400">${(ex.questions || []).length} سؤال • ${ex.duration} دقيقة</p>
+                    </div>
+                    <button onclick="deleteExam('${ex.id}')" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-400 hover:text-white transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+            `).join('');
+
+            if (typeof refreshAccountsUI === 'function') refreshAccountsUI();
+
+            lucide.createIcons();
+        }
+
+        // Settings Handlers
+        document.getElementById('authorLinkForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            let raw = document.getElementById('authorLinkInput').value.trim();
+            if (raw && !/^https?:\/\//i.test(raw) && raw !== '#') raw = 'https://' + raw;
+            authorLink = raw || '#';
+            saveData();
+            document.getElementById('footerAuthorLink').href = authorLink;
+            showToast('تم حفظ رابط حقوق الملكية');
+        });
+        document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('newCategoryInput').value.trim();
+            if (val && !categories.includes(val)) {
+                categories.push(val); saveData(); e.target.reset(); refreshAdminUI(); render(); showToast('تمت إضافة الفلتر الجديد');
+            }
+        });
+        window.deleteCategory = function(cat) {
+            categories = categories.filter(c => c !== cat);
+            if (selectedCategory === cat) selectedCategory = 'ALL';
+            saveData(); refreshAdminUI(); render();
+        };
+        document.getElementById('folderForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            folders.push({
+                id: 'f_' + Date.now(),
+                name: document.getElementById('folderNameInput').value.trim(),
+                desc: document.getElementById('folderDescInput').value.trim(),
+                theme: FOLDER_THEMES[folders.length % FOLDER_THEMES.length]
+            });
+            saveData(); e.target.reset(); refreshAdminUI(); render(); showToast('تم إنشاء الفولدر بنجاح');
+        });
+        window.deleteFolder = function(id) {
+            folders = folders.filter(f => f.id !== id);
+            lessons = lessons.filter(l => l.folderId !== id);
+            if (activeFolderId === id) activeFolderId = null;
+            saveData(); refreshAdminUI(); render();
+        };
+        window.deleteLesson = function(id) {
+            lessons = lessons.filter(l => l.id !== id);
+            favorites = favorites.filter(f => f !== id);
+            saveData(); refreshAdminUI(); render();
+        };
+        // supervisor handlers replaced by cloud accounts (see cloud layer)
+
+        // --- Init ---
+        initTheme();
+        applyLanguage();
+        checkAdminHash();
+    </script>
+
+    <div id="cloudSplash" class="fixed inset-0 z-[9999] bg-slate-950 flex items-center justify-center">
+        <div class="text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-emerald-500 p-[2px] animate-pulse">
+                <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-300 font-extrabold text-sm">MT</div>
+            </div>
+            <p class="text-xs font-bold text-slate-400">بنجهّز السبورة...</p>
+        </div>
+    </div>
+
+    <script>
+      window.__FB_CONFIG__ = {
+        apiKey: "AIzaSyB0J7DCvX9SwsJ4wVpvvQl4rJbFK0X1UTQ",
+        authDomain: "mr-talaat.firebaseapp.com",
+        databaseURL: "https://mr-talaat-default-rtdb.firebaseio.com",
+        projectId: "mr-talaat",
+        storageBucket: "mr-talaat.firebasestorage.app",
+        messagingSenderId: "868015446456",
+        appId: "1:868015446456:web:3a42589edc56ecc8da974d"
+      };
+      window.__CLOUDINARY__ = { cloud: "PASTE_CLOUD", preset: "talaat_unsigned", folder: "talaat" };
+    </script>
+    <script>
+/* ================= Cloud layer (Firebase modular v10 + Cloudinary) ================= */
+const __FBCFG = window.__FB_CONFIG__ || {};
+const __CLD = window.__CLOUDINARY__ || {};
+
+function keyed(arr) {
+  const out = {};
+  (arr || []).forEach(x => { if (x && x.id) out[x.id] = x; });
+  return out;
+}
+function toArr(obj) {
+  if (!obj) return [];
+  if (Array.isArray(obj)) return obj.filter(Boolean);
+  return Object.keys(obj).map(k => obj[k]).filter(Boolean);
+}
+
+const FB = {
+  ready: false, uid: null, role: null, perms: {}, label: '', email: '',
+  async init() {
+    const [appM, dbM, authM] = await Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js')
+    ]);
+    this.m = { appM, dbM, authM };
+    this.app = appM.initializeApp(__FBCFG);
+    this.db = dbM.getDatabase(this.app);
+    this.auth = authM.getAuth(this.app);
+    this.ready = true;
+    return new Promise(res => {
+      let done = false;
+      authM.onAuthStateChanged(this.auth, async u => {
+        if (u) {
+          this.uid = u.uid; this.email = u.email || '';
+          try {
+            const r = await dbM.get(dbM.ref(this.db, '/roles/' + u.uid));
+            let v = r.val();
+            if (!v && (u.email || '').toLowerCase() === 'super@mtboard.app') {
+              // first-run bootstrap: the super admin seeds his own role + account record
+              try {
+                v = { role: 'super', label: 'مستر طلعت', accountId: 'a_super', perms: { canUpload: true, canDelete: true, folders: 'all' } };
+                await dbM.set(dbM.ref(this.db, '/roles/' + u.uid), v);
+                await dbM.set(dbM.ref(this.db, '/accounts/a_super'), { id: 'a_super', email: u.email, label: 'مستر طلعت', role: 'super', active: true, uid: u.uid });
+              } catch (e) { console.warn('bootstrap failed', e); }
+            }
+            if (v) { this.role = v.role || null; this.perms = v.perms || {}; this.label = v.label || ''; }
+            else { this.role = null; }
+          } catch (e) { this.role = null; }
+        } else { this.uid = null; this.role = null; this.perms = {}; this.label = ''; }
+        if (!done) { done = true; res(); }
+        if (window.__onAuthChanged) window.__onAuthChanged();
+      });
+    });
+  },
+  async loadBoard() {
+    const snap = await this.m.dbM.get(this.m.dbM.ref(this.db, '/'));
+    return snap.exists() ? snap.val() : {};
+  },
+  async saveBoard(s) {
+    const up = {};
+    up['/folders'] = keyed(s.folders);
+    up['/lessons'] = keyed(s.lessons);
+    up['/exams'] = keyed(s.exams);
+    up['/meta/categories'] = s.categories || [];
+    up['/meta/unifiedCover'] = s.unifiedCover || null;
+    up['/meta/authorLink'] = s.authorLink || null;
+    up['/meta/updatedAt'] = Date.now();
+    await this.m.dbM.update(this.m.dbM.ref(this.db), up);
+  },
+  async loadAccounts() {
+    const snap = await this.m.dbM.get(this.m.dbM.ref(this.db, '/accounts'));
+    const acc = snap.exists() ? snap.val() : {};
+    const rs = await this.m.dbM.get(this.m.dbM.ref(this.db, '/roles'));
+    const roles = rs.exists() ? rs.val() : {};
+    Object.keys(acc).forEach(k => {
+      const uid = acc[k].uid;
+      if (uid && roles[uid]) { acc[k].perms = roles[uid].perms || {}; acc[k].role = roles[uid].role || acc[k].role; }
+    });
+    return acc;
+  },
+  async upload(file) {
+    const isImg = (file.type || '').startsWith('image/');
+    let blob = file;
+    if (isImg) blob = await compressImage(file);
+    const fd = new FormData();
+    fd.append('file', blob, file.name || 'file');
+    fd.append('upload_preset', __CLD.preset);
+    if (__CLD.folder) fd.append('folder', __CLD.folder);
+    const kind = isImg ? 'image' : 'auto';
+    const res = await fetch('https://api.cloudinary.com/v1_1/' + __CLD.cloud + '/' + kind + '/upload', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error('cloudinary ' + res.status);
+    const j = await res.json();
+    return { url: j.secure_url, name: file.name || 'file', mime: file.type || '', size: j.bytes || file.size || 0, pid: j.public_id };
+  },
+  async signInWithCode(code) {
+    const accounts = await this.loadAccounts();
+    const list = Object.values(accounts).filter(a => a && a.email);
+    const A = this.m.authM;
+    let tried = 0;
+    for (const a of list) {
+      tried++;
+      try {
+        const cred = await A.signInWithEmailAndPassword(this.auth, a.email, code);
+        const r = await this.m.dbM.get(this.m.dbM.ref(this.db, '/roles/' + cred.user.uid));
+        const v = r.val();
+        if (!v || !v.role) { await A.signOut(this.auth); throw new Error('no-role'); }
+        this.uid = cred.user.uid; this.role = v.role; this.perms = v.perms || {}; this.label = v.label || a.label || '';
+        return { uid: this.uid, role: this.role, perms: this.perms, label: this.label };
+      } catch (e) { /* try next account */ }
+    }
+    throw new Error('bad-code');
+  },
+  async createAccount(label, role, code, perms) {
+    const id = 'a_' + Date.now();
+    const email = id + '@mtboard.app';
+    const A = this.m.authM;
+    const secName = 'sec' + Date.now();
+    const sec = this.m.appM.initializeApp(__FBCFG, secName);
+    const sAuth = A.getAuth(sec);
+    const cred = await A.createUserWithEmailAndPassword(sAuth, email, code);
+    const uid = cred.user.uid;
+    await A.signOut(sAuth);
+    await this.m.dbM.set(this.m.dbM.ref(this.db, '/accounts/' + id), { id, email, label, role, active: true, uid });
+    await this.m.dbM.set(this.m.dbM.ref(this.db, '/roles/' + uid), {
+      role, label, accountId: id,
+      perms: Object.assign({ canUpload: role !== 'assistant', canDelete: role === 'admin', folders: 'all' }, perms || {})
+    });
+    return { id, uid };
+  },
+  async setPerms(uid, perms) {
+    await this.m.dbM.update(this.m.dbM.ref(this.db, '/roles/' + uid + '/perms'), perms);
+  },
+  async setLabel(uid, label) {
+    await this.m.dbM.update(this.m.dbM.ref(this.db, '/roles/' + uid), { label });
+  },
+  async deleteAccount(id, uid) {
+    await this.m.dbM.remove(this.m.dbM.ref(this.db, '/accounts/' + id));
+    if (uid) await this.m.dbM.remove(this.m.dbM.ref(this.db, '/roles/' + uid));
+  },
+  async changeMyCode(oldCode, newCode) {
+    const A = this.m.authM;
+    const u = this.auth.currentUser;
+    if (!u) throw new Error('not-signed-in');
+    const cred = A.EmailAuthProvider.credential(u.email, oldCode);
+    await A.reauthenticateWithCredential(u, cred);
+    await A.updatePassword(u, newCode);
+  },
+  async signOutNow() { await this.m.authM.signOut(this.auth); this.uid = null; this.role = null; }
+};
+
+function compressImage(file, maxSide) {
+  maxSide = maxSide || 1700;
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const scale = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * scale); h = Math.round(h * scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => resolve(b || file), 'image/jpeg', 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+window.FB = FB;
+
+/* ================= App wiring ================= */
+let __accounts = {};
+
+function applyBoard(d) {
+  d = d || {};
+  folders = toArr(d.folders);
+  lessons = toArr(d.lessons);
+  exams = toArr(d.exams);
+  __accounts = d.accounts || {};
+  categories = (d.meta && Array.isArray(d.meta.categories) && d.meta.categories.length) ? d.meta.categories : (categories || []);
+  authorLink = (d.meta && d.meta.authorLink) || '#';
+  unifiedCover = (d.meta && d.meta.unifiedCover) || '';
+}
+
+function myFolders() {
+  if (!currentUser || currentUser.role === 'super') return folders;
+  const f = (currentUser.perms && currentUser.perms.folders) || 'all';
+  if (f === 'all') return folders;
+  if (Array.isArray(f)) return folders.filter(x => f.includes(x.id));
+  return folders;
+}
+
+// Replace local persistence with cloud persistence
+saveData = function () {
+  localStorage.setItem(STORAGE_KEYS.favs, JSON.stringify(favorites));
+  localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+  if (!window.FB || !FB.ready || !FB.uid) return;
+  FB.saveBoard({ folders, lessons, exams, categories, authorLink, unifiedCover })
+    .catch(err => { console.error(err); showToast('مشكلة في الحفظ على السيرفر — جرّب تاني', 'error'); });
+};
+
+// ---- Login ----
+document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); e.stopImmediatePropagation();
+  const inp = document.getElementById('adminPasswordInput');
+  const code = inp.value.trim();
+  const err = document.getElementById('loginErrorMsg');
+  const btn = document.getElementById('loginSubmitBtn');
+  if (!code) return;
+  btn.disabled = true; btn.textContent = 'بيتحقق...';
+  try {
+    const who = await FB.signInWithCode(code);
+    currentUser = who;
+    currentSupervisor = { name: who.label || 'مشرف', role: who.role };
+    inp.value = '';
+    document.getElementById('adminLoginModal').classList.add('hidden');
+    openAdminPanel();
+    showToast('مرحباً ' + (who.label || ''));
+  } catch (ex) {
+    err.textContent = 'الكود غلط. جرّب تاني أو كلّم مستر طلعت.';
+    err.classList.remove('hidden');
+  } finally {
+    btn.disabled = false; btn.textContent = 'دخول للوحة التحكم';
+  }
+}, true);
+
+// ---- Admin panel with roles ----
+openAdminPanel = function () {
+  const role = currentUser ? currentUser.role : null;
+  document.getElementById('activeSupervisorLabel').textContent =
+    (currentUser && currentUser.label ? currentUser.label : 'مشرف') +
+    (role === 'super' ? ' (مشرف كبير)' : role === 'admin' ? ' (مشرف)' : role === 'assistant' ? ' (مساعد مشرف)' : '');
+  document.getElementById('adminPanelModal').classList.remove('hidden');
+  // tab visibility
+  const tabSup = document.getElementById('tabBtn-manageSupervisors');
+  if (tabSup) tabSup.classList.toggle('hidden', role !== 'super');
+  const isSuper = role === 'super';
+  ['authorLinkInput', 'saveAuthorLinkBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !isSuper;
+  });
+  const footerNote = document.getElementById('footerSuperNote');
+  if (footerNote) footerNote.classList.toggle('hidden', isSuper);
+  refreshAdminUI();
+  if (!document.querySelector('#examQuestionsBuilder .exam-q-row')) addExamQuestionRow();
+  lucide.createIcons();
+};
+
+window.__onAuthChanged = function () {
+  if (FB.uid && FB.role) {
+    currentUser = { uid: FB.uid, role: FB.role, perms: FB.perms || {}, label: FB.label };
+    currentSupervisor = { name: FB.label || 'مشرف', role: FB.role };
+  } else { currentUser = null; currentSupervisor = null; }
+};
+
+// ---- Accounts (super only) ----
+document.getElementById('accountForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (!currentUser || currentUser.role !== 'super') return;
+  const label = document.getElementById('accLabelInput').value.trim();
+  const role = document.getElementById('accRoleSelect').value;
+  const code = document.getElementById('accCodeInput').value.trim();
+  if (!label || code.length < 6) { showToast('الكود لازم 6 حروف/أرقام على الأقل', 'error'); return; }
+  try {
+    await FB.createAccount(label, role, code);
+    __accounts = await FB.loadAccounts();
+    e.target.reset();
+    refreshAccountsUI();
+    showToast('تمت إضافة ' + label);
+  } catch (ex) {
+    console.error(ex);
+    showToast('مش قدرت أضيف الحساب: ' + (ex.code || ex.message), 'error');
+  }
+}, true);
+
+window.deleteAccount = async function (id, uid) {
+  if (!currentUser || currentUser.role !== 'super') return;
+  if (!confirm('متأكد إنك عايز تشيل الحساب ده؟')) return;
+  await FB.deleteAccount(id, uid);
+  __accounts = await FB.loadAccounts();
+  refreshAccountsUI();
+  showToast('تم حذف الحساب', 'info');
+};
+
+window.saveAccountPerms = async function (uid) {
+  if (!currentUser || currentUser.role !== 'super') return;
+  const up = document.getElementById('permUp_' + uid);
+  const del = document.getElementById('permDel_' + uid);
+  const fo = document.getElementById('permFold_' + uid);
+  let folderVal = 'all';
+  if (fo && fo.value !== 'all') folderVal = Array.from(fo.selectedOptions).map(o => o.value);
+  await FB.setPerms(uid, { canUpload: !!(up && up.checked), canDelete: !!(del && del.checked), folders: folderVal });
+  showToast('تم حفظ الصلاحيات');
+};
+
+function refreshAccountsUI() {
+  const box = document.getElementById('adminAccountsList');
+  if (!box) return;
+  const items = Object.values(__accounts || {});
+  if (!items.length) { box.innerHTML = '<p class="text-xs text-slate-400">مفيش مشرفين غيرك لسه.</p>'; return; }
+  box.innerHTML = items.map(a => {
+    const r = a.role || 'admin';
+    const roleLabel = r === 'super' ? 'مشرف كبير' : r === 'admin' ? 'مشرف' : 'مساعد مشرف';
+    const p = (a.perms || {});
+    const permsBox = r === 'super' ? '' :
+      '<div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800 text-[11px] text-slate-300">' +
+      '<label class="flex items-center gap-1.5"><input id="permUp_' + a.uid + '" type="checkbox" class="w-3.5 h-3.5 accent-emerald-500" ' + (p.canUpload ? 'checked' : '') + '> يرفع صور وامتحانات</label>' +
+      '<label class="flex items-center gap-1.5"><input id="permDel_' + a.uid + '" type="checkbox" class="w-3.5 h-3.5 accent-rose-500" ' + (p.canDelete ? 'checked' : '') + '> يمسح</label>' +
+      '<button onclick="saveAccountPerms(\'' + a.uid + '\')" class="px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold">حفظ</button>' +
+      '</div>';
+    return '<div class="p-3 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">' +
+      '<div class="flex items-center justify-between gap-2">' +
+      '<div><p class="font-bold text-sm text-white">' + (a.label || '—') + '</p>' +
+      '<p class="text-[11px] text-cyan-400">' + roleLabel + '</p></div>' +
+      (r === 'super' ? '' : '<button onclick="deleteAccount(\'' + a.id + '\',\'' + (a.uid || '') + '\')" class="p-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-400 hover:text-white transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>') +
+      '</div>' + permsBox + '</div>';
+  }).join('');
+  lucide.createIcons();
+}
+
+document.getElementById('changeCodeForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); e.stopImmediatePropagation();
+  const oldC = document.getElementById('myOldCodeInput').value.trim();
+  const newC = document.getElementById('myNewCodeInput').value.trim();
+  if (newC.length < 6) { showToast('الكود الجديد لازم 6 على الأقل', 'error'); return; }
+  try {
+    await FB.changeMyCode(oldC, newC);
+    e.target.reset();
+    showToast('تم تغيير كودك');
+  } catch (ex) {
+    showToast('مش قدرت أغيّر الكود: ' + (ex.code || ex.message), 'error');
+  }
+}, true);
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await FB.signOutNow();
+  currentUser = null; currentSupervisor = null;
+  document.getElementById('adminPanelModal').classList.add('hidden');
+  showToast('خرجت من لوحة التحكم', 'info');
+});
+
+/* ================= Boot ================= */
+(async function boot() {
+  const splash = document.getElementById('cloudSplash');
+  try {
+    await FB.init();
+    const data = await FB.loadBoard();
+    applyBoard(data);
+    window.__onAuthChanged();
+  } catch (err) {
+    console.error('boot failed', err);
+    if (splash) splash.innerHTML = '<div class="text-center space-y-2"><p class="text-rose-400 font-bold">مشكلة في الاتصال بالسيرفر</p><p class="text-xs text-slate-400">جرّب تحديث الصفحة</p></div>';
+    return;
+  }
+  if (splash) splash.remove();
+  render();
+  if (currentUser) { /* keep session; panel opens on demand */ }
+})();
+
+    </script>
+</body>
+</html>
