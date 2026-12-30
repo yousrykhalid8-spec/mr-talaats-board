@@ -4923,6 +4923,7 @@ html:not(.dark) #ntcBar { color: #04170F; }
           fresh++;
         });
         if (!fresh) { dry++; if (dry >= 2) break; } else dry = 0;
+        if (got.length > target) got = got.slice(0, target);
       }
       prog.remove();
       var added = got.length - base.length;
