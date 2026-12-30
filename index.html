@@ -4582,6 +4582,14 @@ html:not(.dark) #ntcBar { color: #04170F; }
     return b;
   }
 
+  function bubbleHTML(role, html) {
+    var b = el('div', 'fa-msg ' + (role === 'me' ? 'fa-me' : 'fa-bot'));
+    b.innerHTML = html;
+    $('faMsgs').appendChild(b);
+    scrollEnd();
+    return b;
+  }
+
   function botNote(text) {
     var b = bubble('bot', text);
     if (cur) { cur.msgs.push({ r: 'bot', t: text }); save(); }
