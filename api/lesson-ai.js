@@ -444,6 +444,7 @@ module.exports = async (req, res) => {
     }
     if (userPart && mode === 'qa') promptText = 'الصورة اللي الطالب بعتها (آخر صورة في الرسالة) هي موضوع السؤال — جاوب منها الأول.\n' + promptText;
     if (intent && INTENT_RULES[intent]) promptText += INTENT_RULES[intent];
+    if (userPart && mode === 'qa') promptText += '\n\nتأكيد أخير: انت بترد على الصورة اللي الطالب بعتها (آخر صورة في الرسالة). ابدأ ردك بسطر «من الصورة اللي بعتها:» وبعد كده الشرح.';
     if (good.length < images.length && !general) {
       promptText += '\n\nتنبيه: ' + (images.length - good.length) + ' صورة من صور الحصة مش وصلت معايا. متخمّنش اللي فيها — لو السؤال محتاجها قول للطالب يرفعها تاني.';
     }
